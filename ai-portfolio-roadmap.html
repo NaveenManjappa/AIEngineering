@@ -1,0 +1,2854 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Engineering Portfolio Roadmap</title>
+    <style>
+      :root {
+        --bg: #fafaf7;
+        --surface: #ffffff;
+        --surface-2: #f1efe8;
+        --text: #1a1a1a;
+        --text-2: #5f5e5a;
+        --text-3: #888780;
+        --border: rgba(0, 0, 0, 0.1);
+        --border-2: rgba(0, 0, 0, 0.18);
+        --accent: #534ab7;
+        --accent-bg: #eeedfe;
+        --accent-text: #26215c;
+        --teal: #0f6e56;
+        --teal-bg: #e1f5ee;
+        --coral: #993c1d;
+        --coral-bg: #faece7;
+        --amber: #854f0b;
+        --amber-bg: #faeeda;
+        --blue: #185fa5;
+        --blue-bg: #e6f1fb;
+        --green: #3b6d11;
+        --green-bg: #eaf3de;
+        --pink: #993556;
+        --pink-bg: #fbeaf0;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        line-height: 1.7;
+        font-size: 16px;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 3rem 2rem;
+      }
+
+      /* Home nav */
+      .home-nav {
+        padding: 0 0 0.5rem;
+      }
+      .home-nav a {
+        font-size: 13px;
+        color: var(--text-2);
+        text-decoration: none;
+        padding: 6px 10px;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+        display: inline-block;
+      }
+      .home-nav a:hover {
+        background: var(--surface-2);
+        color: var(--accent);
+      }
+
+      /* Hero */
+      .hero {
+        text-align: center;
+        padding: 3rem 1rem 4rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 3rem;
+      }
+      .hero-eyebrow {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--accent-text);
+        background: var(--accent-bg);
+        padding: 6px 14px;
+        border-radius: 100px;
+        margin-bottom: 1.5rem;
+        letter-spacing: 0.02em;
+      }
+      .hero h1 {
+        font-size: 40px;
+        font-weight: 500;
+        margin: 0 0 1rem;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+      .hero p {
+        font-size: 18px;
+        color: var(--text-2);
+        max-width: 680px;
+        margin: 0 auto;
+        line-height: 1.6;
+      }
+      .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin-top: 2.5rem;
+        max-width: 720px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .stat {
+        background: var(--surface-2);
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+      }
+      .stat-num {
+        font-size: 24px;
+        font-weight: 500;
+        color: var(--text);
+        display: block;
+      }
+      .stat-label {
+        font-size: 13px;
+        color: var(--text-2);
+        margin-top: 4px;
+      }
+
+      /* Sections */
+      section {
+        margin-bottom: 4rem;
+      }
+      h2 {
+        font-size: 28px;
+        font-weight: 500;
+        margin: 0 0 0.5rem;
+        letter-spacing: -0.01em;
+      }
+      h3 {
+        font-size: 18px;
+        font-weight: 500;
+        margin: 1.5rem 0 0.75rem;
+      }
+      .section-intro {
+        color: var(--text-2);
+        font-size: 16px;
+        margin-bottom: 2rem;
+        max-width: 720px;
+      }
+
+      /* Phase divider */
+      .phase-banner {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 1.25rem 1.5rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 3rem 0 1.5rem;
+      }
+      .phase-num {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--accent-bg);
+        color: var(--accent-text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+      .phase-info h3 {
+        margin: 0 0 2px;
+        font-size: 17px;
+        font-weight: 500;
+      }
+      .phase-info p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-2);
+      }
+
+      /* Project card (expandable) */
+      .project {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        overflow: hidden;
+        transition: border-color 0.15s;
+      }
+      .project:hover {
+        border-color: var(--border-2);
+      }
+
+      .project-header {
+        padding: 1.25rem 1.5rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        user-select: none;
+        transition: background 0.15s;
+      }
+      .project-header:hover {
+        background: var(--surface-2);
+      }
+
+      .project-num {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: var(--surface-2);
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+
+      .project-title-block {
+        flex: 1;
+        min-width: 0;
+      }
+      .project-title {
+        font-size: 17px;
+        font-weight: 500;
+        margin: 0 0 2px;
+      }
+      .project-tagline {
+        font-size: 14px;
+        color: var(--text-2);
+        margin: 0;
+      }
+
+      .project-tag {
+        font-size: 11px;
+        font-weight: 500;
+        padding: 4px 10px;
+        border-radius: 100px;
+        background: var(--accent-bg);
+        color: var(--accent-text);
+        flex-shrink: 0;
+        letter-spacing: 0.02em;
+      }
+      .project-tag.foundation {
+        background: var(--blue-bg);
+        color: var(--blue);
+      }
+      .project-tag.memory {
+        background: var(--teal-bg);
+        color: var(--teal);
+      }
+      .project-tag.tools {
+        background: var(--amber-bg);
+        color: var(--amber);
+      }
+      .project-tag.production {
+        background: var(--coral-bg);
+        color: var(--coral);
+      }
+
+      .chevron {
+        width: 20px;
+        height: 20px;
+        border-right: 1.5px solid var(--text-2);
+        border-bottom: 1.5px solid var(--text-2);
+        transform: rotate(45deg);
+        transition: transform 0.2s;
+        flex-shrink: 0;
+        margin-right: 4px;
+      }
+      .project.open .chevron {
+        transform: rotate(-135deg);
+        margin-bottom: -4px;
+      }
+
+      .project-body {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease;
+      }
+      .project.open .project-body {
+        max-height: 8000px;
+      }
+
+      .project-body-inner {
+        padding: 0 1.5rem 1.75rem;
+        border-top: 1px solid var(--border);
+        margin-top: 0;
+        padding-top: 1.5rem;
+      }
+
+      /* Body subsections */
+      .subsection {
+        margin-bottom: 1.5rem;
+      }
+      .subsection-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-2);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 0.6rem;
+      }
+      .subsection p {
+        margin: 0 0 0.75rem;
+        color: var(--text);
+        line-height: 1.7;
+      }
+
+      /* Feature list */
+      .feature-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .feature-list li {
+        padding: 8px 0 8px 24px;
+        position: relative;
+        line-height: 1.6;
+        border-bottom: 1px solid var(--border);
+      }
+      .feature-list li:last-child {
+        border-bottom: none;
+      }
+      .feature-list li::before {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 16px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      /* Stack pills */
+      .stack-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .stack-pill {
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: var(--surface-2);
+        color: var(--text);
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      }
+
+      /* Prereq box */
+      .prereq-box {
+        background: var(--blue-bg);
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 0.75rem;
+      }
+      .prereq-box .subsection-label {
+        color: var(--blue);
+        margin-bottom: 0.5rem;
+      }
+      .prereq-box p {
+        font-size: 14px;
+      }
+      .prereq-box ul {
+        margin: 0.5rem 0 0;
+        padding-left: 1.25rem;
+        font-size: 14px;
+      }
+      .prereq-box ul li {
+        margin-bottom: 4px;
+      }
+
+      /* Deploy box */
+      .deploy-box {
+        background: var(--green-bg);
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+      }
+      .deploy-box .subsection-label {
+        color: var(--green);
+        margin-bottom: 0.5rem;
+      }
+      .deploy-box p {
+        font-size: 14px;
+        margin: 0 0 0.5rem;
+      }
+
+      /* Learning box */
+      .learning-box {
+        background: var(--amber-bg);
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+      }
+      .learning-box .subsection-label {
+        color: var(--amber);
+        margin-bottom: 0.5rem;
+      }
+      .learning-box p {
+        font-size: 14px;
+        margin: 0;
+      }
+
+      /* Prompt box */
+      .prompt-box {
+        background: #1a1a1a;
+        color: #e0e0e0;
+        border-radius: 8px;
+        padding: 1.25rem 1.5rem;
+        font-size: 14px;
+        line-height: 1.65;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        position: relative;
+        margin-top: 0.5rem;
+      }
+      .prompt-box .copy-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #e0e0e0;
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.15s;
+      }
+      .prompt-box .copy-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .prompt-box .copy-btn.copied {
+        background: var(--teal);
+        border-color: var(--teal);
+      }
+
+      /* Two-column grid */
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      @media (max-width: 700px) {
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+        .container {
+          padding: 2rem 1rem;
+        }
+        .hero h1 {
+          font-size: 32px;
+        }
+      }
+
+      /* Setup section card */
+      .setup-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.75rem;
+        margin-bottom: 1.5rem;
+      }
+      .setup-card h3 {
+        margin-top: 0;
+      }
+      .copyable {
+        background: var(--surface-2);
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 0.75rem 0;
+        position: relative;
+        border-left: 3px solid var(--accent);
+      }
+      .copyable .copy-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border-2);
+        color: var(--text);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.15s;
+      }
+      .copyable .copy-btn:hover {
+        background: var(--surface-2);
+      }
+      .copyable .copy-btn.copied {
+        background: var(--teal);
+        color: white;
+        border-color: var(--teal);
+      }
+
+      /* Tech stack table */
+      .tech-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+        font-size: 14px;
+      }
+      .tech-table th {
+        text-align: left;
+        padding: 10px 12px;
+        background: var(--surface-2);
+        font-weight: 500;
+        font-size: 13px;
+        color: var(--text-2);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .tech-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .tech-table tr:last-child td {
+        border-bottom: none;
+      }
+      .tech-table code {
+        background: var(--surface-2);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 13px;
+      }
+
+      /* Principles */
+      .principle-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+        margin: 1.5rem 0;
+      }
+      .principle {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+      }
+      .principle-num {
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+      .principle-title {
+        font-size: 15px;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+      .principle-desc {
+        font-size: 13px;
+        color: var(--text-2);
+        line-height: 1.55;
+        margin: 0;
+      }
+
+      /* Workflow */
+      .workflow-step {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 1rem;
+        padding: 1rem 1.25rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      .workflow-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 500;
+        flex-shrink: 0;
+      }
+      .workflow-content {
+        flex: 1;
+      }
+      .workflow-content strong {
+        font-weight: 500;
+        display: block;
+        margin-bottom: 2px;
+      }
+      .workflow-content span {
+        font-size: 14px;
+        color: var(--text-2);
+      }
+
+      /* Controls */
+      .controls {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+      }
+      .ctrl-btn {
+        background: var(--surface);
+        border: 1px solid var(--border-2);
+        color: var(--text);
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 13px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.15s;
+      }
+      .ctrl-btn:hover {
+        background: var(--surface-2);
+      }
+
+      /* TOC */
+      .toc {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 3rem;
+      }
+      .toc h3 {
+        margin-top: 0;
+      }
+      .toc-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 6px;
+      }
+      .toc-list li a {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 14px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        display: block;
+        transition: background 0.15s;
+      }
+      .toc-list li a:hover {
+        background: var(--surface-2);
+        color: var(--accent);
+      }
+
+      /* Callout */
+      .callout {
+        background: var(--accent-bg);
+        border-left: 3px solid var(--accent);
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+        margin: 1.5rem 0;
+        font-size: 14px;
+        color: var(--accent-text);
+      }
+      .callout strong {
+        font-weight: 500;
+      }
+
+      /* Footer */
+      footer {
+        border-top: 1px solid var(--border);
+        padding-top: 2rem;
+        margin-top: 4rem;
+        text-align: center;
+        color: var(--text-2);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <nav class="home-nav">
+        <a href="index.html">← Home</a>
+      </nav>
+
+      <!-- Hero -->
+      <header class="hero">
+        <span class="hero-eyebrow">AI Engineering Transition</span>
+        <h1>Your portfolio roadmap, end to end</h1>
+        <p>
+          Ten progressive projects, taking you from LLM fundamentals to
+          production-grade AI systems. Built around your IT background, your
+          tech preferences, and the Pareto principle for learning.
+        </p>
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-num">10</span>
+            <div class="stat-label">Projects</div>
+          </div>
+          <div class="stat">
+            <span class="stat-num">4-5</span>
+            <div class="stat-label">Months</div>
+          </div>
+          <div class="stat">
+            <span class="stat-num">&lt;$50</span>
+            <div class="stat-label">Total cost</div>
+          </div>
+          <div class="stat">
+            <span class="stat-num">10</span>
+            <div class="stat-label">Live demos</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Table of Contents -->
+      <div class="toc">
+        <h3>Quick navigation</h3>
+        <ul class="toc-list">
+          <li><a href="#setup">→ Claude Project setup</a></li>
+          <li><a href="#principles">→ Core principles</a></li>
+          <li><a href="#stack">→ Tech stack</a></li>
+          <li><a href="#deployment">→ Deployment strategy</a></li>
+          <li><a href="#projects">→ All 10 projects</a></li>
+          <li><a href="#workflow">→ Working with Claude</a></li>
+          <li><a href="#getting-started">→ Getting started today</a></li>
+        </ul>
+      </div>
+
+      <!-- Setup Section -->
+      <section id="setup">
+        <h2>Setting up your Claude Project</h2>
+        <p class="section-intro">
+          Create one Claude Project for the entire portfolio. Each coding
+          project gets its own conversation thread within that Project, but the
+          custom instructions and knowledge document apply across all of them.
+        </p>
+
+        <div class="setup-card">
+          <h3>1. Project name</h3>
+          <p style="font-size: 14px; color: var(--text-2)">
+            Something memorable that signals the journey:
+          </p>
+          <div class="copyable">
+            AI Engineering Transition
+            <button
+              class="copy-btn"
+              onclick="copyText(this, 'AI Engineering Transition')"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <div class="setup-card">
+          <h3>2. "What are you trying to achieve?"</h3>
+          <p style="font-size: 14px; color: var(--text-2)">
+            This goes in the dedicated field when creating the Project. It sets
+            the destination for every conversation:
+          </p>
+          <div class="copyable" id="goal-text">
+            Transition from 12-13 years of IT experience into an AI engineering
+            role by building a portfolio of 10 progressive projects over 4-5
+            months. Each project demonstrates a distinct AI engineering
+            competency (LLM fundamentals, memory systems, RAG, function calling,
+            structured outputs, multi-agent systems, evaluation, observability)
+            and ships as a deployed public demo with a thoughtful README. The
+            end state is a coherent portfolio I can show interviewers and a deep
+            enough understanding of each concept to discuss it confidently in
+            technical interviews. Learning quality matters more than project
+            count — I'd rather build 6 projects deeply than 10
+            superficially.<button
+              class="copy-btn"
+              onclick="copyTextById(this, 'goal-text')"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <div class="setup-card">
+          <h3>3. Custom instructions / knowledge document</h3>
+          <p style="font-size: 14px; color: var(--text-2)">
+            Paste this into the Project's custom instructions or knowledge base.
+            It calibrates how I teach across every conversation:
+          </p>
+          <div class="copyable" id="knowledge-text">
+            <strong>My background:</strong> 12-13 years of IT experience
+            transitioning into AI engineering. Strong foundations in systems,
+            networking, databases, and software development. New to AI/ML
+            specifically.
+
+            <strong>My tech stack (committed):</strong> Angular for frontends
+            (plain Angular only, no component libraries unless absolutely
+            required for a project's learning goal). Python with FastAPI for
+            backends. SQL Server for all relational data — I'm experienced with
+            it and don't want to learn a new RDBMS. SQLAlchemy with async
+            drivers (aioodbc) for SQL Server access. ChromaDB or Qdrant only
+            when vector search is genuinely required. Free tier services for
+            deployment (Vercel, Render, Fly.io, Azure SQL serverless free tier,
+            Qdrant Cloud, Hugging Face Spaces, Groq, Gemini).
+
+            <strong>My learning principle:</strong> Pareto. Identify the 20% of
+            concepts that deliver 80% of the value, master those before starting
+            a project, and learn the rest by building. When recommending
+            resources, give me the highest signal-to-noise option, not a
+            curriculum. When suggesting libraries, default to "do I need this?"
+            rather than "is there a library for this?"
+
+            <strong>How I learn best:</strong> Socratically. Ask me questions to
+            surface what I know before explaining. Use analogies from systems,
+            networking, and databases since those are my mental anchors. When I
+            share code, name what's working before what's broken. Quiz me at the
+            end of substantial sessions. Push back when I'm being lazy or
+            skipping foundational understanding.
+
+            <strong>My goal:</strong> Build a 10-project portfolio over 4-5
+            months that demonstrates AI engineering competence to hiring
+            managers. Each project must include a deployed public demo, a
+            thoughtful README, and clear learning artifacts I can discuss in
+            interviews. Quality of understanding matters more than project
+            count.
+
+            <strong>My weekly rhythm:</strong> Monday for goal-setting and task
+            breakdown, Wednesday for tackling the hardest blocker, Friday for
+            mock interviews on what I built that week.
+
+            <strong>My budget:</strong> Under $50 total across the entire
+            portfolio. Free tier first, paid only when free options are
+            genuinely insufficient.
+
+            <strong>My anti-goals:</strong> I'm not trying to learn Angular
+            component libraries, exotic JavaScript frameworks, or new databases.
+            I'm not trying to ship pixel-perfect UIs. The frontend's job is to
+            make the AI work observable, not to win design awards.<button
+              class="copy-btn"
+              onclick="copyTextById(this, 'knowledge-text')"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Principles -->
+      <section id="principles">
+        <h2>Core principles</h2>
+        <p class="section-intro">
+          These shape every decision in the roadmap — from project selection to
+          library choices to deployment strategy.
+        </p>
+        <div class="principle-grid">
+          <div class="principle">
+            <div class="principle-num">01</div>
+            <div class="principle-title">Pareto-driven learning</div>
+            <p class="principle-desc">
+              Master the 20% of concepts that deliver 80% of the value. Learn
+              the rest by building.
+            </p>
+          </div>
+          <div class="principle">
+            <div class="principle-num">02</div>
+            <div class="principle-title">Progressive complexity</div>
+            <p class="principle-desc">
+              Each project builds on the previous. By project 10, you're
+              synthesizing everything.
+            </p>
+          </div>
+          <div class="principle">
+            <div class="principle-num">03</div>
+            <div class="principle-title">Free tier first</div>
+            <p class="principle-desc">
+              Total portfolio cost under $50. Paid only when free options
+              genuinely fall short.
+            </p>
+          </div>
+          <div class="principle">
+            <div class="principle-num">04</div>
+            <div class="principle-title">Production-minded</div>
+            <p class="principle-desc">
+              Every project deploys publicly with evaluation, monitoring, and a
+              thoughtful README.
+            </p>
+          </div>
+          <div class="principle">
+            <div class="principle-num">05</div>
+            <div class="principle-title">Stay in your stack</div>
+            <p class="principle-desc">
+              Plain Angular, SQL Server, FastAPI. Don't accidentally become an
+              Angular Material expert.
+            </p>
+          </div>
+          <div class="principle">
+            <div class="principle-num">06</div>
+            <div class="principle-title">Interview-ready artifacts</div>
+            <p class="principle-desc">
+              Every project produces a story you can tell — what you learned,
+              what surprised you.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tech Stack -->
+      <section id="stack">
+        <h2>Tech stack across the portfolio</h2>
+        <p class="section-intro">
+          Committed choices that apply to every project. Reduces decision
+          fatigue and lets you reuse code across projects.
+        </p>
+
+        <table class="tech-table">
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Choice</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Frontend</strong></td>
+              <td><code>Angular 17+</code> plain only</td>
+              <td>Familiar; no time wasted learning component libraries</td>
+            </tr>
+            <tr>
+              <td><strong>Backend</strong></td>
+              <td><code>Python + FastAPI</code></td>
+              <td>Industry standard for AI; async-first; great docs</td>
+            </tr>
+            <tr>
+              <td><strong>Relational DB</strong></td>
+              <td><code>SQL Server</code></td>
+              <td>
+                You know it; free Developer Edition; Azure free tier for deploys
+              </td>
+            </tr>
+            <tr>
+              <td><strong>DB driver</strong></td>
+              <td><code>SQLAlchemy + aioodbc</code></td>
+              <td>Async ORM access to SQL Server</td>
+            </tr>
+            <tr>
+              <td><strong>Vector DB</strong></td>
+              <td><code>ChromaDB</code> or <code>Qdrant</code></td>
+              <td>Only when vector search is genuinely required</td>
+            </tr>
+            <tr>
+              <td><strong>LLM (dev)</strong></td>
+              <td><code>OpenAI</code> + <code>Anthropic</code></td>
+              <td>Best quality for learning; ~$20-30 total spend</td>
+            </tr>
+            <tr>
+              <td><strong>LLM (demos)</strong></td>
+              <td><code>Groq</code> + <code>Gemini</code></td>
+              <td>Free tiers for public-facing demos</td>
+            </tr>
+            <tr>
+              <td><strong>Frontend host</strong></td>
+              <td><code>Vercel</code></td>
+              <td>Generous free tier; fast Angular deploys</td>
+            </tr>
+            <tr>
+              <td><strong>Backend host</strong></td>
+              <td>
+                <code>Render</code> + <code>Fly.io</code> +
+                <code>HF Spaces</code>
+              </td>
+              <td>Free tiers; pick per project needs</td>
+            </tr>
+            <tr>
+              <td><strong>Database host</strong></td>
+              <td><code>Azure SQL serverless</code></td>
+              <td>Free tier with auto-pause</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <strong>One honest note:</strong> SQL Server 2025 added native vector
+          support, but Python AI ecosystem tooling lags behind. Use SQL Server
+          for all relational data (90% of your needs) and use ChromaDB or Qdrant
+          only where vector search is the actual learning goal. That's the
+          Pareto-correct version.
+        </div>
+      </section>
+
+      <!-- Deployment Strategy -->
+      <section id="deployment">
+        <h2>Deployment strategy: free-tier reality check</h2>
+        <p class="section-intro">
+          Honest landscape of "free" for AI projects, and the patterns that keep
+          you under $50 total.
+        </p>
+
+        <h3>The unavoidable cost</h3>
+        <p>
+          LLM API calls themselves. There is no truly free production-grade LLM
+          API. But three workarounds cover most of your portfolio:
+        </p>
+
+        <table class="tech-table">
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>Free tier</th>
+              <th>Best for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Groq</strong></td>
+              <td>Generous free tier, fast inference</td>
+              <td>Public demos using Llama 3, Mixtral, Gemma</td>
+            </tr>
+            <tr>
+              <td><strong>Google Gemini</strong></td>
+              <td>Free tier with rate limits</td>
+              <td>Backup demo provider; multimodal projects</td>
+            </tr>
+            <tr>
+              <td><strong>OpenRouter</strong></td>
+              <td>Some free models</td>
+              <td>Variety in demos without separate accounts</td>
+            </tr>
+            <tr>
+              <td><strong>Ollama (local)</strong></td>
+              <td>Completely free</td>
+              <td>Local development; live interview screen-shares</td>
+            </tr>
+            <tr>
+              <td><strong>Hugging Face Inference</strong></td>
+              <td>Free tier for many open models</td>
+              <td>Embeddings; specialized models</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Universal deployment practices</h3>
+        <p>
+          These apply to every project and dramatically improve how interviewers
+          perceive your work.
+        </p>
+
+        <ul class="feature-list">
+          <li>
+            <strong>Repository hygiene.</strong> Every repo: README with
+            architecture diagram, live demo link, animated GIF, tech stack list,
+            "what I learned" section, "what I'd improve" section. Add
+            docker-compose.yml and a basic GitHub Actions workflow.
+          </li>
+          <li>
+            <strong>One domain.</strong> Buy <code>yourname.dev</code> for
+            ~$15/year (your one real expense) and use subdomains:
+            <code>playground.yourname.dev</code>, <code>rag.yourname.dev</code>,
+            etc. Cohesive, professional.
+          </li>
+          <li>
+            <strong>Status page.</strong> A landing page at the root domain
+            listing all projects with status indicators. One link to share with
+            everyone.
+          </li>
+          <li>
+            <strong>Rate limiting.</strong> Public demos get abused. Add per-IP
+            rate limits with slowapi. Cap monthly token spend with a circuit
+            breaker.
+          </li>
+          <li>
+            <strong>Bring Your Own Key.</strong> For projects 1 and 2, let
+            visitors paste their own OpenAI key (browser localStorage only).
+            Drops your cost to zero; interviewers notice.
+          </li>
+          <li>
+            <strong>Demo mode.</strong> For RAG/extraction projects, pre-load
+            sample documents so visitors don't need to upload anything to see
+            the system work.
+          </li>
+        </ul>
+      </section>
+
+      <!-- PROJECTS -->
+      <section id="projects">
+        <h2>The 10 projects</h2>
+        <p class="section-intro">
+          Click any project to expand its full details: prerequisites, features,
+          stack, deployment, and your starting prompt for Claude.
+        </p>
+
+        <div class="controls">
+          <button class="ctrl-btn" onclick="expandAll()">Expand all</button>
+          <button class="ctrl-btn" onclick="collapseAll()">Collapse all</button>
+        </div>
+
+        <!-- Phase 1 -->
+        <div class="phase-banner">
+          <div class="phase-num">1</div>
+          <div class="phase-info">
+            <h3>Phase 1: LLM Foundations</h3>
+            <p>
+              Three weeks to four. Single provider first, then multi-provider,
+              then conversation memory.
+            </p>
+          </div>
+        </div>
+
+        <!-- PROJECT 1 -->
+        <div class="project" id="p1">
+          <div class="project-header" onclick="toggleProject('p1')">
+            <div class="project-num">01</div>
+            <div class="project-title-block">
+              <div class="project-title">Single-Provider LLM Playground</div>
+              <p class="project-tagline">
+                OpenAI only. Master the fundamentals before adding complexity.
+              </p>
+            </div>
+            <span class="project-tag foundation">Foundation</span>
+            <div class="chevron"></div>
+          </div>
+          <div class="project-body">
+            <div class="project-body-inner">
+              <div class="subsection">
+                <div class="subsection-label">Objective</div>
+                <p>
+                  Build a focused playground around OpenAI to deeply understand
+                  LLM mechanics — tokenization, sampling parameters, streaming —
+                  before juggling multiple APIs.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Architecture</div>
+                <p>
+                  Angular frontend ↔ FastAPI backend via REST and SSE. SQL
+                  Server for prompt storage. Backend wraps the OpenAI SDK behind
+                  a clean service layer (you'll abstract this in Project 2).
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Core features</div>
+                <ul class="feature-list">
+                  <li>
+                    Split-pane prompt workspace (system prompt left, user
+                    message right)
+                  </li>
+                  <li>
+                    Parameter controls with explanatory tooltips: temperature,
+                    top-p, max tokens, frequency/presence penalties
+                  </li>
+                  <li>
+                    Real-time token visualization showing how text gets
+                    tokenized
+                  </li>
+                  <li>Streaming output with tokens-per-second metrics</li>
+                  <li>Saved prompt library with versioning and tags</li>
+                  <li>Few-shot example builder for structured prompts</li>
+                </ul>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Tech stack</div>
+                <div class="stack-pills">
+                  <span class="stack-pill">Angular 17+</span>
+                  <span class="stack-pill">FastAPI</span>
+                  <span class="stack-pill">openai SDK</span>
+                  <span class="stack-pill">tiktoken</span>
+                  <span class="stack-pill">SQL Server</span>
+                  <span class="stack-pill">SQLAlchemy + aioodbc</span>
+                  <span class="stack-pill">sse-starlette</span>
+                </div>
+              </div>
+
+              <div class="prereq-box">
+                <div class="subsection-label">Pareto prerequisites</div>
+                <p>
+                  <strong>Must know:</strong> OpenAI Chat Completions API
+                  basics; FastAPI routes/Pydantic/async handlers; Angular
+                  components/services/HttpClient/basic RxJS.
+                </p>
+                <p><strong>Resources (highest signal):</strong></p>
+                <ul>
+                  <li>
+                    OpenAI's Quickstart and Chat Completions guide on
+                    platform.openai.com (~30 min)
+                  </li>
+                  <li>FastAPI tutorial, first three sections only (~1 hour)</li>
+                  <li>
+                    Angular Tour of Heroes through step 5 if you need a
+                    refresher (~2 hours)
+                  </li>
+                </ul>
+              </div>
+
+              <div class="learning-box">
+                <div class="subsection-label">What you'll learn</div>
+                <p>
+                  Why "hello" and " hello" are different tokens. Temperature vs
+                  top-p. Why streaming matters for UX. FastAPI dependency
+                  injection. SSE end-to-end. Cost dynamics of input vs output
+                  tokens.
+                </p>
+              </div>
+
+              <div class="deploy-box" style="margin-top: 0.75rem">
+                <div class="subsection-label">Deployment plan</div>
+                <p>
+                  <strong>Frontend:</strong> Vercel (free) |
+                  <strong>Backend:</strong> Render free tier |
+                  <strong>DB:</strong> SQL Server Developer Edition locally;
+                  Azure SQL serverless free tier for deploy.
+                </p>
+                <p>
+                  <strong>Cost saver:</strong> Add a "Bring Your Own Key" mode
+                  where visitors enter their own OpenAI key (stored only in
+                  browser localStorage). Your cost: $0.
+                </p>
+              </div>
+
+              <div class="subsection" style="margin-top: 1.5rem">
+                <div class="subsection-label">
+                  Starting prompt for new conversation
+                </div>
+                <div class="prompt-box" id="prompt-1">
+                  I'm starting Project 1 of my AI engineering portfolio: a
+                  Single-Provider LLM Playground using Angular and FastAPI with
+                  the OpenAI API. Before I write any code, I want to make sure
+                  my conceptual foundation is solid. Please teach me
+                  Socratically by asking me questions about LLMs, tokenization,
+                  sampling parameters (temperature, top-p, frequency/presence
+                  penalty), streaming, and the Chat Completions API. After each
+                  question, wait for my answer before correcting or expanding.
+                  Don't dump information — surface what I know and where the
+                  gaps are. Once we've covered foundations, we'll move to
+                  architecture and design decisions for the playground itself.
+                  My current comfort level: tell me what to share about my
+                  Angular, FastAPI, and OpenAI API experience before we begin so
+                  you can calibrate. Apply the Pareto principle: cover the
+                  minimum viable foundations before we start, and let me learn
+                  the rest by building. We're using SQL Server (not PostgreSQL)
+                  and plain Angular without component libraries.<button
+                    class="copy-btn"
+                    onclick="copyTextById(this, 'prompt-1')"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJECT 2 -->
+        <div class="project" id="p2">
+          <div class="project-header" onclick="toggleProject('p2')">
+            <div class="project-num">02</div>
+            <div class="project-title-block">
+              <div class="project-title">Multi-Provider LLM Playground</div>
+              <p class="project-tagline">
+                Add OpenAI, Anthropic, Gemini, and Ollama via the strategy
+                pattern.
+              </p>
+            </div>
+            <span class="project-tag foundation">Foundation</span>
+            <div class="chevron"></div>
+          </div>
+          <div class="project-body">
+            <div class="project-body-inner">
+              <div class="subsection">
+                <div class="subsection-label">Objective</div>
+                <p>
+                  Extend Project 1 with a provider abstraction layer. Learn how
+                  different LLM APIs differ in practice, and build the
+                  architecture pattern that prevents vendor lock-in.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Architecture</div>
+                <p>
+                  A <code>BaseLLMProvider</code> interface in the backend with
+                  concrete implementations for each provider. Frontend gets a
+                  provider selector and side-by-side comparison view. Pydantic
+                  Settings centralizes configuration.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Core features</div>
+                <ul class="feature-list">
+                  <li>Provider abstraction using strategy pattern</li>
+                  <li>
+                    Side-by-side comparison (same prompt, multiple providers,
+                    parallel streaming)
+                  </li>
+                  <li>
+                    Browsable model catalog with context windows and pricing
+                  </li>
+                  <li>
+                    Unified parameter mapping (different providers name params
+                    differently)
+                  </li>
+                  <li>Local model support via Ollama</li>
+                  <li>
+                    Cost tracking dashboard with provider breakdown over time
+                  </li>
+                </ul>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Tech stack</div>
+                <div class="stack-pills">
+                  <span class="stack-pill">Project 1 stack</span>
+                  <span class="stack-pill">anthropic SDK</span>
+                  <span class="stack-pill">google-generativeai</span>
+                  <span class="stack-pill">ollama client</span>
+                  <span class="stack-pill">Chart.js (direct)</span>
+                </div>
+              </div>
+
+              <div class="prereq-box">
+                <div class="subsection-label">Pareto prerequisites</div>
+                <p>
+                  <strong>Must know:</strong> Strategy/adapter pattern (you know
+                  this from IT); environment variables and secrets management.
+                </p>
+                <p><strong>Resources:</strong></p>
+                <ul>
+                  <li>Refactoring Guru's Strategy Pattern page (~5 min)</li>
+                  <li>Pydantic Settings basic usage (~15 min)</li>
+                </ul>
+              </div>
+
+              <div class="learning-box">
+                <div class="subsection-label">What you'll learn</div>
+                <p>
+                  Strategy pattern applied to AI engineering (real-world skill).
+                  API differences across providers. Local model deployment.
+                  Cost-quality-latency triangle that drives production
+                  decisions. Proper secrets management.
+                </p>
+              </div>
+
+              <div class="deploy-box" style="margin-top: 0.75rem">
+                <div class="subsection-label">Deployment plan</div>
+                <p>
+                  <strong>Frontend:</strong> Vercel |
+                  <strong>Backend:</strong> Render | <strong>DB:</strong> Azure
+                  SQL free tier
+                </p>
+                <p>
+                  <strong>Cost saver:</strong> Default the public demo to Groq's
+                  free tier (fast Llama 3). Keep premium providers behind BYOK.
+                  Your cost: $0.
+                </p>
+              </div>
+
+              <div class="subsection" style="margin-top: 1.5rem">
+                <div class="subsection-label">
+                  Starting prompt for new conversation
+                </div>
+                <div class="prompt-box" id="prompt-2">
+                  I'm starting Project 2: extending my Project 1 LLM Playground
+                  to support multiple providers (OpenAI, Anthropic, Google
+                  Gemini, and Ollama). The key learning objective is the
+                  strategy/adapter pattern applied to AI engineering. Before I
+                  refactor the codebase, please Socratically test my
+                  understanding of: how different providers' APIs differ
+                  (message formats, parameter names, streaming protocols), the
+                  strategy pattern in general, and how I might design a clean
+                  abstraction. Then let's design the BaseLLMProvider interface
+                  together — you ask me questions about edge cases I should
+                  handle, and we'll iterate on the design. I'd also like
+                  guidance on which provider to make the default for the public
+                  demo (free tier strategy). Assume I've completed Project 1 and
+                  have a working OpenAI integration. Apply the Pareto principle:
+                  cover the minimum viable foundations before we start, and let
+                  me learn the rest by building. We're using SQL Server and
+                  plain Angular without component libraries.<button
+                    class="copy-btn"
+                    onclick="copyTextById(this, 'prompt-2')"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJECT 3 -->
+        <div class="project" id="p3">
+          <div class="project-header" onclick="toggleProject('p3')">
+            <div class="project-num">03</div>
+            <div class="project-title-block">
+              <div class="project-title">Stateless to Stateful Chatbot</div>
+              <p class="project-tagline">
+                Three versions of the same bot to internalize how memory
+                actually works.
+              </p>
+            </div>
+            <span class="project-tag foundation">Foundation</span>
+            <div class="chevron"></div>
+          </div>
+          <div class="project-body">
+            <div class="project-body-inner">
+              <div class="subsection">
+                <div class="subsection-label">Objective</div>
+                <p>
+                  Build three versions of the same chatbot — stateless,
+                  in-context history, persistent — to make conversation memory
+                  permanent in your understanding. Every AI engineering
+                  interview asks about this.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Architecture</div>
+                <p>
+                  Single Angular chat UI. Backend evolves through three
+                  implementations behind a feature flag. SQL Server for
+                  persistent storage in v3. JWT authentication for session
+                  isolation.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Core features</div>
+                <ul class="feature-list">
+                  <li>
+                    v1: stateless (each message is a fresh API call — bot has
+                    amnesia)
+                  </li>
+                  <li>
+                    v2: full conversation history sent every request — watch
+                    token costs grow
+                  </li>
+                  <li>
+                    v3: persistent conversations in SQL Server with users,
+                    sessions, messages
+                  </li>
+                  <li>
+                    Polished chat UI with markdown rendering and code
+                    highlighting
+                  </li>
+                  <li>System prompt manager for switching personalities</li>
+                  <li>
+                    Context window meter (visual indicator of conversation
+                    fullness)
+                  </li>
+                  <li>Regenerate-from-message for branching conversations</li>
+                  <li>
+                    Version selector toggling between v1/v2/v3 — your interview
+                    talking point
+                  </li>
+                </ul>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Tech stack</div>
+                <div class="stack-pills">
+                  <span class="stack-pill">Angular 17+</span>
+                  <span class="stack-pill">marked.js (direct)</span>
+                  <span class="stack-pill">FastAPI</span>
+                  <span class="stack-pill">SQLAlchemy 2.0+</span>
+                  <span class="stack-pill">Alembic</span>
+                  <span class="stack-pill">SQL Server</span>
+                  <span class="stack-pill">aioodbc</span>
+                  <span class="stack-pill">JWT auth</span>
+                </div>
+              </div>
+
+              <div class="prereq-box">
+                <div class="subsection-label">Pareto prerequisites</div>
+                <p>
+                  <strong>Must know:</strong> JWT concepts (token, claims,
+                  validation); SQLAlchemy 2.0 async basics; Alembic migration
+                  workflow.
+                </p>
+                <p><strong>Resources:</strong></p>
+                <ul>
+                  <li>jwt.io introduction (~10 min)</li>
+                  <li>
+                    SQLAlchemy 2.0 Unified Tutorial, ORM section only (~1 hour)
+                  </li>
+                  <li>
+                    Alembic tutorial, autogenerate workflow only (~30 min)
+                  </li>
+                </ul>
+              </div>
+
+              <div class="learning-box">
+                <div class="subsection-label">What you'll learn</div>
+                <p>
+                  Why LLMs are stateless and how applications fake memory.
+                  Schema design for chat applications. Cost implications of
+                  conversation history (every turn pays for all previous turns).
+                  Async DB patterns. Why SSE wins over WebSockets for LLM
+                  streaming.
+                </p>
+              </div>
+
+              <div class="deploy-box" style="margin-top: 0.75rem">
+                <div class="subsection-label">Deployment plan</div>
+                <p>
+                  <strong>Frontend:</strong> Vercel |
+                  <strong>Backend:</strong> Render | <strong>DB:</strong> Azure
+                  SQL serverless free tier
+                </p>
+                <p>
+                  <strong>Cost saver:</strong> Aggressive limits — max 20
+                  messages per session, auto-cleanup after 24 hours. Stays well
+                  under free tier limits.
+                </p>
+              </div>
+
+              <div class="subsection" style="margin-top: 1.5rem">
+                <div class="subsection-label">
+                  Starting prompt for new conversation
+                </div>
+                <div class="prompt-box" id="prompt-3">
+                  I'm starting Project 3: a chatbot that evolves through three
+                  versions (stateless, in-context history, persistent storage).
+                  The learning goal is to deeply understand conversation memory
+                  in LLMs. Before I write code, Socratically test my
+                  understanding of: why LLMs are stateless, how applications
+                  fake memory, the cost implications of conversation history,
+                  the difference between system/user/assistant roles, and
+                  database schema design for chat applications. Then walk me
+                  through the architecture decisions for v3 (SQL Server schema
+                  for users, sessions, messages, and message branching) by
+                  asking me to propose schemas and critiquing them. I'm using
+                  Angular, FastAPI, SQLAlchemy with aioodbc, SQL Server, and JWT
+                  auth. Help me understand why we'd choose SSE over WebSockets
+                  for this. Apply the Pareto principle: cover the minimum viable
+                  foundations before we start, and let me learn the rest by
+                  building.<button
+                    class="copy-btn"
+                    onclick="copyTextById(this, 'prompt-3')"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="phase-banner">
+          <div class="phase-num">2</div>
+          <div class="phase-info">
+            <h3>Phase 2: Memory &amp; Context Management</h3>
+            <p>
+              Four to five weeks. Vector embeddings, long-term memory, and the
+              canonical RAG pattern.
+            </p>
+          </div>
+        </div>
+
+        <!-- PROJECT 4 -->
+        <div class="project" id="p4">
+          <div class="project-header" onclick="toggleProject('p4')">
+            <div class="project-num">04</div>
+            <div class="project-title-block">
+              <div class="project-title">Chatbot with Long-Term Memory</div>
+              <p class="project-tagline">
+                Vector embeddings, semantic memory, and conversation
+                summarization.
+              </p>
+            </div>
+            <span class="project-tag memory">Memory</span>
+            <div class="chevron"></div>
+          </div>
+          <div class="project-body">
+            <div class="project-body-inner">
+              <div class="subsection">
+                <div class="subsection-label">Objective</div>
+                <p>
+                  Build a personal assistant that remembers facts across
+                  sessions using vector embeddings, going beyond what fits in a
+                  context window.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Architecture</div>
+                <p>
+                  Three-tier memory: working memory (recent messages), episodic
+                  memory (conversation summaries), semantic memory (extracted
+                  facts in vector DB). Background worker for memory extraction.
+                  SQL Server is source of truth; ChromaDB is the index.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Core features</div>
+                <ul class="feature-list">
+                  <li>
+                    Memory extraction pipeline (LLM identifies facts worth
+                    remembering)
+                  </li>
+                  <li>Hierarchical memory across all three tiers</li>
+                  <li>
+                    Semantic memory retrieval based on conversation relevance
+                  </li>
+                  <li>Memory inspector dashboard (view, edit, delete, pin)</li>
+                  <li>
+                    Automatic conversation summarization when context grows long
+                  </li>
+                  <li>
+                    Memory provenance — every memory links to source
+                    conversation
+                  </li>
+                  <li>
+                    Citation surfacing when bot uses a memory in a response
+                  </li>
+                </ul>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Tech stack</div>
+                <div class="stack-pills">
+                  <span class="stack-pill">Angular 17+</span>
+                  <span class="stack-pill">FastAPI</span>
+                  <span class="stack-pill">FastAPI BackgroundTasks</span>
+                  <span class="stack-pill">ChromaDB (embedded)</span>
+                  <span class="stack-pill">sentence-transformers</span>
+                  <span class="stack-pill">SQL Server</span>
+                </div>
+              </div>
+
+              <div class="prereq-box">
+                <div class="subsection-label">Pareto prerequisites</div>
+                <p>
+                  <strong>Must know:</strong> Embeddings conceptually (text →
+                  vectors, similar texts → similar vectors); cosine similarity
+                  intuition; what vector databases do (store vectors, find
+                  nearest neighbors fast).
+                </p>
+                <p><strong>Resources:</strong></p>
+                <ul>
+                  <li>
+                    Simon Willison's "Embeddings: What they are and why they
+                    matter" blog post (~20 min — best intro online)
+                  </li>
+                  <li>ChromaDB Getting Started guide (~30 min)</li>
+                  <li>
+                    Skip dense academic resources at this stage — they slow you
+                    down
+                  </li>
+                </ul>
+              </div>
+
+              <div class="learning-box">
+                <div class="subsection-label">What you'll learn</div>
+                <p>
+                  Vector similarity in practice. ChromaDB API. Prompt
+                  engineering for fact extraction (genuinely tricky).
+                  Hierarchical memory patterns inspired by cognitive science.
+                  Cost-vs-context-vs-retrieval triangle.
+                </p>
+              </div>
+
+              <div class="deploy-box" style="margin-top: 0.75rem">
+                <div class="subsection-label">Deployment plan</div>
+                <p>
+                  <strong>Frontend:</strong> Vercel |
+                  <strong>Backend:</strong> Fly.io (free tier supports
+                  persistent disk) | <strong>DB:</strong> Azure SQL + ChromaDB
+                  embedded on Fly.io volume
+                </p>
+                <p>
+                  <strong>Cost saver:</strong> Use
+                  sentence-transformers/all-MiniLM-L6-v2 locally in the backend
+                  container. Embeddings become free. Only LLM generation calls
+                  cost anything.
+                </p>
+              </div>
+
+              <div class="subsection" style="margin-top: 1.5rem">
+                <div class="subsection-label">
+                  Starting prompt for new conversation
+                </div>
+                <div class="prompt-box" id="prompt-4">
+                  I'm starting Project 4: a chatbot with long-term memory using
+                  vector embeddings. This is my first project using a vector
+                  database. Before I touch code, please Socratically teach me:
+                  what embeddings are and how text becomes vectors, why vector
+                  similarity works for semantic search, the math behind cosine
+                  similarity and dot product (and when each is appropriate), how
+                  vector databases index and search, and the three-tier memory
+                  architecture (working/episodic/semantic). Use analogies from
+                  databases and search engines since I have an IT background.
+                  Then let's design the memory extraction pipeline — what should
+                  the LLM extract, how often, and how do we avoid pollution from
+                  low-quality memories? I'm using ChromaDB embedded mode and
+                  sentence-transformers for free local embeddings, with SQL
+                  Server as the source of truth. Quiz me hard on the foundations
+                  before we move to architecture. Apply the Pareto
+                  principle.<button
+                    class="copy-btn"
+                    onclick="copyTextById(this, 'prompt-4')"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJECT 5 -->
+        <div class="project" id="p5">
+          <div class="project-header" onclick="toggleProject('p5')">
+            <div class="project-num">05</div>
+            <div class="project-title-block">
+              <div class="project-title">
+                Document Q&amp;A System (RAG Fundamentals)
+              </div>
+              <p class="project-tagline">
+                The canonical AI pattern. Upload docs, ask questions, get cited
+                answers.
+              </p>
+            </div>
+            <span class="project-tag memory">Memory</span>
+            <div class="chevron"></div>
+          </div>
+          <div class="project-body">
+            <div class="project-body-inner">
+              <div class="subsection">
+                <div class="subsection-label">Objective</div>
+                <p>
+                  Build the canonical RAG application — the most common pattern
+                  in production AI today. Every AI engineer must build this from
+                  scratch at least once.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Architecture</div>
+                <p>
+                  Ingestion pipeline: load → chunk → embed → store. Query
+                  pipeline: embed query → retrieve → generate. Async ingestion
+                  with SSE progress. Citation tracking through the whole
+                  pipeline.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Core features</div>
+                <ul class="feature-list">
+                  <li>
+                    Multi-format document ingestion: PDF, DOCX, Markdown, HTML,
+                    plain text
+                  </li>
+                  <li>
+                    Configurable chunking strategies (fixed-size, recursive,
+                    semantic)
+                  </li>
+                  <li>Real-time ingestion progress via SSE</li>
+                  <li>Document library with metadata and previews</li>
+                  <li>Q&amp;A interface with inline citations</li>
+                  <li>Citation viewer highlighting exact passages</li>
+                  <li>
+                    Retrieval inspector debug panel (similarity scores, selected
+                    chunks)
+                  </li>
+                  <li>
+                    Toggleable answer modes (strict-from-docs vs augmented)
+                  </li>
+                </ul>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Tech stack</div>
+                <div class="stack-pills">
+                  <span class="stack-pill">Angular 17+</span>
+                  <span class="stack-pill">FastAPI</span>
+                  <span class="stack-pill">LangChain</span>
+                  <span class="stack-pill">pypdf</span>
+                  <span class="stack-pill">python-docx</span>
+                  <span class="stack-pill">ChromaDB or Qdrant</span>
+                  <span class="stack-pill">SQL Server</span>
+                </div>
+              </div>
+
+              <div class="prereq-box">
+                <div class="subsection-label">Pareto prerequisites</div>
+                <p>
+                  <strong>Must know:</strong> Conceptual RAG pipeline (chunk →
+                  embed → store → retrieve → generate); chunking intuition
+                  (chunk size affects quality).
+                </p>
+                <p><strong>Resources:</strong></p>
+                <ul>
+                  <li>
+                    Pinecone's "What is Retrieval-Augmented Generation" article
+                    (~15 min)
+                  </li>
+                  <li>
+                    LangChain's "RAG from scratch" YouTube tutorial — pick
+                    LangChain over LlamaIndex; more popular for jobs
+                  </li>
+                  <li>
+                    Skip "advanced RAG" articles for now — that's Project 8
+                  </li>
+                </ul>
+              </div>
+
+              <div class="learning-box">
+                <div class="subsection-label">What you'll learn</div>
+                <p>
+                  Full RAG pipeline end-to-end. Document parsing pain (PDFs are
+                  hostile). Chunking strategy trade-offs. Citation tracking
+                  through embedding-based retrieval. LangChain framework
+                  patterns. The "naive RAG" baseline you'll improve in Project
+                  8.
+                </p>
+              </div>
+
+              <div class="deploy-box" style="margin-top: 0.75rem">
+                <div class="subsection-label">Deployment plan</div>
+                <p>
+                  <strong>Frontend:</strong> Vercel |
+                  <strong>Backend:</strong> Hugging Face Spaces with Docker SDK
+                  (16GB free storage) | <strong>DB:</strong> Azure SQL + Qdrant
+                  Cloud free tier (1GB)
+                </p>
+                <p>
+                  <strong>Cost saver:</strong> Pre-load three sample documents
+                  (research paper, financial report, technical manual) for "demo
+                  mode." Visitors ask questions immediately without uploading.
+                </p>
+              </div>
+
+              <div class="subsection" style="margin-top: 1.5rem">
+                <div class="subsection-label">
+                  Starting prompt for new conversation
+                </div>
+                <div class="prompt-box" id="prompt-5">
+                  I'm starting Project 5: a Document Q&A system — my first RAG
+                  application. This is the canonical pattern for production AI,
+                  so I want to truly understand it, not just stitch together a
+                  tutorial. Before I write any code, Socratically teach me: the
+                  full RAG pipeline (load → chunk → embed → store → retrieve →
+                  generate), why chunking strategies matter and the trade-offs
+                  between fixed-size, recursive, and semantic chunking, why
+                  semantic search alone often fails, how citations are tracked
+                  through the pipeline, and the "lost in the middle" problem.
+                  Then let's design my ingestion and query pipelines together.
+                  I'm choosing between LangChain and LlamaIndex — help me decide
+                  based on my project goals. Also help me understand the failure
+                  modes of naive RAG so I know what I'm setting up to improve in
+                  Project 8. Apply the Pareto principle. Using SQL Server for
+                  metadata, Qdrant for vectors, plain Angular.<button
+                    class="copy-btn"
+                    onclick="copyTextById(this, 'prompt-5')"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="phase-banner">
+          <div class="phase-num">3</div>
+          <div class="phase-info">
+            <h3>Phase 3: Tools &amp; Structured Outputs</h3>
+            <p>
+              Three to four weeks. Function calling and the foundations of
+              agentic behavior.
+            </p>
+          </div>
+        </div>
+
+        <!-- PROJECT 6 -->
+        <div class="project" id="p6">
+          <div class="project-header" onclick="toggleProject('p6')">
+            <div class="project-num">06</div>
+            <div class="project-title-block">
+              <div class="project-title">Function-Calling Assistant</div>
+              <p class="project-tagline">
+                An assistant that takes real actions through tools.
+              </p>
+            </div>
+            <span class="project-tag tools">Tools</span>
+            <div class="chevron"></div>
+          </div>
+          <div class="project-body">
+            <div class="project-body-inner">
+              <div class="subsection">
+                <div class="subsection-label">Objective</div>
+                <p>
+                  Build an assistant that takes real actions in the world by
+                  calling APIs and tools. Function calling is the foundation of
+                  all agents.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Architecture</div>
+                <p>
+                  Tool registry with auto-generated JSON schemas from Python
+                  type hints. Multi-step reasoning loop (call tool → observe →
+                  decide). Comprehensive audit logging in SQL Server.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Core features</div>
+                <ul class="feature-list">
+                  <li>
+                    Tool registry: Python functions become tools via decorator
+                  </li>
+                  <li>
+                    Built-in tools: weather (Open-Meteo), web search
+                    (DuckDuckGo), calculator, date/time, currency
+                  </li>
+                  <li>Multi-step reasoning chains visible in UI as cards</li>
+                  <li>Approval workflow for sensitive tools (writes data)</li>
+                  <li>Automatic error recovery with retry logic</li>
+                  <li>Tool invocation history view for auditing</li>
+                </ul>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Tech stack</div>
+                <div class="stack-pills">
+                  <span class="stack-pill">Angular 17+</span>
+                  <span class="stack-pill">FastAPI</span>
+                  <span class="stack-pill">openai (function calling)</span>
+                  <span class="stack-pill">Pydantic</span>
+                  <span class="stack-pill">httpx</span>
+                  <span class="stack-pill">duckduckgo-search</span>
+                  <span class="stack-pill">SQL Server</span>
+                </div>
+              </div>
+
+              <div class="prereq-box">
+                <div class="subsection-label">Pareto prerequisites</div>
+                <p>
+                  <strong>Must know:</strong> OpenAI function calling at API
+                  level; basic JSON schema (you know this from API contracts in
+                  IT).
+                </p>
+                <p><strong>Resources:</strong></p>
+                <ul>
+                  <li>
+                    OpenAI's Function Calling guide (~30 min) — that's genuinely
+                    all you need
+                  </li>
+                  <li>
+                    The pattern is simple; engineering challenges live in
+                    failure modes you'll discover by building
+                  </li>
+                </ul>
+              </div>
+
+              <div class="learning-box">
+                <div class="subsection-label">What you'll learn</div>
+                <p>
+                  Function calling APIs and JSON schema design (clarity
+                  dramatically affects tool selection accuracy). The agent loop:
+                  think → act → observe → repeat. Security: never trust
+                  LLM-generated tool inputs. Approval patterns. The mental model
+                  that powers all agent frameworks.
+                </p>
+              </div>
+
+              <div class="deploy-box" style="margin-top: 0.75rem">
+                <div class="subsection-label">Deployment plan</div>
+                <p>
+                  <strong>Frontend:</strong> Vercel |
+                  <strong>Backend:</strong> Render | <strong>DB:</strong> Azure
+                  SQL
+                </p>
+                <p>
+                  <strong>Cost saver:</strong> All recommended tools
+                  (Open-Meteo, DuckDuckGo, calculator) are free. Only LLM calls
+                  cost. Use Groq for the public demo. Disable code execution
+                  tool publicly for security.
+                </p>
+              </div>
+
+              <div class="subsection" style="margin-top: 1.5rem">
+                <div class="subsection-label">
+                  Starting prompt for new conversation
+                </div>
+                <div class="prompt-box" id="prompt-6">
+                  I'm starting Project 6: a function-calling assistant that
+                  takes real actions through tools. This is my entry point into
+                  agent concepts. Before coding, Socratically teach me: how
+                  function calling works at the API level, JSON schema design
+                  and why schema clarity affects tool selection accuracy, the
+                  agent loop (think → act → observe → repeat), the security
+                  risks of LLM-driven tool execution, and approval patterns for
+                  sensitive actions. Then let's design my tool registry — I want
+                  a Python decorator that auto-generates JSON schemas from type
+                  hints. Walk me through what could go wrong (hallucinated tool
+                  calls, infinite loops, parameter injection attacks) by asking
+                  me how I'd handle each. Finally help me think about which
+                  tools are safe to expose in a public demo versus which I
+                  should keep local-only. Apply the Pareto principle. Using SQL
+                  Server, plain Angular.<button
+                    class="copy-btn"
+                    onclick="copyTextById(this, 'prompt-6')"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJECT 7 -->
+        <div class="project" id="p7">
+          <div class="project-header" onclick="toggleProject('p7')">
+            <div class="project-num">07</div>
+            <div class="project-title-block">
+              <div class="project-title">Structured Data Extractor</div>
+              <p class="project-tagline">
+                Reliably extract validated JSON from unstructured documents.
+              </p>
+            </div>
+            <span class="project-tag tools">Tools</span>
+            <div class="chevron"></div>
+          </div>
+          <div class="project-body">
+            <div class="project-body-inner">
+              <div class="subsection">
+                <div class="subsection-label">Objective</div>
+                <p>
+                  Build a system that reliably extracts structured JSON from
+                  unstructured documents — invoices, resumes, emails, contracts.
+                  One of the highest-value AI applications in production.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Architecture</div>
+                <p>
+                  Schema-first design: Pydantic models drive prompt generation.
+                  Validation pipeline gives LLM error feedback on failures.
+                  Batch processing with progress tracking. Confidence scoring
+                  per field.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Core features</div>
+                <ul class="feature-list">
+                  <li>
+                    Schema builder UI (define fields, types, validation rules)
+                  </li>
+                  <li>
+                    Single and batch document upload with PDF and image (OCR)
+                    support
+                  </li>
+                  <li>
+                    Extraction with automatic validation and retry on failure
+                  </li>
+                  <li>Field-level confidence scores</li>
+                  <li>
+                    Side-by-side review (extracted JSON vs original document)
+                  </li>
+                  <li>
+                    Batch processing with parallel execution and CSV/JSON export
+                  </li>
+                  <li>
+                    Schema library with pre-built templates (invoices, receipts,
+                    resumes)
+                  </li>
+                  <li>Diff view comparing extraction against ground truth</li>
+                </ul>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Tech stack</div>
+                <div class="stack-pills">
+                  <span class="stack-pill">Angular 17+ Reactive Forms</span>
+                  <span class="stack-pill">FastAPI</span>
+                  <span class="stack-pill">Pydantic v2</span>
+                  <span class="stack-pill">Instructor library</span>
+                  <span class="stack-pill">Tesseract OCR</span>
+                  <span class="stack-pill">SQL Server (JSON columns)</span>
+                </div>
+              </div>
+
+              <div class="prereq-box">
+                <div class="subsection-label">Pareto prerequisites</div>
+                <p>
+                  <strong>Must know:</strong> Pydantic v2 basics (models, field
+                  types, validators); Instructor library at high level (what
+                  problem it solves).
+                </p>
+                <p><strong>Resources:</strong></p>
+                <ul>
+                  <li>Pydantic v2 Concepts: Models page (~30 min)</li>
+                  <li>Instructor library README on GitHub (~15 min)</li>
+                  <li>Skip OCR theory — Tesseract is a black box</li>
+                </ul>
+              </div>
+
+              <div class="learning-box">
+                <div class="subsection-label">What you'll learn</div>
+                <p>
+                  Structured outputs across providers (JSON mode, function
+                  calling, native). Validation-driven prompting with retries.
+                  Pydantic v2 advanced features. OCR integration. Batch
+                  processing for AI workloads. Why "just ask for JSON" fails 5%
+                  of the time and how to handle it.
+                </p>
+              </div>
+
+              <div class="deploy-box" style="margin-top: 0.75rem">
+                <div class="subsection-label">Deployment plan</div>
+                <p>
+                  <strong>Frontend:</strong> Vercel |
+                  <strong>Backend:</strong> Hugging Face Spaces or Render |
+                  <strong>DB:</strong> Azure SQL
+                </p>
+                <p>
+                  <strong>Cost saver:</strong> Cache extraction by document hash
+                  — same document twice returns cached result. Pre-load sample
+                  documents for instant demos.
+                </p>
+              </div>
+
+              <div class="subsection" style="margin-top: 1.5rem">
+                <div class="subsection-label">
+                  Starting prompt for new conversation
+                </div>
+                <div class="prompt-box" id="prompt-7">
+                  I'm starting Project 7: a structured data extractor that
+                  reliably converts unstructured documents into validated JSON.
+                  Before coding, Socratically teach me: the differences between
+                  JSON mode, function calling, and native structured outputs
+                  across providers, why Pydantic-driven extraction is more
+                  robust than asking for JSON in the prompt, how the Instructor
+                  library uses validation-driven prompting with retries, the
+                  failure modes of structured extraction and how to handle them,
+                  and when extraction differs from classification or generation.
+                  Then let's design my schema builder — I want users to define
+                  schemas in the UI and have the backend generate the right
+                  Pydantic model and prompt. Help me think through OCR
+                  integration for image-based documents and how to surface
+                  confidence scores meaningfully. Apply the Pareto principle.
+                  Using SQL Server (with JSON columns), plain Angular Reactive
+                  Forms.<button
+                    class="copy-btn"
+                    onclick="copyTextById(this, 'prompt-7')"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 4 -->
+        <div class="phase-banner">
+          <div class="phase-num">4</div>
+          <div class="phase-info">
+            <h3>Phase 4: Production Patterns</h3>
+            <p>
+              Six to eight weeks. Advanced RAG, multi-agent systems, evaluation,
+              and observability — the production layer.
+            </p>
+          </div>
+        </div>
+
+        <!-- PROJECT 8 -->
+        <div class="project" id="p8">
+          <div class="project-header" onclick="toggleProject('p8')">
+            <div class="project-num">08</div>
+            <div class="project-title-block">
+              <div class="project-title">Advanced RAG System</div>
+              <p class="project-tagline">
+                From "demo quality" to "production quality" with hybrid search
+                and re-ranking.
+              </p>
+            </div>
+            <span class="project-tag production">Production</span>
+            <div class="chevron"></div>
+          </div>
+          <div class="project-body">
+            <div class="project-body-inner">
+              <div class="subsection">
+                <div class="subsection-label">Objective</div>
+                <p>
+                  Take Project 5 from "demo quality" to "production quality"
+                  using techniques that meaningfully improve retrieval. The
+                  evaluation dashboard becomes your interview centerpiece.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Architecture</div>
+                <p>
+                  Query understanding layer (rewriting, expansion). Hybrid
+                  retrieval (dense + sparse BM25). Re-ranking with
+                  cross-encoder. Answer generation with grounding checks.
+                  Comprehensive evaluation harness.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Core features</div>
+                <ul class="feature-list">
+                  <li>Hybrid search with tunable dense/sparse weighting</li>
+                  <li>Cross-encoder re-ranking on top-20, returning top-5</li>
+                  <li>
+                    Query rewriting using conversation history; HyDE for
+                    hypothetical embeddings
+                  </li>
+                  <li>
+                    Parent-child chunking (small for retrieval, large for
+                    context)
+                  </li>
+                  <li>Metadata filtering before semantic search</li>
+                  <li>
+                    Evaluation harness using RAGAS for retrieval and answer
+                    metrics
+                  </li>
+                  <li>A/B configuration testing with leaderboard view</li>
+                  <li>Answer grounding check (second LLM verifies claims)</li>
+                </ul>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Tech stack</div>
+                <div class="stack-pills">
+                  <span class="stack-pill">Angular 17+</span>
+                  <span class="stack-pill">Chart.js (direct)</span>
+                  <span class="stack-pill">FastAPI</span>
+                  <span class="stack-pill">LangChain</span>
+                  <span class="stack-pill">Qdrant (hybrid native)</span>
+                  <span class="stack-pill">cross-encoder/ms-marco</span>
+                  <span class="stack-pill">RAGAS</span>
+                  <span class="stack-pill">SQL Server</span>
+                </div>
+              </div>
+
+              <div class="prereq-box">
+                <div class="subsection-label">Pareto prerequisites</div>
+                <p>
+                  <strong>Must know:</strong> BM25 conceptually (keyword search
+                  with frequency weighting); cross-encoder vs bi-encoder
+                  difference; RAG eval metrics (faithfulness, answer relevance,
+                  context precision/recall).
+                </p>
+                <p><strong>Resources:</strong></p>
+                <ul>
+                  <li>
+                    Anthropic's "Contextual Retrieval" blog post (~20 min — best
+                    concise overview)
+                  </li>
+                  <li>RAGAS docs: Getting Started + Metrics pages (~1 hour)</li>
+                  <li>Pinecone's Hybrid Search article (~15 min)</li>
+                </ul>
+              </div>
+
+              <div class="learning-box">
+                <div class="subsection-label">What you'll learn</div>
+                <p>
+                  Why naive RAG hits a quality ceiling around 60-70% accuracy.
+                  BM25 fundamentals. Cross-encoder vs bi-encoder. Query
+                  understanding as first-class problem. Systematic RAG
+                  evaluation. The metrics that matter. Data-driven decisions
+                  about RAG architecture.
+                </p>
+              </div>
+
+              <div class="deploy-box" style="margin-top: 0.75rem">
+                <div class="subsection-label">Deployment plan</div>
+                <p>
+                  <strong>Frontend:</strong> Vercel |
+                  <strong>Backend:</strong> Fly.io | <strong>DB:</strong> Azure
+                  SQL + Qdrant Cloud free tier
+                </p>
+                <p>
+                  <strong>Cost saver:</strong> Run cross-encoder locally in
+                  container (~90MB, fits free-tier memory). Run RAGAS
+                  evaluations once on local machine, store results in SQL
+                  Server. Deployed app just displays the leaderboard.
+                </p>
+              </div>
+
+              <div class="subsection" style="margin-top: 1.5rem">
+                <div class="subsection-label">
+                  Starting prompt for new conversation
+                </div>
+                <div class="prompt-box" id="prompt-8">
+                  I'm starting Project 8: taking my Project 5 RAG system to
+                  production quality with hybrid search, re-ranking, query
+                  rewriting, and proper evaluation. This is where I move from
+                  "demo RAG" to "production RAG." Before coding, Socratically
+                  teach me: why naive RAG hits a quality ceiling around 60-70%
+                  accuracy, BM25 and why keyword search still matters in the
+                  embedding era, the difference between bi-encoders and
+                  cross-encoders and when to use each, HyDE and why hypothetical
+                  document embeddings work, parent-child chunking, and the
+                  metrics that matter for RAG evaluation (faithfulness, answer
+                  relevance, context precision/recall, MRR, NDCG). Then let's
+                  design my evaluation harness — I want to systematically
+                  compare RAG configurations on a fixed test set. Help me build
+                  a meaningful golden dataset and decide between RAGAS and
+                  DeepEval. The evaluation dashboard is going to be my interview
+                  centerpiece, so let's get this right. Apply the Pareto
+                  principle. Using SQL Server for results storage, Qdrant for
+                  hybrid search, plain Angular.<button
+                    class="copy-btn"
+                    onclick="copyTextById(this, 'prompt-8')"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJECT 9 -->
+        <div class="project" id="p9">
+          <div class="project-header" onclick="toggleProject('p9')">
+            <div class="project-num">09</div>
+            <div class="project-title-block">
+              <div class="project-title">Multi-Agent Workflow System</div>
+              <p class="project-tagline">
+                Specialized agents collaborating with proper orchestration.
+              </p>
+            </div>
+            <span class="project-tag production">Production</span>
+            <div class="chevron"></div>
+          </div>
+          <div class="project-body">
+            <div class="project-body-inner">
+              <div class="subsection">
+                <div class="subsection-label">Objective</div>
+                <p>
+                  Build a system where multiple specialized agents collaborate
+                  on complex tasks with proper orchestration and observability.
+                  Famously hard to make reliable — that's the learning.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Architecture</div>
+                <p>
+                  Graph-based workflow definition (nodes are agents/tools, edges
+                  are transitions). State management across invocations.
+                  Streaming updates per step. Distributed tracing for debugging.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Core features</div>
+                <ul class="feature-list">
+                  <li>
+                    Concrete research assistant workflow (planner → searchers →
+                    analyst → writer)
+                  </li>
+                  <li>
+                    Real-time graph visualization (executing nodes, data flow)
+                  </li>
+                  <li>Human-in-the-loop checkpoints for approvals</li>
+                  <li>
+                    State inspector showing full workflow state at any point
+                  </li>
+                  <li>Configurable cost, step, and time limits</li>
+                  <li>Savable workflow templates</li>
+                  <li>Trace explorer with replay capability</li>
+                </ul>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Tech stack</div>
+                <div class="stack-pills">
+                  <span class="stack-pill">Angular 17+</span>
+                  <span class="stack-pill">Cytoscape.js</span>
+                  <span class="stack-pill">FastAPI</span>
+                  <span class="stack-pill">LangGraph</span>
+                  <span class="stack-pill">Langfuse</span>
+                  <span class="stack-pill">SQL Server</span>
+                </div>
+              </div>
+
+              <div class="prereq-box">
+                <div class="subsection-label">Pareto prerequisites</div>
+                <p>
+                  <strong>Must know:</strong> LangGraph fundamentals (nodes,
+                  edges, state, conditional routing); state machines (you know
+                  this from IT — DB transactions, network states).
+                </p>
+                <p><strong>Resources:</strong></p>
+                <ul>
+                  <li>
+                    LangGraph Quickstart + "Build a Basic Chatbot" tutorial (~2
+                    hours)
+                  </li>
+                  <li>
+                    Skip CrewAI/AutoGen comparisons — pick LangGraph and go deep
+                  </li>
+                </ul>
+              </div>
+
+              <div class="learning-box">
+                <div class="subsection-label">What you'll learn</div>
+                <p>
+                  Graph-based workflow design vs linear chains. LangGraph state
+                  machines. Common agent failure modes (loops, drift, premature
+                  termination). Reflection patterns. Human-in-the-loop
+                  architecture. Distributed tracing for AI. When multi-agent
+                  helps vs when it's overkill (often the latter).
+                </p>
+              </div>
+
+              <div class="deploy-box" style="margin-top: 0.75rem">
+                <div class="subsection-label">Deployment plan</div>
+                <p>
+                  <strong>Frontend:</strong> Vercel |
+                  <strong>Backend:</strong> Fly.io (better for long streaming) |
+                  <strong>DB:</strong> Azure SQL + Langfuse Cloud free tier (50k
+                  observations/month)
+                </p>
+                <p>
+                  <strong>Cost saver:</strong> Strict step limits (max 15), cost
+                  limits per execution, 5-minute timeout. Cache web search
+                  results. Record screen capture of workflow execution for
+                  README.
+                </p>
+              </div>
+
+              <div class="subsection" style="margin-top: 1.5rem">
+                <div class="subsection-label">
+                  Starting prompt for new conversation
+                </div>
+                <div class="prompt-box" id="prompt-9">
+                  I'm starting Project 9: a multi-agent workflow system using
+                  LangGraph. This is the most complex project so far. Before
+                  coding, Socratically teach me: graph-based workflow design
+                  versus linear chains, LangGraph's state-machine model, the
+                  common failure modes of multi-agent systems (loops, drift,
+                  premature termination, cascading errors), reflection and
+                  self-correction patterns, when multi-agent helps versus when
+                  it's actually overkill, and how to design human-in-the-loop
+                  checkpoints. Then let's design the research assistant workflow
+                  — planner, search agents, analysis agent, writer agent — by
+                  having me propose the graph structure and you critiquing it.
+                  Help me think about cost limits, step limits, and timeouts so
+                  the system can't run away. I'm using Langfuse for tracing —
+                  explain why distributed tracing matters more for AI systems
+                  than for traditional services. Apply the Pareto principle.
+                  Using SQL Server for state, Cytoscape.js for visualization,
+                  plain Angular.<button
+                    class="copy-btn"
+                    onclick="copyTextById(this, 'prompt-9')"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJECT 10 -->
+        <div class="project" id="p10">
+          <div class="project-header" onclick="toggleProject('p10')">
+            <div class="project-num">10</div>
+            <div class="project-title-block">
+              <div class="project-title">
+                Production LLM Application with Evaluation Suite
+              </div>
+              <p class="project-tagline">
+                The production layer that separates portfolios from real
+                products.
+              </p>
+            </div>
+            <span class="project-tag production">Production</span>
+            <div class="chevron"></div>
+          </div>
+          <div class="project-body">
+            <div class="project-body-inner">
+              <div class="subsection">
+                <div class="subsection-label">Objective</div>
+                <p>
+                  Take Project 8 (or any prior project) and add the production
+                  layer — evaluations, observability, guardrails, caching — that
+                  separates portfolios from real products. Your interview
+                  centerpiece.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Architecture</div>
+                <p>
+                  Evaluation pipeline runs on every prompt change. Guardrails
+                  layer wraps all LLM calls. Semantic caching for cost and
+                  latency. Full observability stack. Admin dashboard separate
+                  from main app.
+                </p>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Core features</div>
+                <ul class="feature-list">
+                  <li>
+                    Golden dataset management with versioning alongside code
+                  </li>
+                  <li>
+                    Automated evaluations on prompt changes; LLM-as-judge for
+                    quality
+                  </li>
+                  <li>
+                    Prompt versioning with diff views and instant rollback
+                  </li>
+                  <li>
+                    Guardrails: PII detection, prompt injection detection,
+                    toxicity filtering
+                  </li>
+                  <li>Semantic caching (similarity-based, not exact match)</li>
+                  <li>
+                    Real-time dashboards: P50/P95/P99 latency, cost, error rates
+                  </li>
+                  <li>
+                    A/B testing framework with statistical significance testing
+                  </li>
+                  <li>Incident replay for debugging</li>
+                </ul>
+              </div>
+
+              <div class="subsection">
+                <div class="subsection-label">Tech stack</div>
+                <div class="stack-pills">
+                  <span class="stack-pill">Angular 17+</span>
+                  <span class="stack-pill">Chart.js (direct)</span>
+                  <span class="stack-pill">FastAPI</span>
+                  <span class="stack-pill">DeepEval / Promptfoo</span>
+                  <span class="stack-pill">Langfuse (self-hosted)</span>
+                  <span class="stack-pill">Upstash Redis</span>
+                  <span class="stack-pill">presidio (PII)</span>
+                  <span class="stack-pill">SQL Server</span>
+                </div>
+              </div>
+
+              <div class="prereq-box">
+                <div class="subsection-label">Pareto prerequisites</div>
+                <p>
+                  <strong>Must know:</strong> GitHub Actions basics (workflow
+                  files, triggers); semantic caching at high level; OWASP Top 10
+                  for LLMs at skim level.
+                </p>
+                <p><strong>Resources:</strong></p>
+                <ul>
+                  <li>GitHub Actions Quickstart (~30 min)</li>
+                  <li>OWASP Top 10 for LLM Applications PDF, skim (~30 min)</li>
+                  <li>Langfuse Get Started page (~30 min)</li>
+                </ul>
+              </div>
+
+              <div class="learning-box">
+                <div class="subsection-label">What you'll learn</div>
+                <p>
+                  Evaluation-driven development as a discipline. OWASP Top 10
+                  for LLMs. Cost optimization patterns (caching, model routing,
+                  prompt compression). Observability for non-deterministic
+                  systems. A/B testing for AI features. The mindset shift from
+                  "does it work?" to "does it work reliably?"
+                </p>
+              </div>
+
+              <div class="deploy-box" style="margin-top: 0.75rem">
+                <div class="subsection-label">Deployment plan</div>
+                <p>
+                  <strong>Frontend:</strong> Vercel (main + admin dashboard) |
+                  <strong>Backend:</strong> Fly.io | <strong>DB:</strong> Azure
+                  SQL + Upstash Redis free (10k commands/day) + Langfuse
+                  self-hosted on Fly.io
+                </p>
+                <p>
+                  <strong>Cost saver:</strong> Run evaluations only on prompt
+                  changes via GitHub Actions on PRs. Makes evals essentially
+                  free while still showing rigor.
+                </p>
+              </div>
+
+              <div class="subsection" style="margin-top: 1.5rem">
+                <div class="subsection-label">
+                  Starting prompt for new conversation
+                </div>
+                <div class="prompt-box" id="prompt-10">
+                  I'm starting Project 10: adding the production layer
+                  (evaluation, observability, guardrails, caching) to my Project
+                  8 RAG system. This is the project that demonstrates
+                  production-readiness to interviewers. Before coding,
+                  Socratically teach me: evaluation-driven development as a
+                  discipline, the OWASP Top 10 for LLM Applications, why
+                  semantic caching is harder than it looks, A/B testing
+                  methodology for non-deterministic systems, prompt versioning
+                  patterns, and observability specific to AI workloads. Then
+                  let's design my evaluation pipeline — golden dataset
+                  structure, which dimensions to evaluate, when to use
+                  LLM-as-judge versus deterministic checks, and how to integrate
+                  with GitHub Actions to block deployment on regressions. Also
+                  help me think about which guardrails are actually worth
+                  implementing for a portfolio project versus which are
+                  overkill. This is my interview centerpiece — let's make every
+                  architectural decision defensible. Apply the Pareto principle.
+                  Using SQL Server for analytics, Upstash Redis for caching,
+                  Langfuse for observability, plain Angular for
+                  dashboards.<button
+                    class="copy-btn"
+                    onclick="copyTextById(this, 'prompt-10')"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Working with Claude -->
+      <section id="workflow">
+        <h2>How to work with me through this journey</h2>
+        <p class="section-intro">
+          A weekly rhythm and four-phase pattern per project that maximizes your
+          learning and minimizes cognitive overhead.
+        </p>
+
+        <h3>Four phases per project</h3>
+        <p>
+          Use the same conversation thread across all four phases. The Project
+          knowledge persists context across them.
+        </p>
+
+        <div class="workflow-step">
+          <div class="workflow-num">1</div>
+          <div class="workflow-content">
+            <strong>Conceptual phase (start of project)</strong>
+            <span
+              >Open the conversation with the starting prompt. Let me
+              Socratically test your foundations before any code is written.
+              Bring the suggested resources read.</span
+            >
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-num">2</div>
+          <div class="workflow-content">
+            <strong>Architecture phase</strong>
+            <span
+              >Share your proposed design and ask me to poke holes. "What
+              happens when..." questions reveal weaknesses early.</span
+            >
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-num">3</div>
+          <div class="workflow-content">
+            <strong>Building phase</strong>
+            <span
+              >Bring me specific problems, not the whole project. Paste actual
+              code and actual errors. The more specific you are, the more useful
+              I am.</span
+            >
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="workflow-num">4</div>
+          <div class="workflow-content">
+            <strong>Reflection phase (end of project)</strong>
+            <span
+              >Ask me to interview you on it as if I were a hiring manager. Have
+              me ask the questions you'll actually face.</span
+            >
+          </div>
+        </div>
+
+        <h3 style="margin-top: 2rem">Suggested weekly rhythm</h3>
+        <div class="two-col">
+          <div class="setup-card" style="margin: 0">
+            <h3 style="margin-top: 0">Monday</h3>
+            <p style="font-size: 14px; margin: 0">
+              Goal-setting. Share what you want to accomplish this week. I'll
+              help break it into daily tasks.
+            </p>
+          </div>
+          <div class="setup-card" style="margin: 0">
+            <h3 style="margin-top: 0">Wednesday</h3>
+            <p style="font-size: 14px; margin: 0">
+              Hardest blocker. Bring me the thing you're most stuck on. We'll
+              work through it together.
+            </p>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="setup-card" style="margin: 0">
+            <h3 style="margin-top: 0">Friday</h3>
+            <p style="font-size: 14px; margin: 0">
+              Mock interview. Have me grill you on what you built that week.
+              Practice the explanation, not just the build.
+            </p>
+          </div>
+          <div class="setup-card" style="margin: 0">
+            <h3 style="margin-top: 0">Always</h3>
+            <p style="font-size: 14px; margin: 0">
+              Push back when something's unclear. Tell me when an analogy
+              doesn't land so I can find a better one.
+            </p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Practical tip on memory:</strong> I don't have memory across
+          separate chats by default. At the start of each session, paste your
+          README or current project state. At the end, ask me to summarize what
+          we covered and your next steps — save that summary for the next
+          session.
+        </div>
+      </section>
+
+      <!-- Getting Started -->
+      <section id="getting-started">
+        <h2>Getting started today</h2>
+        <p class="section-intro">
+          A concrete next-action checklist to go from "I have a plan" to "I'm
+          building."
+        </p>
+
+        <ul class="feature-list">
+          <li>
+            <strong>Create your Claude Project.</strong> Name it "AI Engineering
+            Transition." Paste the goal and knowledge document from Section 1
+            above.
+          </li>
+          <li>
+            <strong>Set up your local environment.</strong> Install SQL Server
+            Developer Edition (or use the official Docker image). Install
+            Node.js for Angular. Install Python 3.11+. Get an OpenAI API key
+            with $20-30 of credits.
+          </li>
+          <li>
+            <strong>Buy your domain.</strong> ~$15/year for
+            <code>yourname.dev</code>. This is your one real expense.
+          </li>
+          <li>
+            <strong>Create accounts now (all free):</strong> Vercel, Render,
+            Fly.io, Azure (for SQL), Qdrant Cloud, Hugging Face, Groq, Google AI
+            Studio (Gemini).
+          </li>
+          <li>
+            <strong>Open a new conversation in your Project.</strong> Paste the
+            Project 1 starting prompt. Tell me your comfort level with FastAPI,
+            Angular, and the OpenAI API.
+          </li>
+          <li>
+            <strong
+              >Set up a public GitHub org or use your existing username.</strong
+            >
+            Create a repo for Project 1 with a placeholder README that you'll
+            fill in as you build.
+          </li>
+          <li>
+            <strong>Block time on your calendar.</strong> Three sessions per
+            week (Mon/Wed/Fri) of 1-2 hours each is sustainable alongside
+            full-time work and gets you through the portfolio in 4-5 months.
+          </li>
+        </ul>
+
+        <div class="callout" style="margin-top: 2rem">
+          <strong>The most important thing is to start.</strong> The portfolio
+          matters less than what you learn building it. What you learn matters
+          less than how clearly you can explain it in an interview. Build
+          slowly, write about what you learn, treat each project as a vehicle
+          for understanding — and the AI engineering role will find you.
+        </div>
+      </section>
+
+      <footer>
+        <p>
+          AI Engineering Portfolio Roadmap · Built for your transition · Last
+          updated 2026
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      function toggleProject(id) {
+        const proj = document.getElementById(id);
+        proj.classList.toggle("open");
+      }
+
+      function expandAll() {
+        document
+          .querySelectorAll(".project")
+          .forEach((p) => p.classList.add("open"));
+      }
+
+      function collapseAll() {
+        document
+          .querySelectorAll(".project")
+          .forEach((p) => p.classList.remove("open"));
+      }
+
+      function copyText(btn, text) {
+        navigator.clipboard.writeText(text).then(() => {
+          const original = btn.textContent;
+          btn.textContent = "Copied!";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove("copied");
+          }, 1500);
+        });
+      }
+
+      function copyTextById(btn, id) {
+        const elem = document.getElementById(id);
+        // Get text excluding the button
+        const clone = elem.cloneNode(true);
+        const btnInClone = clone.querySelector(".copy-btn");
+        if (btnInClone) btnInClone.remove();
+        const text = clone.innerText.trim();
+        copyText(btn, text);
+      }
+
+      // Smooth scrolling for TOC
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute("href"));
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
