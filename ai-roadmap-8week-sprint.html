@@ -842,14 +842,22 @@ const KEY = "ai-roadmap-8week-v1";
 let state = { start:"", done:{}, notes:{}, closed:{} };
 let memoryOnly = false;
 
+function hasLocalStorage(){
+  try{ return typeof localStorage !== "undefined"; }catch(e){ return false; }
+}
+
 async function loadState(){
   try{
     if(window.storage && window.storage.get){
       try{
         const r = await window.storage.get(KEY);
-        if(r && r.value) state = Object.assign(state, JSON.parse(r.value));
-        return;
-      }catch(e){ /* key doesn't exist yet — fine */ return; }
+        if(r && r.value){ state = Object.assign(state, JSON.parse(r.value)); return; }
+      }catch(e){ /* key doesn't exist yet — fall through to localStorage */ }
+    }
+    if(hasLocalStorage()){
+      const raw = localStorage.getItem(KEY);
+      if(raw) state = Object.assign(state, JSON.parse(raw));
+      return;
     }
     memoryOnly = true;
   }catch(e){ memoryOnly = true; }
@@ -859,14 +867,18 @@ function saveState(){
   clearTimeout(saveT);
   saveT = setTimeout(async ()=>{
     const note = $("#save-note");
+    const payload = JSON.stringify(state);
+    let saved = false;
     try{
       if(window.storage && window.storage.set){
-        await window.storage.set(KEY, JSON.stringify(state));
-        note.textContent = "saved ✓";
-      }else{
-        note.textContent = "session only — use Export";
+        await window.storage.set(KEY, payload);
+        saved = true;
       }
-    }catch(e){ note.textContent = "session only — use Export"; }
+    }catch(e){ /* fall back to localStorage */ }
+    if(!saved && hasLocalStorage()){
+      try{ localStorage.setItem(KEY, payload); saved = true; }catch(e){ /* quota or disabled */ }
+    }
+    note.textContent = saved ? "saved ✓" : "session only — use Export";
     setTimeout(()=>{ note.textContent=""; }, 2200);
   }, 350);
 }
