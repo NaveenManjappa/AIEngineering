@@ -1,195 +1,473 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Python in Y Minutes — Study Tracker</title>
-<style>
-  :root {
-    --paper: #FAF7F0;
-    --paper-deep: #F2EDE2;
-    --ink: #2B2B26;
-    --ink-soft: #5C5B52;
-    --green: #2F6B41;
-    --green-bright: #3E8C55;
-    --green-tint: #E4EFE6;
-    --amber: #B07C2E;
-    --code-bg: #20261F;
-    --code-text: #E8EDE4;
-    --code-comment: #8FAE8F;
-    --code-string: #E3B767;
-    --code-keyword: #9BD4A8;
-    --code-result: #7FA3C7;
-    --border: #DDD5C4;
-    --radius: 10px;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    font-family: Georgia, 'Times New Roman', serif;
-    background: var(--paper);
-    color: var(--ink);
-    line-height: 1.65;
-  }
-  .mono, code, pre, .toc-item, .badge, button, .progress-label {
-    font-family: 'SF Mono', 'Cascadia Code', Consolas, Menlo, monospace;
-  }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Python in Y Minutes — Study Tracker</title>
+    <style>
+      :root {
+        --paper: #faf7f0;
+        --paper-deep: #f2ede2;
+        --ink: #2b2b26;
+        --ink-soft: #5c5b52;
+        --green: #2f6b41;
+        --green-bright: #3e8c55;
+        --green-tint: #e4efe6;
+        --amber: #b07c2e;
+        --code-bg: #20261f;
+        --code-text: #e8ede4;
+        --code-comment: #8fae8f;
+        --code-string: #e3b767;
+        --code-keyword: #9bd4a8;
+        --code-result: #7fa3c7;
+        --border: #ddd5c4;
+        --radius: 10px;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: Georgia, "Times New Roman", serif;
+        background: var(--paper);
+        color: var(--ink);
+        line-height: 1.65;
+      }
+      .mono,
+      code,
+      pre,
+      .toc-item,
+      .badge,
+      button,
+      .progress-label {
+        font-family: "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
+      }
 
-  /* ---- Header ---- */
-  header {
-    position: sticky; top: 0; z-index: 50;
-    background: var(--paper);
-    border-bottom: 2px solid var(--ink);
-    padding: 14px 24px 12px;
-  }
-  .header-row { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; max-width: 1200px; margin: 0 auto; }
-  header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
-  header h1 .accent { color: var(--green); }
-  .progress-label { font-size: 0.75rem; color: var(--ink-soft); margin-left: auto; }
-  .progress-track {
-    max-width: 1200px; margin: 10px auto 0; height: 8px;
-    background: var(--paper-deep); border: 1px solid var(--border);
-    border-radius: 99px; overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%; width: 0%;
-    background: linear-gradient(90deg, var(--green), var(--green-bright));
-    border-radius: 99px; transition: width 0.4s ease;
-  }
+      /* ---- Header ---- */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: var(--paper);
+        border-bottom: 2px solid var(--ink);
+        padding: 14px 24px 12px;
+      }
+      .header-row {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        flex-wrap: wrap;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      header h1 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      header h1 .accent {
+        color: var(--green);
+      }
+      .progress-label {
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+        margin-left: auto;
+      }
+      .progress-track {
+        max-width: 1200px;
+        margin: 10px auto 0;
+        height: 8px;
+        background: var(--paper-deep);
+        border: 1px solid var(--border);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--green), var(--green-bright));
+        border-radius: 99px;
+        transition: width 0.4s ease;
+      }
 
-  /* ---- Layout ---- */
-  .layout { display: grid; grid-template-columns: 280px 1fr; gap: 36px; max-width: 1200px; margin: 0 auto; padding: 28px 24px 80px; }
+      /* ---- Layout ---- */
+      .layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 36px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 28px 24px 80px;
+      }
 
-  /* ---- TOC ---- */
-  nav.toc { position: sticky; top: 96px; align-self: start; max-height: calc(100vh - 120px); overflow-y: auto; padding-right: 4px; }
-  nav.toc h2 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft); margin-bottom: 10px; font-family: inherit; }
-  .toc-item {
-    display: flex; align-items: center; gap: 9px;
-    padding: 7px 9px; border-radius: 7px; font-size: 0.78rem;
-    color: var(--ink); text-decoration: none; cursor: pointer;
-    border: 1px solid transparent;
-  }
-  .toc-item:hover { background: var(--green-tint); }
-  .toc-item.active { border-color: var(--green); background: var(--green-tint); }
-  .toc-check {
-    width: 15px; height: 15px; flex-shrink: 0;
-    border: 1.5px solid var(--ink-soft); border-radius: 4px;
-    display: inline-flex; align-items: center; justify-content: center;
-    font-size: 10px; color: transparent; background: transparent;
-    transition: all 0.2s;
-  }
-  .toc-item.done .toc-check { background: var(--green); border-color: var(--green); color: #fff; }
-  .toc-item.done { color: var(--ink-soft); }
-  .toc-item.done .toc-label { text-decoration: line-through; text-decoration-color: rgba(47,107,65,0.5); }
+      /* ---- TOC ---- */
+      nav.toc {
+        position: sticky;
+        top: 96px;
+        align-self: start;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      nav.toc h2 {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--ink-soft);
+        margin-bottom: 10px;
+        font-family: inherit;
+      }
+      .toc-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 9px;
+        border-radius: 7px;
+        font-size: 0.78rem;
+        color: var(--ink);
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .toc-item:hover {
+        background: var(--green-tint);
+      }
+      .toc-item.active {
+        border-color: var(--green);
+        background: var(--green-tint);
+      }
+      .toc-check {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        border: 1.5px solid var(--ink-soft);
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        color: transparent;
+        background: transparent;
+        transition: all 0.2s;
+      }
+      .toc-item.done .toc-check {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff;
+      }
+      .toc-item.done {
+        color: var(--ink-soft);
+      }
+      .toc-item.done .toc-label {
+        text-decoration: line-through;
+        text-decoration-color: rgba(47, 107, 65, 0.5);
+      }
 
-  /* ---- Sections ---- */
-  section.topic {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 28px 30px 24px;
-    margin-bottom: 26px;
-    scroll-margin-top: 110px;
-    transition: opacity 0.3s;
-  }
-  section.topic.done { opacity: 0.72; }
-  .topic-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 12px; }
-  .topic-num {
-    font-family: 'SF Mono', Consolas, monospace;
-    font-size: 0.7rem; color: var(--green); border: 1px solid var(--green);
-    border-radius: 5px; padding: 3px 7px; margin-top: 5px; white-space: nowrap;
-  }
-  .topic-head h2 { font-size: 1.45rem; letter-spacing: -0.01em; flex: 1; }
-  section.topic > p { margin-bottom: 12px; color: var(--ink); max-width: 68ch; }
-  section.topic ul { margin: 0 0 14px 22px; max-width: 66ch; }
-  section.topic li { margin-bottom: 5px; }
+      /* ---- Sections ---- */
+      section.topic {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px 30px 24px;
+        margin-bottom: 26px;
+        scroll-margin-top: 110px;
+        transition: opacity 0.3s;
+      }
+      section.topic.done {
+        opacity: 0.72;
+      }
+      .topic-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        margin-bottom: 12px;
+      }
+      .topic-num {
+        font-family: "SF Mono", Consolas, monospace;
+        font-size: 0.7rem;
+        color: var(--green);
+        border: 1px solid var(--green);
+        border-radius: 5px;
+        padding: 3px 7px;
+        margin-top: 5px;
+        white-space: nowrap;
+      }
+      .topic-head h2 {
+        font-size: 1.45rem;
+        letter-spacing: -0.01em;
+        flex: 1;
+      }
+      section.topic > p {
+        margin-bottom: 12px;
+        color: var(--ink);
+        max-width: 68ch;
+      }
+      section.topic ul {
+        margin: 0 0 14px 22px;
+        max-width: 66ch;
+      }
+      section.topic li {
+        margin-bottom: 5px;
+      }
 
-  pre {
-    background: var(--code-bg); color: var(--code-text);
-    border-radius: 8px; padding: 16px 18px; overflow-x: auto;
-    font-size: 0.8rem; line-height: 1.6; margin: 14px 0;
-  }
-  code .c { color: var(--code-comment); font-style: italic; }
-  code .s { color: var(--code-string); }
-  code .k { color: var(--code-keyword); font-weight: 600; }
-  code .r { color: var(--code-result); }
-  p code, li code {
-    background: var(--paper-deep); border: 1px solid var(--border);
-    border-radius: 4px; padding: 1px 5px; font-size: 0.82em; color: var(--green);
-  }
+      pre {
+        background: var(--code-bg);
+        color: var(--code-text);
+        border-radius: 8px;
+        padding: 16px 18px;
+        overflow-x: auto;
+        font-size: 0.8rem;
+        line-height: 1.6;
+        margin: 14px 0;
+      }
+      code .c {
+        color: var(--code-comment);
+        font-style: italic;
+      }
+      code .s {
+        color: var(--code-string);
+      }
+      code .k {
+        color: var(--code-keyword);
+        font-weight: 600;
+      }
+      code .r {
+        color: var(--code-result);
+      }
+      p code,
+      li code {
+        background: var(--paper-deep);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 1px 5px;
+        font-size: 0.82em;
+        color: var(--green);
+      }
 
-  .interview-note {
-    background: var(--green-tint); border-left: 3px solid var(--green);
-    border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0 18px;
-    font-size: 0.92rem;
-  }
-  .interview-note strong { color: var(--green); }
+      .interview-note {
+        background: var(--green-tint);
+        border-left: 3px solid var(--green);
+        border-radius: 0 8px 8px 0;
+        padding: 12px 16px;
+        margin: 16px 0 18px;
+        font-size: 0.92rem;
+      }
+      .interview-note strong {
+        color: var(--green);
+      }
 
-  .topic-footer { display: flex; align-items: center; gap: 12px; border-top: 1px dashed var(--border); padding-top: 16px; margin-top: 8px; }
-  button.mark-btn {
-    background: var(--green); color: #fff; border: none; cursor: pointer;
-    font-size: 0.78rem; padding: 9px 18px; border-radius: 7px;
-    transition: background 0.2s;
-  }
-  button.mark-btn:hover { background: var(--green-bright); }
-  section.topic.done button.mark-btn { background: transparent; color: var(--ink-soft); border: 1px solid var(--border); }
-  .done-stamp { font-size: 0.75rem; color: var(--green); font-family: 'SF Mono', Consolas, monospace; display: none; }
-  section.topic.done .done-stamp { display: inline; }
+      .topic-footer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-top: 1px dashed var(--border);
+        padding-top: 16px;
+        margin-top: 8px;
+      }
+      button.mark-btn {
+        background: var(--green);
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        font-size: 0.78rem;
+        padding: 9px 18px;
+        border-radius: 7px;
+        transition: background 0.2s;
+      }
+      button.mark-btn:hover {
+        background: var(--green-bright);
+      }
+      section.topic.done button.mark-btn {
+        background: transparent;
+        color: var(--ink-soft);
+        border: 1px solid var(--border);
+      }
+      .done-stamp {
+        font-size: 0.75rem;
+        color: var(--green);
+        font-family: "SF Mono", Consolas, monospace;
+        display: none;
+      }
+      section.topic.done .done-stamp {
+        display: inline;
+      }
 
-  footer.page-footer { max-width: 1200px; margin: 0 auto; padding: 0 24px 40px; font-size: 0.82rem; color: var(--ink-soft); }
-  footer.page-footer a { color: var(--green); }
-  button.reset-btn {
-    background: transparent; border: 1px solid var(--border); color: var(--ink-soft);
-    font-size: 0.72rem; padding: 6px 12px; border-radius: 6px; cursor: pointer; margin-top: 10px;
-  }
-  button.reset-btn:hover { border-color: #B0532E; color: #B0532E; }
-  .storage-warn { display: none; background: #FBEFDD; border: 1px solid var(--amber); border-radius: 8px; padding: 10px 14px; font-size: 0.8rem; margin: 0 auto 18px; max-width: 1200px; }
+      footer.page-footer {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px 40px;
+        font-size: 0.82rem;
+        color: var(--ink-soft);
+      }
+      footer.page-footer a {
+        color: var(--green);
+      }
+      button.reset-btn {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--ink-soft);
+        font-size: 0.72rem;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+      button.reset-btn:hover {
+        border-color: #b0532e;
+        color: #b0532e;
+      }
+      .storage-warn {
+        display: none;
+        background: #fbefdd;
+        border: 1px solid var(--amber);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 0.8rem;
+        margin: 0 auto 18px;
+        max-width: 1200px;
+      }
 
-  @media (max-width: 860px) {
-    .layout { grid-template-columns: 1fr; }
-    nav.toc { position: static; max-height: none; margin-bottom: 8px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .progress-fill { transition: none; }
-  }
-</style>
-</head>
-<body>
+      @media (max-width: 860px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        nav.toc {
+          position: static;
+          max-height: none;
+          margin-bottom: 8px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .progress-fill {
+          transition: none;
+        }
+      }
+      .home-nav {
+        padding: 0.75rem 0 0.5rem;
+      }
+      .home-nav a {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        text-decoration: none;
+        opacity: 0.65;
+        transition: opacity 0.15s;
+        border-bottom: none;
+      }
+      .home-nav a:hover {
+        opacity: 1;
+      }
 
-<header>
-  <div class="header-row">
-    <h1>Python in Y Minutes <span class="accent">// Study Tracker</span></h1>
-    <span class="progress-label" id="progressLabel">0 / 0 topics</span>
-  </div>
-  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-</header>
+      /* ---- floating home + top nav ---- */
+      #fab-nav {
+        position: fixed;
+        bottom: 26px;
+        right: 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        z-index: 9999;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.22s ease, transform 0.22s ease;
+        pointer-events: none;
+      }
+      #fab-nav.fab-show {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .fab-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 9px 20px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--paper);
+        color: var(--ink-soft);
+        cursor: pointer;
+        text-decoration: none !important;
+        border-bottom: none !important;
+        box-shadow: 0 2px 14px rgba(43, 43, 38, 0.08);
+        transition: background 0.15s, color 0.15s, border-color 0.15s,
+          box-shadow 0.15s;
+        white-space: nowrap;
+      }
+      .fab-btn:hover,
+      .fab-btn:focus-visible {
+        color: var(--green);
+        border-color: var(--green);
+        background: var(--green-tint);
+        box-shadow: 0 4px 18px rgba(47, 107, 65, 0.12);
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="home-nav"><a href="index.html">← Home</a></nav>
 
-<div class="storage-warn" id="storageWarn">
-  ⚠ Local storage isn't available in this environment, so progress won't persist. Download the file and open it directly in your browser to enable saving.
-</div>
+    <header>
+      <div class="header-row">
+        <h1>
+          Python in Y Minutes <span class="accent">// Study Tracker</span>
+        </h1>
+        <span class="progress-label" id="progressLabel">0 / 0 topics</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </header>
 
-<div class="layout">
-<nav class="toc" id="toc">
-  <h2>Topics</h2>
-</nav>
+    <div class="storage-warn" id="storageWarn">
+      ⚠ Local storage isn't available in this environment, so progress won't
+      persist. Download the file and open it directly in your browser to enable
+      saving.
+    </div>
 
-<main id="content">
-</main>
-</div>
+    <div class="layout">
+      <nav class="toc" id="toc">
+        <h2>Topics</h2>
+      </nav>
 
-<footer class="page-footer">
-  <p>Study guide adapted from <a href="https://learnxinyminutes.com/python/" target="_blank" rel="noopener">Learn X in Y Minutes — Python</a> (CC BY-SA 3.0). Explanations and examples rewritten for study purposes. Progress is saved in your browser's local storage on this device.</p>
-  <button class="reset-btn" id="resetBtn">Reset all progress</button>
-</footer>
+      <main id="content"></main>
+    </div>
 
-<script>
-/* ================= Topic data ================= */
-const TOPICS = [
-{
-id: "primitives", num: "01", title: "Primitive Datatypes & Operators",
-intro: "Python's numeric operators mostly behave as you'd expect from C# — with a few important twists around division. Plain division always returns a float, and floor division rounds toward negative infinity (not toward zero).",
-code: `3          # an int, just a value
+    <footer class="page-footer">
+      <p>
+        Study guide adapted from
+        <a
+          href="https://learnxinyminutes.com/python/"
+          target="_blank"
+          rel="noopener"
+          >Learn X in Y Minutes — Python</a
+        >
+        (CC BY-SA 3.0). Explanations and examples rewritten for study purposes.
+        Progress is saved in your browser's local storage on this device.
+      </p>
+      <button class="reset-btn" id="resetBtn">Reset all progress</button>
+    </footer>
+
+    <script>
+      /* ================= Topic data ================= */
+      const TOPICS = [
+        {
+          id: "primitives",
+          num: "01",
+          title: "Primitive Datatypes & Operators",
+          intro:
+            "Python's numeric operators mostly behave as you'd expect from C# — with a few important twists around division. Plain division always returns a float, and floor division rounds toward negative infinity (not toward zero).",
+          code: `3          # an int, just a value
 1 + 1      # => 2
 35 / 5     # => 7.0   division ALWAYS returns a float
 10.0 / 3   # => 3.3333333333333335
@@ -207,17 +485,20 @@ code: `3          # an int, just a value
 
 # Parentheses control precedence as usual
 (1 + 3) * 2   # => 8`,
-bullets: [
-"<code>/</code> is true division (float), <code>//</code> is floor division — a common gotcha coming from C#.",
-"<code>-7 % 3</code> is <code>2</code> in Python but <code>-1</code> in C#: the result follows the divisor's sign.",
-"<code>**</code> is exponentiation; there's no <code>Math.Pow</code> needed."
-],
-note: "<strong>Watch for:</strong> integer vs float division bugs when porting .NET logic to Python — chunk-size and pagination maths in RAG pipelines is a classic place where <code>//</code> vs <code>/</code> matters."
-},
-{
-id: "booleans", num: "02", title: "Booleans, Comparisons & Truthiness",
-intro: "Booleans are capitalised (True/False) and are literally the integers 1 and 0 underneath. The bigger idea is truthiness: empty containers, empty strings, 0 and None all evaluate to False in a boolean context. And crucially, `and`/`or` return one of their operands, not a strict boolean.",
-code: `not True        # => False
+          bullets: [
+            "<code>/</code> is true division (float), <code>//</code> is floor division — a common gotcha coming from C#.",
+            "<code>-7 % 3</code> is <code>2</code> in Python but <code>-1</code> in C#: the result follows the divisor's sign.",
+            "<code>**</code> is exponentiation; there's no <code>Math.Pow</code> needed.",
+          ],
+          note: "<strong>Watch for:</strong> integer vs float division bugs when porting .NET logic to Python — chunk-size and pagination maths in RAG pipelines is a classic place where <code>//</code> vs <code>/</code> matters.",
+        },
+        {
+          id: "booleans",
+          num: "02",
+          title: "Booleans, Comparisons & Truthiness",
+          intro:
+            "Booleans are capitalised (True/False) and are literally the integers 1 and 0 underneath. The bigger idea is truthiness: empty containers, empty strings, 0 and None all evaluate to False in a boolean context. And crucially, `and`/`or` return one of their operands, not a strict boolean.",
+          code: `not True        # => False
 True and False  # => False
 False or True   # => True
 
@@ -246,17 +527,20 @@ b == a     # => True
 # Always compare to None with "is"
 x = None
 x is None  # => True`,
-bullets: [
-"<code>x or default</code> is a common idiom for fallback values — but it treats <code>0</code> and <code>\"\"</code> as missing, which can bite.",
-"<code>is</code> is like <code>ReferenceEquals</code> in C#; <code>==</code> is like <code>Equals</code>.",
-"Chained comparisons (<code>0 &lt;= i &lt; n</code>) are idiomatic Python."
-],
-note: "<strong>Interview line:</strong> \"<code>and</code>/<code>or</code> short-circuit and return an operand, which is why <code>config.get('model') or 'gpt-default'</code> works as a fallback pattern — but I'd use <code>is None</code> checks when 0 or empty string are valid values.\""
-},
-{
-id: "strings", num: "03", title: "Strings & f-strings",
-intro: "Strings are immutable sequences of characters — you can index and slice them like lists. f-strings (Python 3.6+) are the standard way to interpolate, and they accept any expression inside the braces, just like C# string interpolation.",
-code: `"double" and 'single' quotes both work
+          bullets: [
+            '<code>x or default</code> is a common idiom for fallback values — but it treats <code>0</code> and <code>""</code> as missing, which can bite.',
+            "<code>is</code> is like <code>ReferenceEquals</code> in C#; <code>==</code> is like <code>Equals</code>.",
+            "Chained comparisons (<code>0 &lt;= i &lt; n</code>) are idiomatic Python.",
+          ],
+          note: "<strong>Interview line:</strong> \"<code>and</code>/<code>or</code> short-circuit and return an operand, which is why <code>config.get('model') or 'gpt-default'</code> works as a fallback pattern — but I'd use <code>is None</code> checks when 0 or empty string are valid values.\"",
+        },
+        {
+          id: "strings",
+          num: "03",
+          title: "Strings & f-strings",
+          intro:
+            "Strings are immutable sequences of characters — you can index and slice them like lists. f-strings (Python 3.6+) are the standard way to interpolate, and they accept any expression inside the braces, just like C# string interpolation.",
+          code: `"double" and 'single' quotes both work
 
 "Hello " + "world!"    # => "Hello world!"
 "Hello " "world!"      # literals auto-concatenate => "Hello world!"
@@ -268,16 +552,19 @@ len("This is a string")  # => 16
 name = "Reiko"
 f"She said her name is {name}."
 f"{name} is {len(name)} characters long."   # => "Reiko is 5 characters long."`,
-bullets: [
-"f-strings are equivalent to C#'s <code>$\"...\"</code> interpolation and are preferred over <code>.format()</code> or <code>%</code>.",
-"Strings are immutable — every \"modification\" creates a new string."
-],
-note: "<strong>AI relevance:</strong> prompt templates are essentially structured f-strings. Knowing the difference between an f-string (evaluated immediately) and a template with placeholders (evaluated later — what LangChain's <code>PromptTemplate</code> does) is a genuinely useful distinction to articulate."
-},
-{
-id: "variables", num: "04", title: "Variables, print & input",
-intro: "There are no declarations and no type annotations required — assignment creates the variable. Convention is snake_case. Python also has a conditional expression that plays the role of C#'s ternary operator, just with the words rearranged.",
-code: `print("I'm Python. Nice to meet you!")
+          bullets: [
+            'f-strings are equivalent to C#\'s <code>$"..."</code> interpolation and are preferred over <code>.format()</code> or <code>%</code>.',
+            'Strings are immutable — every "modification" creates a new string.',
+          ],
+          note: "<strong>AI relevance:</strong> prompt templates are essentially structured f-strings. Knowing the difference between an f-string (evaluated immediately) and a template with placeholders (evaluated later — what LangChain's <code>PromptTemplate</code> does) is a genuinely useful distinction to articulate.",
+        },
+        {
+          id: "variables",
+          num: "04",
+          title: "Variables, print & input",
+          intro:
+            "There are no declarations and no type annotations required — assignment creates the variable. Convention is snake_case. Python also has a conditional expression that plays the role of C#'s ternary operator, just with the words rearranged.",
+          code: `print("I'm Python. Nice to meet you!")
 
 # print adds a newline by default; override with end=
 print("Hello, World", end="!")   # => Hello, World!
@@ -290,17 +577,20 @@ some_unknown_var  # accessing an unassigned name raises NameError
 
 # Conditional expression (C#'s  cond ? a : b)
 "yay!" if 0 > 1 else "nay!"   # => "nay!"`,
-bullets: [
-"No <code>var</code>/<code>let</code>/type keyword — assignment is declaration.",
-"The ternary reads <em>value-if-true</em> <code>if</code> <em>condition</em> <code>else</code> <em>value-if-false</em>.",
-"<code>input()</code> returns <code>str</code>; cast explicitly with <code>int(...)</code> etc."
-],
-note: "<strong>Watch for:</strong> the ternary ordering — coming from C#'s <code>cond ? a : b</code>, Python's <code>a if cond else b</code> is the single most common syntax slip in live coding rounds."
-},
-{
-id: "lists", num: "05", title: "Lists & Slicing",
-intro: "Lists are Python's workhorse mutable sequence — closest to C#'s List<T>, but heterogeneous and with a slicing syntax that's worth drilling until it's automatic. Slices use [start:end:step], where start is included and end is not.",
-code: `li = []
+          bullets: [
+            "No <code>var</code>/<code>let</code>/type keyword — assignment is declaration.",
+            "The ternary reads <em>value-if-true</em> <code>if</code> <em>condition</em> <code>else</code> <em>value-if-false</em>.",
+            "<code>input()</code> returns <code>str</code>; cast explicitly with <code>int(...)</code> etc.",
+          ],
+          note: "<strong>Watch for:</strong> the ternary ordering — coming from C#'s <code>cond ? a : b</code>, Python's <code>a if cond else b</code> is the single most common syntax slip in live coding rounds.",
+        },
+        {
+          id: "lists",
+          num: "05",
+          title: "Lists & Slicing",
+          intro:
+            "Lists are Python's workhorse mutable sequence — closest to C#'s List<T>, but heterogeneous and with a slicing syntax that's worth drilling until it's automatic. Slices use [start:end:step], where start is included and end is not.",
+          code: `li = []
 other_li = [4, 5, 6]
 
 li.append(1)     # [1]
@@ -331,17 +621,20 @@ li + other_li       # new combined list; originals untouched
 li.extend(other_li) # mutates li in place
 1 in li             # => True   membership test
 len(li)             # => 6`,
-bullets: [
-"<code>li[-1]</code> for the last element and <code>li[::-1]</code> for reversal are everyday idioms.",
-"<code>li[:]</code> is a shallow copy — nested objects are still shared.",
-"<code>+</code> creates a new list; <code>extend()</code> mutates in place."
-],
-note: "<strong>AI relevance:</strong> slicing shows up constantly in chunking logic — e.g. sliding windows over documents (<code>tokens[i:i+size]</code>) with overlap for RAG ingestion. Being fluent here makes those whiteboard moments effortless."
-},
-{
-id: "tuples", num: "06", title: "Tuples & Unpacking",
-intro: "Tuples are immutable lists. Their superpower is unpacking — multiple assignment, extended unpacking with *, and the famous one-line swap. Returning multiple values from a function is really just returning a tuple.",
-code: `tup = (1, 2, 3)
+          bullets: [
+            "<code>li[-1]</code> for the last element and <code>li[::-1]</code> for reversal are everyday idioms.",
+            "<code>li[:]</code> is a shallow copy — nested objects are still shared.",
+            "<code>+</code> creates a new list; <code>extend()</code> mutates in place.",
+          ],
+          note: "<strong>AI relevance:</strong> slicing shows up constantly in chunking logic — e.g. sliding windows over documents (<code>tokens[i:i+size]</code>) with overlap for RAG ingestion. Being fluent here makes those whiteboard moments effortless.",
+        },
+        {
+          id: "tuples",
+          num: "06",
+          title: "Tuples & Unpacking",
+          intro:
+            "Tuples are immutable lists. Their superpower is unpacking — multiple assignment, extended unpacking with *, and the famous one-line swap. Returning multiple values from a function is really just returning a tuple.",
+          code: `tup = (1, 2, 3)
 tup[0]      # => 1
 tup[0] = 3  # TypeError — immutable
 
@@ -363,17 +656,20 @@ d, e, f = 4, 5, 6
 
 # The classic swap, no temp variable
 e, d = d, e`,
-bullets: [
-"<code>(1)</code> is just an int in brackets; <code>(1,)</code> is a tuple — the comma makes the tuple.",
-"<code>*rest</code> in the middle of an unpack absorbs the leftovers into a list.",
-"Tuples are hashable (if their contents are), so they can be dict keys — lists can't."
-],
-note: "<strong>Interview line:</strong> \"Tuples signal <em>fixed structure</em> — I'd return <code>(answer, source_docs, token_count)</code> from a RAG call as a tuple or, better, a NamedTuple/dataclass for readability.\""
-},
-{
-id: "dicts", num: "07", title: "Dictionaries",
-intro: "Dictionaries map immutable keys to values of any type — Python's equivalent of Dictionary<K,V>, and the shape of virtually every JSON payload you'll touch. Since Python 3.7, dicts preserve insertion order.",
-code: `empty = {}
+          bullets: [
+            "<code>(1)</code> is just an int in brackets; <code>(1,)</code> is a tuple — the comma makes the tuple.",
+            "<code>*rest</code> in the middle of an unpack absorbs the leftovers into a list.",
+            "Tuples are hashable (if their contents are), so they can be dict keys — lists can't.",
+          ],
+          note: '<strong>Interview line:</strong> "Tuples signal <em>fixed structure</em> — I\'d return <code>(answer, source_docs, token_count)</code> from a RAG call as a tuple or, better, a NamedTuple/dataclass for readability."',
+        },
+        {
+          id: "dicts",
+          num: "07",
+          title: "Dictionaries",
+          intro:
+            "Dictionaries map immutable keys to values of any type — Python's equivalent of Dictionary<K,V>, and the shape of virtually every JSON payload you'll touch. Since Python 3.7, dicts preserve insertion order.",
+          code: `empty = {}
 filled = {"one": 1, "two": 2, "three": 3}
 
 # Keys must be immutable (hashable): ints, floats, strings, tuples
@@ -403,17 +699,20 @@ list(filled.values())  # iterable of values
 # Dict unpacking / merging (3.5+)
 {"a": 1, **{"b": 2}}   # => {'a': 1, 'b': 2}
 {"a": 1, **{"a": 2}}   # => {'a': 2}   rightmost wins`,
-bullets: [
-"<code>d[key]</code> throws on missing keys; <code>d.get(key, default)</code> doesn't — like <code>TryGetValue</code> in C#.",
-"<code>in</code> tests keys, not values.",
-"<code>{**base, **overrides}</code> is the idiomatic merge — rightmost wins."
-],
-note: "<strong>AI relevance:</strong> every LLM API request/response is dicts all the way down. <code>response.get(\"usage\", {}).get(\"total_tokens\", 0)</code>-style defensive access is the bread and butter of token-cost tracking code."
-},
-{
-id: "sets", num: "08", title: "Sets",
-intro: "Sets store unique, unordered, immutable elements with O(1) membership tests — the same role as HashSet<T>. The operators mirror maths notation: & intersection, | union, - difference, ^ symmetric difference.",
-code: `empty_set = set()          # {} would be an empty DICT
+          bullets: [
+            "<code>d[key]</code> throws on missing keys; <code>d.get(key, default)</code> doesn't — like <code>TryGetValue</code> in C#.",
+            "<code>in</code> tests keys, not values.",
+            "<code>{**base, **overrides}</code> is the idiomatic merge — rightmost wins.",
+          ],
+          note: '<strong>AI relevance:</strong> every LLM API request/response is dicts all the way down. <code>response.get("usage", {}).get("total_tokens", 0)</code>-style defensive access is the bread and butter of token-cost tracking code.',
+        },
+        {
+          id: "sets",
+          num: "08",
+          title: "Sets",
+          intro:
+            "Sets store unique, unordered, immutable elements with O(1) membership tests — the same role as HashSet<T>. The operators mirror maths notation: & intersection, | union, - difference, ^ symmetric difference.",
+          code: `empty_set = set()          # {} would be an empty DICT
 some_set = {1, 1, 2, 2, 3, 4}   # => {1, 2, 3, 4}  duplicates collapse
 
 # Elements must be immutable, like dict keys
@@ -435,17 +734,20 @@ filled | other           # => {1,2,3,4,5,6}   union
 
 2 in filled           # => True   O(1) membership
 copy = some_set.copy()  # shallow copy, distinct object`,
-bullets: [
-"<code>set()</code> for an empty set — <code>{}</code> is an empty dict.",
-"Assignment (<code>filled = some_set</code>) aliases the same object; use <code>.copy()</code> for a real copy.",
-"Membership in a set/dict is O(1); in a list it's O(n)."
-],
-note: "<strong>Interview line:</strong> \"For deduplicating retrieved chunks by ID before re-ranking, I'd use a set — O(1) membership vs O(n) list scans matters when you're merging results from multiple retrievers.\""
-},
-{
-id: "controlflow", num: "09", title: "Control Flow: if, match, for & while",
-intro: "Indentation is the block syntax — four spaces by convention, no braces. for loops iterate directly over collections (like foreach), range() generates number sequences lazily, and enumerate() gives you index + value together. Python 3.10 added match/case structural pattern matching, close in spirit to C#'s switch expressions.",
-code: `some_var = 5
+          bullets: [
+            "<code>set()</code> for an empty set — <code>{}</code> is an empty dict.",
+            "Assignment (<code>filled = some_set</code>) aliases the same object; use <code>.copy()</code> for a real copy.",
+            "Membership in a set/dict is O(1); in a list it's O(n).",
+          ],
+          note: "<strong>Interview line:</strong> \"For deduplicating retrieved chunks by ID before re-ranking, I'd use a set — O(1) membership vs O(n) list scans matters when you're merging results from multiple retrievers.\"",
+        },
+        {
+          id: "controlflow",
+          num: "09",
+          title: "Control Flow: if, match, for & while",
+          intro:
+            "Indentation is the block syntax — four spaces by convention, no braces. for loops iterate directly over collections (like foreach), range() generates number sequences lazily, and enumerate() gives you index + value together. Python 3.10 added match/case structural pattern matching, close in spirit to C#'s switch expressions.",
+          code: `some_var = 5
 if some_var > 10:
     print("bigger than 10")
 elif some_var < 10:      # optional
@@ -484,17 +786,20 @@ x = 0
 while x < 4:
     print(x)
     x += 1    # no ++ operator in Python`,
-bullets: [
-"<code>range(n)</code> excludes <code>n</code>, matching slice semantics.",
-"<code>enumerate()</code> replaces the manual counter pattern — reaching for <code>range(len(li))</code> is a code smell.",
-"No <code>x++</code>; use <code>x += 1</code>."
-],
-note: "<strong>Watch for:</strong> interviewers reading your loop style. <code>for i, doc in enumerate(docs)</code> and direct iteration read as fluent Python; index-based loops read as translated C#."
-},
-{
-id: "exceptions", num: "10", title: "Exceptions & Working with Files",
-intro: "try/except mirrors try/catch, with two extras: an else block that runs only when nothing was raised, and finally for cleanup. For resources, the with statement (context manager) is the Pythonic using — it guarantees the file closes even on error.",
-code: `try:
+          bullets: [
+            "<code>range(n)</code> excludes <code>n</code>, matching slice semantics.",
+            "<code>enumerate()</code> replaces the manual counter pattern — reaching for <code>range(len(li))</code> is a code smell.",
+            "No <code>x++</code>; use <code>x += 1</code>.",
+          ],
+          note: "<strong>Watch for:</strong> interviewers reading your loop style. <code>for i, doc in enumerate(docs)</code> and direct iteration read as fluent Python; index-based loops read as translated C#.",
+        },
+        {
+          id: "exceptions",
+          num: "10",
+          title: "Exceptions & Working with Files",
+          intro:
+            "try/except mirrors try/catch, with two extras: an else block that runs only when nothing was raised, and finally for cleanup. For resources, the with statement (context manager) is the Pythonic using — it guarantees the file closes even on error.",
+          code: `try:
     raise IndexError("this is an index error")
 except IndexError as e:
     pass                     # don't actually do this — recover instead
@@ -522,17 +827,20 @@ with open("data.json", "w") as file:
 # Reading back
 with open("data.json") as file:
     contents = json.load(file)         # parsed back into a dict`,
-bullets: [
-"<code>except (A, B)</code> catches multiple exception types in one clause.",
-"<code>with</code> is C#'s <code>using</code> — anything exposing <code>__enter__</code>/<code>__exit__</code> works.",
-"<code>json.dumps</code>/<code>json.load</code> — dict ⇄ JSON, your <code>System.Text.Json</code> equivalent."
-],
-note: "<strong>AI relevance:</strong> retry-with-backoff around LLM API calls is a try/except pattern question in disguise — catching rate-limit errors specifically while letting genuine failures propagate is exactly the kind of hallmark answer for reliability rounds."
-},
-{
-id: "iterables", num: "11", title: "Iterables & Iterators",
-intro: "An iterable is anything that can hand out an iterator; an iterator is the stateful object that remembers where you are and yields the next item on demand. for loops call iter() and next() for you behind the scenes. This lazy, pull-based model is the foundation for generators — and for streaming.",
-code: `filled_dict = {"one": 1, "two": 2, "three": 3}
+          bullets: [
+            "<code>except (A, B)</code> catches multiple exception types in one clause.",
+            "<code>with</code> is C#'s <code>using</code> — anything exposing <code>__enter__</code>/<code>__exit__</code> works.",
+            "<code>json.dumps</code>/<code>json.load</code> — dict ⇄ JSON, your <code>System.Text.Json</code> equivalent.",
+          ],
+          note: "<strong>AI relevance:</strong> retry-with-backoff around LLM API calls is a try/except pattern question in disguise — catching rate-limit errors specifically while letting genuine failures propagate is exactly the kind of hallmark answer for reliability rounds.",
+        },
+        {
+          id: "iterables",
+          num: "11",
+          title: "Iterables & Iterators",
+          intro:
+            "An iterable is anything that can hand out an iterator; an iterator is the stateful object that remembers where you are and yields the next item on demand. for loops call iter() and next() for you behind the scenes. This lazy, pull-based model is the foundation for generators — and for streaming.",
+          code: `filled_dict = {"one": 1, "two": 2, "three": 3}
 our_iterable = filled_dict.keys()
 print(our_iterable)   # dict_keys(['one', 'two', 'three'])
 
@@ -555,17 +863,20 @@ for i in our_iterator:
 
 list(our_iterable)    # => ["one", "two", "three"]
 list(our_iterator)    # => []   iterators are one-shot!`,
-bullets: [
-"Iterable = can produce an iterator; iterator = remembers position, raises <code>StopIteration</code> when done.",
-"Iterators are consumed once — a very common source of \"why is my list empty\" bugs.",
-"Rough C# mapping: iterable ≈ <code>IEnumerable</code>, iterator ≈ <code>IEnumerator</code>."
-],
-note: "<strong>Interview line:</strong> \"Token streaming from an LLM is just consuming an iterator — each <code>next()</code> pulls the next chunk. That's why you can only iterate a streaming response once unless you buffer it.\""
-},
-{
-id: "functions", num: "12", title: "Functions, *args/**kwargs, Scope & Closures",
-intro: "Functions are defined with def and are first-class objects — you can return them, pass them around, and close over variables. *args collects extra positional arguments into a tuple; **kwargs collects extra keyword arguments into a dict. The same stars, used at the call site, unpack in the other direction.",
-code: `def add(x, y):
+          bullets: [
+            "Iterable = can produce an iterator; iterator = remembers position, raises <code>StopIteration</code> when done.",
+            'Iterators are consumed once — a very common source of "why is my list empty" bugs.',
+            "Rough C# mapping: iterable ≈ <code>IEnumerable</code>, iterator ≈ <code>IEnumerator</code>.",
+          ],
+          note: '<strong>Interview line:</strong> "Token streaming from an LLM is just consuming an iterator — each <code>next()</code> pulls the next chunk. That\'s why you can only iterate a streaming response once unless you buffer it."',
+        },
+        {
+          id: "functions",
+          num: "12",
+          title: "Functions, *args/**kwargs, Scope & Closures",
+          intro:
+            "Functions are defined with def and are first-class objects — you can return them, pass them around, and close over variables. *args collects extra positional arguments into a tuple; **kwargs collects extra keyword arguments into a dict. The same stars, used at the call site, unpack in the other direction.",
+          code: `def add(x, y):
     print(f"x is {x} and y is {y}")
     return x + y
 
@@ -619,17 +930,20 @@ def create_avg():
     return avg
 avg = create_avg()
 avg(3); avg(5); avg(7)   # => 3.0, 4.0, 5.0`,
-bullets: [
-"<code>*args</code> → tuple of extra positionals; <code>**kwargs</code> → dict of extra keywords.",
-"<code>global</code> rebinds module scope; <code>nonlocal</code> rebinds the enclosing function's scope.",
-"Closures + first-class functions are what make decorators possible (topic 18)."
-],
-note: "<strong>AI relevance:</strong> <code>**kwargs</code> pass-through is how wrapper layers (LangChain, SDK adapters) forward <code>temperature</code>, <code>max_tokens</code>, etc. without redeclaring every parameter. Being able to explain that pattern shows you read library source, not just tutorials."
-},
-{
-id: "lambdas", num: "13", title: "Lambdas, map/filter & Comprehensions",
-intro: "Lambdas are single-expression anonymous functions — Python's arrow functions, deliberately limited. map and filter exist, but comprehensions are the idiomatic way to transform and filter collections, and they come in list, set and dict flavours.",
-code: `(lambda x: x > 2)(3)                    # => True
+          bullets: [
+            "<code>*args</code> → tuple of extra positionals; <code>**kwargs</code> → dict of extra keywords.",
+            "<code>global</code> rebinds module scope; <code>nonlocal</code> rebinds the enclosing function's scope.",
+            "Closures + first-class functions are what make decorators possible (topic 18).",
+          ],
+          note: "<strong>AI relevance:</strong> <code>**kwargs</code> pass-through is how wrapper layers (LangChain, SDK adapters) forward <code>temperature</code>, <code>max_tokens</code>, etc. without redeclaring every parameter. Being able to explain that pattern shows you read library source, not just tutorials.",
+        },
+        {
+          id: "lambdas",
+          num: "13",
+          title: "Lambdas, map/filter & Comprehensions",
+          intro:
+            "Lambdas are single-expression anonymous functions — Python's arrow functions, deliberately limited. map and filter exist, but comprehensions are the idiomatic way to transform and filter collections, and they come in list, set and dict flavours.",
+          code: `(lambda x: x > 2)(3)                    # => True
 (lambda x, y: x**2 + y**2)(2, 1)        # => 5
 
 # Higher-order built-ins (wrap in list() to realise them)
@@ -644,17 +958,20 @@ list(filter(lambda x: x > 5, [3, 4, 5, 6, 7]))  # => [6, 7]
 # Set and dict comprehensions
 {x for x in "abcddeef" if x not in "abc"}   # => {'d', 'e', 'f'}
 {x: x**2 for x in range(5)}   # => {0:0, 1:1, 2:4, 3:9, 4:16}`,
-bullets: [
-"Comprehension shape: <code>[expression for item in iterable if condition]</code> — LINQ's <code>Where().Select()</code> in one expression.",
-"<code>map</code>/<code>filter</code> return lazy iterators in Python 3, hence the <code>list()</code> wrapping.",
-"Lambdas are one expression only — anything bigger deserves a named <code>def</code>."
-],
-note: "<strong>Interview line:</strong> \"<code>{doc.id: doc.score for doc in results if doc.score > threshold}</code> — a dict comprehension filtering retrieval results — is the kind of one-liner that comes up verbatim in RAG code screens.\""
-},
-{
-id: "modules", num: "14", title: "Modules",
-intro: "A module is just a .py file; importing runs it and gives you a namespace. Think of imports like namespace + assembly reference in one step. One sharp edge: a local file named the same as a standard-library module shadows it.",
-code: `import math
+          bullets: [
+            "Comprehension shape: <code>[expression for item in iterable if condition]</code> — LINQ's <code>Where().Select()</code> in one expression.",
+            "<code>map</code>/<code>filter</code> return lazy iterators in Python 3, hence the <code>list()</code> wrapping.",
+            "Lambdas are one expression only — anything bigger deserves a named <code>def</code>.",
+          ],
+          note: '<strong>Interview line:</strong> "<code>{doc.id: doc.score for doc in results if doc.score > threshold}</code> — a dict comprehension filtering retrieval results — is the kind of one-liner that comes up verbatim in RAG code screens."',
+        },
+        {
+          id: "modules",
+          num: "14",
+          title: "Modules",
+          intro:
+            "A module is just a .py file; importing runs it and gives you a namespace. Think of imports like namespace + assembly reference in one step. One sharp edge: a local file named the same as a standard-library module shadows it.",
+          code: `import math
 print(math.sqrt(16))   # => 4.0
 
 from math import ceil, floor
@@ -673,17 +990,20 @@ dir(math)
 
 # Gotcha: a local math.py in your folder SHADOWS the built-in math
 # module, because the local directory wins on the import path.`,
-bullets: [
-"<code>import x</code> keeps the namespace; <code>from x import y</code> pulls names in directly.",
-"<code>from x import *</code> is discouraged — implicit names, hard to trace.",
-"Never name a file after a stdlib/pip package (<code>json.py</code>, <code>test.py</code>) — shadowing bugs are baffling."
-],
-note: "<strong>Watch for:</strong> the shadowing gotcha is a favourite \"debug this\" question — <code>import requests</code> failing mysteriously because there's a <code>requests.py</code> in the project folder."
-},
-{
-id: "classes", num: "15", title: "Classes",
-intro: "Classes bundle state and behaviour, with a few conventions doing the work that C# does with keywords: self is the explicit instance reference, __init__ is the constructor, a single leading underscore means \"internal by convention\", and dunder (double-underscore) methods hook into the language itself. @property turns a method into an attribute — computed getters/setters without call syntax.",
-code: `class Human:
+          bullets: [
+            "<code>import x</code> keeps the namespace; <code>from x import y</code> pulls names in directly.",
+            "<code>from x import *</code> is discouraged — implicit names, hard to trace.",
+            "Never name a file after a stdlib/pip package (<code>json.py</code>, <code>test.py</code>) — shadowing bugs are baffling.",
+          ],
+          note: '<strong>Watch for:</strong> the shadowing gotcha is a favourite "debug this" question — <code>import requests</code> failing mysteriously because there\'s a <code>requests.py</code> in the project folder.',
+        },
+        {
+          id: "classes",
+          num: "15",
+          title: "Classes",
+          intro:
+            'Classes bundle state and behaviour, with a few conventions doing the work that C# does with keywords: self is the explicit instance reference, __init__ is the constructor, a single leading underscore means "internal by convention", and dunder (double-underscore) methods hook into the language itself. @property turns a method into an attribute — computed getters/setters without call syntax.',
+          code: `class Human:
     # Class attribute — shared by ALL instances (like static, but mutable)
     species = "H. sapiens"
 
@@ -726,18 +1046,21 @@ if __name__ == "__main__":     # runs only when executed directly,
     i.age = 42                         # setter
     i.say(i.age)                       # Ian: 42
     del i.age                          # deleter`,
-bullets: [
-"Class attributes are shared; instance attributes (set on <code>self</code>) are per-object.",
-"<code>@property</code> ≈ C# properties: attribute syntax, method behaviour.",
-"<code>if __name__ == \"__main__\":</code> = \"only run this when the file is the entry point\".",
-"Dunder methods (<code>__init__</code>, <code>__repr__</code>, ...) are language hooks — don't invent your own."
-],
-note: "<strong>AI relevance:</strong> Pydantic models — the backbone of FastAPI request/response validation and structured LLM outputs — are classes with typed attributes. Solid class fundamentals make Pydantic feel obvious rather than magical."
-},
-{
-id: "inheritance", num: "16", title: "Inheritance & Multiple Inheritance",
-intro: "A child class lists its parents in parentheses and reaches overridden behaviour via super(). Unlike C#, Python allows multiple inheritance; the Method Resolution Order (MRO) is the deterministic search path Python walks to find an attribute — inspect it with ClassName.__mro__.",
-code: `from human import Human
+          bullets: [
+            "Class attributes are shared; instance attributes (set on <code>self</code>) are per-object.",
+            "<code>@property</code> ≈ C# properties: attribute syntax, method behaviour.",
+            '<code>if __name__ == "__main__":</code> = "only run this when the file is the entry point".',
+            "Dunder methods (<code>__init__</code>, <code>__repr__</code>, ...) are language hooks — don't invent your own.",
+          ],
+          note: "<strong>AI relevance:</strong> Pydantic models — the backbone of FastAPI request/response validation and structured LLM outputs — are classes with typed attributes. Solid class fundamentals make Pydantic feel obvious rather than magical.",
+        },
+        {
+          id: "inheritance",
+          num: "16",
+          title: "Inheritance & Multiple Inheritance",
+          intro:
+            "A child class lists its parents in parentheses and reaches overridden behaviour via super(). Unlike C#, Python allows multiple inheritance; the Method Resolution Order (MRO) is the deterministic search path Python walks to find an attribute — inspect it with ClassName.__mro__.",
+          code: `from human import Human
 
 class Superhero(Human):
     species = "Superhuman"          # override a class attribute
@@ -786,17 +1109,20 @@ sup = Batman()
 print(Batman.__mro__)   # (Batman, Superhero, Human, Bat, object)
 sup.say("I agree")      # uses Human.say — MRO order decides
 sup.sonar()             # => ))) ... (((   from the 2nd ancestor`,
-bullets: [
-"<code>super().__init__(...)</code> ≈ <code>base(...)</code> constructor chaining in C#.",
-"The mutable-default-argument trap (<code>superpowers=[...]</code>) is a top-five Python interview gotcha — use <code>None</code> and assign inside.",
-"MRO is left-to-right, depth-aware (C3 linearisation); <code>__mro__</code> shows exactly what wins."
-],
-note: "<strong>Interview line:</strong> \"Coming from C# I was surprised Python allows multiple inheritance — in practice it's mostly used for mixins, and the MRO makes attribute lookup deterministic. I'd still prefer composition for anything complex.\""
-},
-{
-id: "generators", num: "17", title: "Generators",
-intro: "A function containing yield becomes a generator: calling it returns a lazy iterator that produces values one at a time, on demand, holding only the current value in memory. That's how Python iterates over ranges of hundreds of millions of numbers without allocating them — the same yield return idea as C#.",
-code: `def double_numbers(iterable):
+          bullets: [
+            "<code>super().__init__(...)</code> ≈ <code>base(...)</code> constructor chaining in C#.",
+            "The mutable-default-argument trap (<code>superpowers=[...]</code>) is a top-five Python interview gotcha — use <code>None</code> and assign inside.",
+            "MRO is left-to-right, depth-aware (C3 linearisation); <code>__mro__</code> shows exactly what wins.",
+          ],
+          note: "<strong>Interview line:</strong> \"Coming from C# I was surprised Python allows multiple inheritance — in practice it's mostly used for mixins, and the MRO makes attribute lookup deterministic. I'd still prefer composition for anything complex.\"",
+        },
+        {
+          id: "generators",
+          num: "17",
+          title: "Generators",
+          intro:
+            "A function containing yield becomes a generator: calling it returns a lazy iterator that produces values one at a time, on demand, holding only the current value in memory. That's how Python iterates over ranges of hundreds of millions of numbers without allocating them — the same yield return idea as C#.",
+          code: `def double_numbers(iterable):
     for i in iterable:
         yield i + i          # pause here, hand back a value
 
@@ -814,17 +1140,20 @@ for x in values:
 # Realise a generator into a list if you need it all at once
 values = (-x for x in [1, 2, 3, 4, 5])
 gen_to_list = list(values)   # => [-1, -2, -3, -4, -5]`,
-bullets: [
-"<code>yield</code> suspends the function and resumes on the next <code>next()</code> — like C#'s <code>yield return</code>.",
-"<code>(expr for x in ...)</code> is a generator comprehension: same syntax as a list comprehension, lazy semantics.",
-"Generators are one-shot iterators — exhausted after a full pass."
-],
-note: "<strong>AI relevance:</strong> streaming LLM responses in FastAPI is generators end-to-end — <code>yield</code> each token chunk into a <code>StreamingResponse</code>. If a system design round asks how you'd stream tokens to an Angular front end, this is the mechanism."
-},
-{
-id: "decorators", num: "18", title: "Decorators",
-intro: "A decorator is a function that takes a function and returns a wrapped version — closures put to work. The @decorator line is pure syntactic sugar for my_function = log_function(my_function). One essential detail: use functools.wraps so the wrapper doesn't erase the original function's name and docstring.",
-code: `def log_function(func):
+          bullets: [
+            "<code>yield</code> suspends the function and resumes on the next <code>next()</code> — like C#'s <code>yield return</code>.",
+            "<code>(expr for x in ...)</code> is a generator comprehension: same syntax as a list comprehension, lazy semantics.",
+            "Generators are one-shot iterators — exhausted after a full pass.",
+          ],
+          note: "<strong>AI relevance:</strong> streaming LLM responses in FastAPI is generators end-to-end — <code>yield</code> each token chunk into a <code>StreamingResponse</code>. If a system design round asks how you'd stream tokens to an Angular front end, this is the mechanism.",
+        },
+        {
+          id: "decorators",
+          num: "18",
+          title: "Decorators",
+          intro:
+            "A decorator is a function that takes a function and returns a wrapped version — closures put to work. The @decorator line is pure syntactic sugar for my_function = log_function(my_function). One essential detail: use functools.wraps so the wrapper doesn't erase the original function's name and docstring.",
+          code: `def log_function(func):
     def wrapper(*args, **kwargs):
         print("Entering function", func.__name__)
         result = func(*args, **kwargs)
@@ -865,154 +1194,297 @@ def my_function(x, y):
 
 print(my_function.__name__)  # => 'my_function'
 print(my_function.__doc__)   # => 'Adds two numbers together.'`,
-bullets: [
-"<code>@decorator</code> = reassignment sugar; the mechanism is just closures + first-class functions.",
-"<code>*args, **kwargs</code> in the wrapper make it work for any signature.",
-"Always <code>@wraps(func)</code> — without it, debugging and documentation tools see 'wrapper' everywhere."
-],
-note: "<strong>AI relevance:</strong> decorators are everywhere in your target stack — FastAPI routes (<code>@app.post</code>), retry/backoff (<code>@retry</code>), caching, and LangChain's <code>@tool</code>. Being able to write one from scratch, with <code>wraps</code>, is a standard Python-fluency screen question."
-}
-];
+          bullets: [
+            "<code>@decorator</code> = reassignment sugar; the mechanism is just closures + first-class functions.",
+            "<code>*args, **kwargs</code> in the wrapper make it work for any signature.",
+            "Always <code>@wraps(func)</code> — without it, debugging and documentation tools see 'wrapper' everywhere.",
+          ],
+          note: "<strong>AI relevance:</strong> decorators are everywhere in your target stack — FastAPI routes (<code>@app.post</code>), retry/backoff (<code>@retry</code>), caching, and LangChain's <code>@tool</code>. Being able to write one from scratch, with <code>wraps</code>, is a standard Python-fluency screen question.",
+        },
+      ];
 
-/* ================= Lightweight Python highlighter ================= */
-const KEYWORDS = new Set(["def","return","if","elif","else","for","while","in","not","and","or","is","None","True","False","class","import","from","as","try","except","finally","with","lambda","yield","global","nonlocal","pass","raise","del","match","case","break","continue","super","self","print","range","len","list","dict","set","tuple","next","iter","type","isinstance","input","open","bool","int","float","str","map","filter","enumerate","dir"]);
+      /* ================= Lightweight Python highlighter ================= */
+      const KEYWORDS = new Set([
+        "def",
+        "return",
+        "if",
+        "elif",
+        "else",
+        "for",
+        "while",
+        "in",
+        "not",
+        "and",
+        "or",
+        "is",
+        "None",
+        "True",
+        "False",
+        "class",
+        "import",
+        "from",
+        "as",
+        "try",
+        "except",
+        "finally",
+        "with",
+        "lambda",
+        "yield",
+        "global",
+        "nonlocal",
+        "pass",
+        "raise",
+        "del",
+        "match",
+        "case",
+        "break",
+        "continue",
+        "super",
+        "self",
+        "print",
+        "range",
+        "len",
+        "list",
+        "dict",
+        "set",
+        "tuple",
+        "next",
+        "iter",
+        "type",
+        "isinstance",
+        "input",
+        "open",
+        "bool",
+        "int",
+        "float",
+        "str",
+        "map",
+        "filter",
+        "enumerate",
+        "dir",
+      ]);
 
-function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+      function esc(s) {
+        return s
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
 
-function highlightLine(line){
-  let out = "", i = 0, plain = "";
-  const flushPlain = () => {
-    if (!plain) return;
-    out += esc(plain).replace(/\b([A-Za-z_][A-Za-z_0-9]*)\b/g,
-      (m) => KEYWORDS.has(m) ? '<span class="k">'+m+'</span>' : m);
-    plain = "";
-  };
-  while (i < line.length){
-    const ch = line[i];
-    if (ch === "#"){
-      flushPlain();
-      out += '<span class="c">' + esc(line.slice(i)) + '</span>';
-      return out;
-    }
-    if (ch === '"' || ch === "'"){
-      flushPlain();
-      let j = i + 1;
-      while (j < line.length && line[j] !== ch) j++;
-      out += '<span class="s">' + esc(line.slice(i, Math.min(j+1, line.length))) + '</span>';
-      i = j + 1;
-      continue;
-    }
-    plain += ch; i++;
-  }
-  flushPlain();
-  return out;
-}
-function highlight(code){ return code.split("\n").map(highlightLine).join("\n"); }
+      function highlightLine(line) {
+        let out = "",
+          i = 0,
+          plain = "";
+        const flushPlain = () => {
+          if (!plain) return;
+          out += esc(plain).replace(/\b([A-Za-z_][A-Za-z_0-9]*)\b/g, (m) =>
+            KEYWORDS.has(m) ? '<span class="k">' + m + "</span>" : m
+          );
+          plain = "";
+        };
+        while (i < line.length) {
+          const ch = line[i];
+          if (ch === "#") {
+            flushPlain();
+            out += '<span class="c">' + esc(line.slice(i)) + "</span>";
+            return out;
+          }
+          if (ch === '"' || ch === "'") {
+            flushPlain();
+            let j = i + 1;
+            while (j < line.length && line[j] !== ch) j++;
+            out +=
+              '<span class="s">' +
+              esc(line.slice(i, Math.min(j + 1, line.length))) +
+              "</span>";
+            i = j + 1;
+            continue;
+          }
+          plain += ch;
+          i++;
+        }
+        flushPlain();
+        return out;
+      }
+      function highlight(code) {
+        return code.split("\n").map(highlightLine).join("\n");
+      }
 
-/* ================= Render ================= */
-const content = document.getElementById("content");
-const toc = document.getElementById("toc");
+      /* ================= Render ================= */
+      const content = document.getElementById("content");
+      const toc = document.getElementById("toc");
 
-TOPICS.forEach(t => {
-  const sec = document.createElement("section");
-  sec.className = "topic"; sec.id = t.id;
-  sec.innerHTML =
-    '<div class="topic-head"><span class="topic-num">' + t.num + '</span><h2>' + t.title + '</h2></div>' +
-    '<p>' + t.intro + '</p>' +
-    '<pre><code>' + highlight(t.code) + '</code></pre>' +
-    (t.bullets ? '<ul>' + t.bullets.map(b => '<li>' + b + '</li>').join('') + '</ul>' : '') +
-    (t.note ? '<div class="interview-note">' + t.note + '</div>' : '') +
-    '<div class="topic-footer">' +
-      '<button class="mark-btn" data-id="' + t.id + '">Mark as complete</button>' +
-      '<span class="done-stamp" data-stamp="' + t.id + '"></span>' +
-    '</div>';
-  content.appendChild(sec);
+      TOPICS.forEach((t) => {
+        const sec = document.createElement("section");
+        sec.className = "topic";
+        sec.id = t.id;
+        sec.innerHTML =
+          '<div class="topic-head"><span class="topic-num">' +
+          t.num +
+          "</span><h2>" +
+          t.title +
+          "</h2></div>" +
+          "<p>" +
+          t.intro +
+          "</p>" +
+          "<pre><code>" +
+          highlight(t.code) +
+          "</code></pre>" +
+          (t.bullets
+            ? "<ul>" +
+              t.bullets.map((b) => "<li>" + b + "</li>").join("") +
+              "</ul>"
+            : "") +
+          (t.note ? '<div class="interview-note">' + t.note + "</div>" : "") +
+          '<div class="topic-footer">' +
+          '<button class="mark-btn" data-id="' +
+          t.id +
+          '">Mark as complete</button>' +
+          '<span class="done-stamp" data-stamp="' +
+          t.id +
+          '"></span>' +
+          "</div>";
+        content.appendChild(sec);
 
-  const a = document.createElement("a");
-  a.className = "toc-item"; a.href = "#" + t.id; a.dataset.id = t.id;
-  a.innerHTML = '<span class="toc-check">✓</span><span class="toc-label">' + t.num + ' · ' + t.title + '</span>';
-  toc.appendChild(a);
-});
+        const a = document.createElement("a");
+        a.className = "toc-item";
+        a.href = "#" + t.id;
+        a.dataset.id = t.id;
+        a.innerHTML =
+          '<span class="toc-check">✓</span><span class="toc-label">' +
+          t.num +
+          " · " +
+          t.title +
+          "</span>";
+        toc.appendChild(a);
+      });
 
-/* ================= Progress + localStorage ================= */
-const STORAGE_KEY = "lxiy-python-progress-v1";
-let memoryFallback = {};
-let storageOk = true;
+      /* ================= Progress + localStorage ================= */
+      const STORAGE_KEY = "lxiy-python-progress-v1";
+      let memoryFallback = {};
+      let storageOk = true;
 
-function loadProgress(){
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch (e) {
-    storageOk = false;
-    document.getElementById("storageWarn").style.display = "block";
-    return memoryFallback;
-  }
-}
-function saveProgress(p){
-  if (storageOk){
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); return; }
-    catch (e) { storageOk = false; document.getElementById("storageWarn").style.display = "block"; }
-  }
-  memoryFallback = p;
-}
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          storageOk = false;
+          document.getElementById("storageWarn").style.display = "block";
+          return memoryFallback;
+        }
+      }
+      function saveProgress(p) {
+        if (storageOk) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+            return;
+          } catch (e) {
+            storageOk = false;
+            document.getElementById("storageWarn").style.display = "block";
+          }
+        }
+        memoryFallback = p;
+      }
 
-let progress = loadProgress();
+      let progress = loadProgress();
 
-function fmtDate(iso){
-  const d = new Date(iso);
-  return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-}
+      function fmtDate(iso) {
+        const d = new Date(iso);
+        return d.toLocaleDateString(undefined, {
+          day: "numeric",
+          month: "short",
+        });
+      }
 
-function render(){
-  let done = 0;
-  TOPICS.forEach(t => {
-    const isDone = !!progress[t.id];
-    if (isDone) done++;
-    document.getElementById(t.id).classList.toggle("done", isDone);
-    document.querySelector('.toc-item[data-id="' + t.id + '"]').classList.toggle("done", isDone);
-    const btn = document.querySelector('.mark-btn[data-id="' + t.id + '"]');
-    btn.textContent = isDone ? "Mark as not done" : "Mark as complete";
-    const stamp = document.querySelector('[data-stamp="' + t.id + '"]');
-    stamp.textContent = isDone ? "✓ completed " + fmtDate(progress[t.id]) : "";
-  });
-  const pct = TOPICS.length ? Math.round(done / TOPICS.length * 100) : 0;
-  document.getElementById("progressFill").style.width = pct + "%";
-  document.getElementById("progressLabel").textContent = done + " / " + TOPICS.length + " topics · " + pct + "%";
-}
+      function render() {
+        let done = 0;
+        TOPICS.forEach((t) => {
+          const isDone = !!progress[t.id];
+          if (isDone) done++;
+          document.getElementById(t.id).classList.toggle("done", isDone);
+          document
+            .querySelector('.toc-item[data-id="' + t.id + '"]')
+            .classList.toggle("done", isDone);
+          const btn = document.querySelector(
+            '.mark-btn[data-id="' + t.id + '"]'
+          );
+          btn.textContent = isDone ? "Mark as not done" : "Mark as complete";
+          const stamp = document.querySelector('[data-stamp="' + t.id + '"]');
+          stamp.textContent = isDone
+            ? "✓ completed " + fmtDate(progress[t.id])
+            : "";
+        });
+        const pct = TOPICS.length
+          ? Math.round((done / TOPICS.length) * 100)
+          : 0;
+        document.getElementById("progressFill").style.width = pct + "%";
+        document.getElementById("progressLabel").textContent =
+          done + " / " + TOPICS.length + " topics · " + pct + "%";
+      }
 
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest(".mark-btn");
-  if (btn){
-    const id = btn.dataset.id;
-    if (progress[id]) delete progress[id];
-    else progress[id] = new Date().toISOString();
-    saveProgress(progress);
-    render();
-  }
-});
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".mark-btn");
+        if (btn) {
+          const id = btn.dataset.id;
+          if (progress[id]) delete progress[id];
+          else progress[id] = new Date().toISOString();
+          saveProgress(progress);
+          render();
+        }
+      });
 
-document.getElementById("resetBtn").addEventListener("click", () => {
-  if (confirm("Clear all saved progress?")){
-    progress = {};
-    saveProgress(progress);
-    render();
-  }
-});
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        if (confirm("Clear all saved progress?")) {
+          progress = {};
+          saveProgress(progress);
+          render();
+        }
+      });
 
-/* Highlight the TOC item for the section in view */
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(en => {
-    if (en.isIntersecting){
-      document.querySelectorAll(".toc-item").forEach(el => el.classList.remove("active"));
-      const item = document.querySelector('.toc-item[data-id="' + en.target.id + '"]');
-      if (item) item.classList.add("active");
-    }
-  });
-}, { rootMargin: "-30% 0px -60% 0px" });
-document.querySelectorAll("section.topic").forEach(s => observer.observe(s));
+      /* Highlight the TOC item for the section in view */
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) {
+              document
+                .querySelectorAll(".toc-item")
+                .forEach((el) => el.classList.remove("active"));
+              const item = document.querySelector(
+                '.toc-item[data-id="' + en.target.id + '"]'
+              );
+              if (item) item.classList.add("active");
+            }
+          });
+        },
+        { rootMargin: "-30% 0px -60% 0px" }
+      );
+      document
+        .querySelectorAll("section.topic")
+        .forEach((s) => observer.observe(s));
 
-render();
-</script>
-</body>
+      render();
+    </script>
+    <nav id="fab-nav" aria-label="Page navigation">
+      <a href="index.html" class="fab-btn">&#x2302; Home</a>
+      <button class="fab-btn" id="fab-top">&#x2191; Top</button>
+    </nav>
+    <script>
+      (function () {
+        var n = document.getElementById("fab-nav");
+        var t = document.getElementById("fab-top");
+        window.addEventListener(
+          "scroll",
+          function () {
+            n.classList.toggle("fab-show", window.scrollY > 220);
+          },
+          { passive: true }
+        );
+        if (t)
+          t.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+      })();
+    </script>
+  </body>
 </html>

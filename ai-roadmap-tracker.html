@@ -1,864 +1,2872 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Engineering Roadmap — 12-Week Tracker</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --paper:#F6F7F4;
-  --card:#FFFFFF;
-  --ink:#1B2431;
-  --ink-soft:#5B6472;
-  --ink-faint:#8B93A1;
-  --line:#DDE0DA;
-  --cobalt:#2743E6;
-  --cobalt-soft:#E9EDFF;
-  --done:#158A5C;
-  --done-soft:#E4F3EC;
-  --warn:#B3560E;
-  --warn-soft:#FDF0E4;
-  --radius:10px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{transition:none!important;animation:none!important}}
-body{
-  font-family:'Archivo',sans-serif;color:var(--ink);
-  background:var(--paper);
-  background-image:linear-gradient(rgba(27,36,49,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(27,36,49,.045) 1px,transparent 1px);
-  background-size:28px 28px;
-  line-height:1.5;
-}
-.wrap{max-width:920px;margin:0 auto;padding:0 20px 96px}
-a{color:var(--cobalt);text-decoration:none;border-bottom:1px solid rgba(39,67,230,.3)}
-a:hover{border-bottom-color:var(--cobalt)}
-button{font-family:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
-
-/* ---------- header ---------- */
-header{padding:44px 0 20px}
-.eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt);margin-bottom:10px}
-h1{font-weight:900;font-size:clamp(28px,5vw,44px);line-height:1.04;letter-spacing:-.02em;max-width:640px}
-h1 .thin{font-weight:400;color:var(--ink-soft)}
-.sub{margin-top:12px;max-width:600px;color:var(--ink-soft);font-size:15px}
-
-/* ---------- control deck ---------- */
-.deck{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-top:26px;box-shadow:0 1px 0 rgba(27,36,49,.04)}
-.deck-row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
-.stat{min-width:96px}
-.stat .num{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;line-height:1}
-.stat .num small{font-size:14px;font-weight:500;color:var(--ink-faint)}
-.stat .lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-top:5px}
-.startdate label{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:5px}
-.startdate input{font-family:'JetBrains Mono',monospace;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
-.pace{font-family:'JetBrains Mono',monospace;font-size:12px;padding:7px 12px;border-radius:6px;background:var(--cobalt-soft);color:var(--cobalt);white-space:nowrap}
-.pace.behind{background:var(--warn-soft);color:var(--warn)}
-.pace.ahead{background:var(--done-soft);color:var(--done)}
-
-/* overall bar */
-.obar{margin-top:16px;height:10px;background:var(--paper);border:1px solid var(--line);border-radius:99px;overflow:hidden}
-.obar>i{display:block;height:100%;width:0;background:var(--cobalt);border-radius:99px;transition:width .35s ease}
-
-/* ---------- trajectory strip (signature) ---------- */
-.strip-title{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 10px}
-.strip-title .eyebrow{margin:0}
-.strip-hint{font-size:12px;color:var(--ink-faint)}
-.strip{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
-.wk{position:relative;height:74px;background:var(--card);border:1px solid var(--line);border-radius:7px;overflow:hidden;cursor:pointer;padding:0;text-align:center}
-.wk .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--cobalt-soft);transition:height .35s ease}
-.wk.full .fill{background:var(--done-soft)}
-.wk .wl{position:absolute;top:6px;left:0;right:0;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-faint)}
-.wk .wp{position:absolute;bottom:6px;left:0;right:0;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--ink)}
-.wk.full .wp{color:var(--done)}
-.wk.now{border-color:var(--cobalt);box-shadow:0 0 0 1px var(--cobalt)}
-.wk.now::after{content:"▲ NOW";position:absolute;left:50%;transform:translateX(-50%);bottom:-1px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.08em;color:#fff;background:var(--cobalt);padding:1px 5px;border-radius:4px 4px 0 0;bottom:0}
-@media(max-width:640px){.strip{grid-template-columns:repeat(6,1fr)}}
-
-/* ---------- toolbar ---------- */
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
-.tbtn{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.05em;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink-soft)}
-.tbtn:hover{border-color:var(--ink-faint);color:var(--ink)}
-.tbtn.active{background:var(--ink);border-color:var(--ink);color:#fff}
-.toolbar .spacer{flex:1}
-.save-note{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-faint)}
-
-/* ---------- phases ---------- */
-.phase{margin-top:34px}
-.phead{display:flex;gap:14px;align-items:flex-start;background:var(--ink);color:#fff;border-radius:var(--radius);padding:18px 20px;cursor:pointer;border:none;width:100%;text-align:left}
-.pnum{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;border:1px solid rgba(255,255,255,.35);border-radius:5px;padding:3px 8px;margin-top:3px;white-space:nowrap}
-.phead h2{font-size:19px;font-weight:800;letter-spacing:-.01em}
-.phead .pgoal{font-size:13px;color:rgba(255,255,255,.72);margin-top:4px;font-weight:400}
-.phead .pright{margin-left:auto;text-align:right;min-width:86px}
-.phead .ppct{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700}
-.phead .phrs{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.6);margin-top:2px}
-.pbody{padding-top:6px}
-.phase.closed .pbody{display:none}
-
-/* ---------- weeks ---------- */
-.week{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-top:12px;overflow:hidden}
-.week.current{border-color:var(--cobalt)}
-.whead{display:flex;align-items:center;gap:12px;width:100%;background:none;border:none;padding:14px 18px;text-align:left}
-.wtag{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--cobalt);background:var(--cobalt-soft);padding:3px 8px;border-radius:5px;white-space:nowrap}
-.week.done-week .wtag{color:var(--done);background:var(--done-soft)}
-.whead h3{font-size:15px;font-weight:600;flex:1}
-.whead .wfocus{display:block;font-size:12.5px;color:var(--ink-soft);font-weight:400;margin-top:2px}
-.wpct{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-faint);white-space:nowrap}
-.chev{width:9px;height:9px;border-right:2px solid var(--ink-faint);border-bottom:2px solid var(--ink-faint);transform:rotate(45deg);transition:transform .2s;flex-shrink:0}
-.week.closed .chev{transform:rotate(-45deg)}
-.wbody{border-top:1px solid var(--line);padding:6px 18px 16px}
-.week.closed .wbody{display:none}
-.wbar{height:4px;background:var(--paper);border-radius:99px;margin:10px 0 4px;overflow:hidden}
-.wbar>i{display:block;height:100%;width:0;background:var(--cobalt);transition:width .3s}
-.week.done-week .wbar>i{background:var(--done)}
-
-/* days & tasks */
-.day{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin:16px 0 6px;padding-bottom:4px;border-bottom:1px dashed var(--line)}
-.task{display:flex;gap:12px;padding:9px 6px;border-radius:8px;align-items:flex-start}
-.task:hover{background:var(--paper)}
-.task input{margin-top:3px;width:17px;height:17px;accent-color:var(--done);flex-shrink:0;cursor:pointer}
-.task .tt{font-weight:600;font-size:14px;cursor:pointer}
-.task .td{font-size:13px;color:var(--ink-soft);margin-top:2px}
-.task .td a{font-size:12.5px}
-.task.checked .tt{color:var(--ink-faint);text-decoration:line-through;text-decoration-color:rgba(27,36,49,.35)}
-.task.checked .td{color:var(--ink-faint)}
-.hrs{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--cobalt);background:var(--cobalt-soft);border-radius:4px;padding:1px 6px;margin-left:8px;white-space:nowrap;vertical-align:1px}
-.task.checked .hrs{color:var(--ink-faint);background:var(--paper)}
-.why{font-size:12.5px;color:var(--ink-soft);background:var(--paper);border-left:3px solid var(--cobalt);padding:6px 10px;border-radius:0 6px 6px 0;margin-top:5px}
-.why b{color:var(--cobalt);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
-
-/* notes */
-.wnotes{margin-top:14px}
-.wnotes textarea{width:100%;min-height:54px;border:1px dashed var(--line);border-radius:8px;background:var(--paper);padding:9px 11px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink);resize:vertical}
-.wnotes textarea:focus{border-style:solid;border-color:var(--cobalt);outline:none}
-.wnotes label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:4px}
-
-/* gate & capstone */
-.gate{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--done);border-radius:var(--radius);margin-top:12px;padding:16px 18px}
-.gate h4,.cap h4{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
-.gate h4{color:var(--done)}
-.cap{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cobalt);border-radius:var(--radius);margin-top:12px;padding:16px 18px}
-.cap h4{color:var(--cobalt)}
-.cap .cname{font-weight:800;font-size:16px;margin-bottom:4px}
-.cap p{font-size:13.5px;color:var(--ink-soft);margin-bottom:8px}
-.cap ul{margin:0 0 4px 18px;font-size:13.5px;color:var(--ink-soft)}
-.cap li{margin:3px 0}
-pre{background:#0F1420;color:#D8DEEA;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.55;border-radius:8px;padding:14px 16px;overflow-x:auto;margin-top:10px}
-
-/* final checklist */
-.final{margin-top:40px}
-.final .fhead{background:var(--done);color:#fff;border-radius:var(--radius);padding:18px 20px}
-.final .fhead h2{font-size:19px;font-weight:800}
-.final .fhead p{font-size:13px;color:rgba(255,255,255,.8);margin-top:3px}
-.fgroup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-top:12px;padding:14px 18px}
-.fgroup h4{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
-
-/* howto */
-.howto{background:var(--cobalt-soft);border:1px solid rgba(39,67,230,.25);border-radius:var(--radius);padding:14px 18px;margin-top:18px;font-size:13.5px;color:var(--ink)}
-.howto b{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--cobalt);display:block;margin-bottom:5px}
-
-footer{margin-top:56px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-faint)}
-@media(max-width:560px){
-  .deck-row{gap:14px}
-  .phead{flex-wrap:wrap}
-  .phead .pright{margin-left:0;text-align:left}
-}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">Full-stack → AI engineer // 12 weeks // 2 hrs/day</div>
-    <h1>AI Engineering<br>Roadmap Tracker <span class="thin">v2</span></h1>
-    <p class="sub">Every task from the plan, checkable and persistent. Set your start date and the tracker computes where you should be, how many hours you've banked, and whether you're on pace.</p>
-  </header>
-
-  <div class="deck">
-    <div class="deck-row">
-      <div class="stat"><div class="num" id="s-pct">0<small>%</small></div><div class="lbl">Overall</div></div>
-      <div class="stat"><div class="num" id="s-tasks">0<small>/0</small></div><div class="lbl">Tasks done</div></div>
-      <div class="stat"><div class="num" id="s-hrs">0<small>h</small></div><div class="lbl">Hours banked</div></div>
-      <div class="startdate"><label for="start">Start date</label><input type="date" id="start"></div>
-      <div class="pace" id="pace">Set a start date to track pace</div>
-    </div>
-    <div class="obar"><i id="obar-fill"></i></div>
-  </div>
-
-  <div class="strip-title">
-    <div class="eyebrow">Trajectory — Weeks 1–12</div>
-    <div class="strip-hint">Click a week to jump to it</div>
-  </div>
-  <div class="strip" id="strip"></div>
-
-  <div class="howto">
-    <b>How to use</b>
-    Tick tasks as you finish them — progress saves automatically. The ▲ NOW marker follows your start date. Each week has a notes field for wins, blockers, and questions to carry into the next session. Use Export before switching devices; Import to restore.
-  </div>
-
-  <div class="toolbar">
-    <button class="tbtn" id="btn-remaining">Show remaining only</button>
-    <button class="tbtn" id="btn-collapse">Collapse all</button>
-    <button class="tbtn" id="btn-now">Jump to current week</button>
-    <span class="spacer"></span>
-    <button class="tbtn" id="btn-export">Export progress</button>
-    <button class="tbtn" id="btn-import">Import</button>
-    <input type="file" id="import-file" accept=".json" hidden>
-    <span class="save-note" id="save-note"></span>
-  </div>
-
-  <main id="app"></main>
-
-  <footer>Cut scope, not the habit. A 45-minute day beats a zero day.</footer>
-</div>
-<script>
-/* ================= DATA ================= */
-const DATA = { phases: [
-{
- num:1, weeksLabel:"Weeks 1–2", title:"Python for AI Engineering", hrs:"~14 hrs/week",
- goal:"Port your JS/TS/.NET mental models to the exact slice of Python AI work uses: dicts/JSON, async HTTP, generators, project hygiene.",
- weeks:[
- {n:1,title:"Core Python Patterns for AI Work",focus:"Data structures, functions, JSON — the daily bread of LLM apps.",days:[
-  {label:"Day 1 — Environment & Syntax Baseline",tasks:[
-   {t:"Set up your Python workspace",h:0.5,d:"Install Python 3.11+, create a project folder, init venv, install requests + python-dotenv, commit a .gitignore. Mental model: venv ≈ node_modules isolation; requirements.txt ≈ package.json.",u:"https://docs.python.org/3/library/venv.html",ul:"venv docs"},
-   {t:"Speed-run Python syntax differences",h:1,d:"Skim 'Learn X in Y Minutes: Python' and write ts_to_py.md mapping 10 TS patterns to Python (arrow fn → lambda, template literals → f-strings, spread → *unpacking, ternary, destructuring, etc.). Skip anything you'd guess correctly.",u:"https://learnxinyminutes.com/docs/python/",ul:"Learn X in Y Minutes"},
-   {t:"Write 5 warm-up functions",h:0.5,d:"String reversal, FizzBuzz, dedupe a list, merge two dicts, word-frequency counter. No tutorials — write first, Google only the gaps.",why:"Struggle-first beats tutorial-first: it exposes exactly which syntax your fingers don't know yet."}
-  ]},
-  {label:"Day 2 — Dicts, Lists & Comprehensions (the JSON muscles)",tasks:[
-   {t:"Master dict/list operations",h:1,d:"Corey Schafer's 'Python Dictionaries' and 'List Comprehensions' videos. Dicts are your JS objects; comprehensions are your .map().filter() chains fused into one expression.",u:"https://www.youtube.com/@coreyms",ul:"Corey Schafer"},
-   {t:"Comprehension drills ×6",h:1,d:"(1) filter a list of dicts by key value, (2) transform values, (3) flatten a nested list, (4) build a dict from two lists with zip(), (5) invert a dict, (6) extract one field from a list of fake API-response dicts.",why:"LLM pre/post-processing is 90% reshaping lists of dicts. This drill IS the job."}
-  ]},
-  {label:"Day 3 — Working with JSON & Files",tasks:[
-   {t:"JSON round-tripping",h:0.5,d:"Read a JSON file, mutate nested fields, write it back with json.load/json.dump; repeat from a string with loads/dumps. Note the s = string convention.",u:"https://docs.python.org/3/library/json.html",ul:"json module docs"},
-   {t:"Build a mini transformer",h:1.5,d:"Fetch the JSONPlaceholder users dataset, then write functions that group users by city, extract email domains, and output a summary dict. Write results to a new JSON file.",u:"https://jsonplaceholder.typicode.com/users",ul:"JSONPlaceholder"}
-  ]},
-  {label:"Day 4 — Functions, *args/**kwargs & Error Handling",tasks:[
-   {t:"Functions deep-dive with type hints",h:1,d:"Default args, keyword args, *args/**kwargs, and type hints (def f(x: str) -> dict:). Type hints ≈ lightweight TypeScript types — use them everywhere from day one; recruiters notice.",u:"https://www.youtube.com/@coreyms",ul:"Corey Schafer — Functions"},
-   {t:"try/except + retry pattern",h:1,d:"Write a function calling a flaky operation; handle KeyError, ValueError, and a generic fallback that re-raises. Wrap it in a retry loop (3 attempts, sleep between).",why:"This exact wrapper goes around every LLM API call you will ever make. Build it once, reuse for 12 weeks."}
-  ]},
-  {label:"Day 5 — Calling APIs with requests",tasks:[
-   {t:"HTTP basics in Python",h:1,d:"GET/POST with requests: headers, query params, JSON bodies. Check response.status_code, call response.raise_for_status(), parse response.json(). Same shape as fetch/HttpClient.",u:"https://requests.readthedocs.io/",ul:"requests docs"},
-   {t:"Secure your keys with .env",h:0.5,d:"Create .env, load with python-dotenv, read via os.getenv(). Confirm .env is gitignored and add a .env.example. Same discipline as appsettings secrets in .NET.",why:"A leaked key in a public portfolio repo is an instant red flag to hiring managers. Nail the habit now."},
-   {t:"Exercise: wrap a public API",h:0.5,d:"Small client class for Open-Meteo (free, no key): get_current(lat, lon) and get_forecast(lat, lon, days).",u:"https://open-meteo.com/",ul:"Open-Meteo"}
-  ]},
-  {label:"Day 6 — OOP Basics & Project Structure",tasks:[
-   {t:"Classes the Pythonic way",h:1,d:"__init__, instance methods, @property, and @dataclass (≈ C# records). Corey Schafer OOP playlist, videos 1–2 only — you know OOP; you only need the syntax and idioms.",u:"https://www.youtube.com/@coreyms",ul:"OOP playlist"},
-   {t:"Structure a real project",h:1,d:"Create a src/ layout with modules, main.py entry point, imports between files, README.md, requirements.txt.",u:"https://docs.python-guide.org/writing/structure/",ul:"Hitchhiker's Guide — Structure"}
-  ]},
-  {label:"Day 7 — Consolidation Mini-Project",tasks:[
-   {t:"Mini-project: API digest CLI",h:2,d:"Fetch posts from JSONPlaceholder, filter/transform with comprehensions, retry-wrapped error handling, write formatted JSON + a plain-text summary to disk, one argparse flag. Push to GitHub.",why:"First public repo of the transition. Green squares start today."}
-  ]}
- ]},
- {n:2,title:"Async Python, HTTP Clients & Capstone",focus:"Async/await — your TS superpower, ported — then ship the Phase 1 capstone.",days:[
-  {label:"Day 1 — Async Fundamentals",tasks:[
-   {t:"asyncio core concepts",h:1,d:"Watch a current asyncio tutorial (ArjanCodes or mCoding on YouTube). Mapping: async function → async def; await Promise.all([...]) → await asyncio.gather(...); the event loop is explicit in Python (asyncio.run).",u:"https://www.youtube.com/results?search_query=asyncio+tutorial+arjancodes",ul:"search: asyncio tutorial"},
-   {t:"Write 3 async exercises",h:1,d:"(1) two fake tasks with asyncio.sleep run concurrently via gather; (2) sequential vs concurrent timing comparison; (3) an async function with try/except."}
-  ]},
-  {label:"Day 2 — httpx: Async HTTP",tasks:[
-   {t:"Learn httpx",h:1,d:"Async GET/POST with httpx.AsyncClient, async with context managers, timeouts. httpx is requests with async support — the standard client for LLM backends.",u:"https://www.python-httpx.org/async/",ul:"httpx async docs"},
-   {t:"Concurrent API calls exercise",h:1,d:"Fetch 10 JSONPlaceholder posts concurrently with gather, then sequentially; print the timing difference.",why:"This pattern becomes batched LLM calls and parallel embedding generation later. Same code, bigger stakes."}
-  ]},
-  {label:"Day 3 — Generators & Streaming Primitives",tasks:[
-   {t:"Generators and yield",h:1,d:"Write a generator that yields chunks of a long string; consume with a for-loop. Corey Schafer 'Generators' video. LLM streaming responses are consumed exactly like this.",u:"https://www.youtube.com/@coreyms",ul:"Generators video"},
-   {t:"Simulate a token stream",h:1,d:"Write fake_llm_stream(text) yielding one word at a time with a small delay, plus a consumer that prints tokens as they 'arrive'. You'll swap the fake for a real API in Week 3.",why:"Building the fake first means the real streaming API will feel familiar, not magical."}
-  ]},
-  {label:"Days 4–6 — Phase 1 Capstone Build",tasks:[
-   {t:"Day 4: Scaffold the capstone",h:2,d:"See the capstone card below. Repo, venv, src/ structure, .env.example, README skeleton, first commit."},
-   {t:"Day 5: Core features",h:2,d:"Async httpx API client, pure transformation layer (filtering, aggregation, top-N via comprehensions), retry/backoff error handling."},
-   {t:"Day 6: CLI polish + output",h:2,d:"argparse subcommands (e.g. pulse top --n 10), formatted console output, JSON/CSV file writers, README usage examples."}
-  ]},
-  {label:"Day 7 — Review & Phase Gate",tasks:[
-   {t:"Code-review yourself",h:1.5,d:"Re-read the capstone as if reviewing a PR: add missing type hints and docstrings, rename unclear things, delete dead code. Tag v1.0 on GitHub."},
-   {t:"Write your explain-it notes",h:0.5,d:"5 bullets in NOTES.md on design decisions: why httpx, why this structure, how retries work, what you'd do next.",why:"Interviewers probe decisions, not code. Writing the 'why' now is pre-loading interview answers."}
-  ]}
- ]}
- ],
- capstone:{name:"crypto-pulse — public-API CLI",
-  blurb:"A Python CLI that pulls data from a free public API (CoinGecko — free, no key), transforms it, and produces useful summaries.",
-  features:["Async fetching of multiple endpoints concurrently (httpx + asyncio.gather)","Transformation layer: filtering, aggregation, top-N ranking via comprehensions","Robust error handling: retries with backoff, graceful API-down message","argparse CLI: pulse top --n 10 / pulse coin bitcoin --days 7","Output to console table + JSON file"],
-  tree:"crypto-pulse/\n├── src/\n│   ├── api_client.py    # async httpx client\n│   ├── transforms.py    # pure data functions\n│   ├── output.py        # formatting + writers\n│   └── main.py          # argparse CLI entry\n├── tests/               # even 3 pytest tests impresses\n├── requirements.txt\n├── .env.example\n└── README.md"},
- gate:["I can manipulate nested dicts/lists and write comprehensions without looking things up","I can call an API with requests and httpx (sync + async), with retries and error handling","I understand asyncio.gather and can explain it relative to Promise.all","I can consume a generator and explain why streaming uses this pattern","My capstone repo is on GitHub with a README, type hints, and clean structure","Secrets live in .env, never in code"]
-},
-{
- num:2, weeksLabel:"Weeks 3–6", title:"LLM Fundamentals & Prompt Engineering", hrs:"~14 hrs/week",
- goal:"Understand LLM behavior (not the math), get fluent with LLM APIs, master production prompting patterns, and ship a real chatbot with streaming and memory.",
- weeks:[
- {n:3,title:"How LLMs Work + Your First API Calls",focus:"Just enough theory to reason correctly, then straight into code.",days:[
-  {label:"Day 1 — Conceptual Foundation",tasks:[
-   {t:"Watch Karpathy: Intro to Large Language Models",h:1,d:"The single highest-ROI hour in AI education. Watch actively — pause and note anything you couldn't re-explain.",u:"https://www.youtube.com/watch?v=zjkBMFhNj_g",ul:"Karpathy — Intro to LLMs"},
-   {t:"Write a 10-bullet summary",h:0.5,d:"In your own words: what is a token, next-token prediction, why LLMs hallucinate, what a context window is, what temperature does. If you can't write a bullet, rewatch that section.",why:"These 10 bullets are literally the first 10 minutes of most AI engineering interviews."},
-   {t:"Play with a tokenizer",h:0.5,d:"Paste text into the OpenAI tokenizer; watch words split into tokens. Rule of thumb: ~4 chars ≈ 1 token in English; code and non-English tokenize worse.",u:"https://platform.openai.com/tokenizer",ul:"tokenizer"}
-  ]},
-  {label:"Day 2 — API Setup & First Calls",tasks:[
-   {t:"Get free-tier API access",h:0.5,d:"Sign up for Google AI Studio (Gemini — generous free tier) and/or Groq (free, extremely fast). Keep OpenAI/Anthropic docs as your conceptual reference — concepts transfer 1:1.",u:"https://aistudio.google.com",ul:"AI Studio"},
-   {t:"First completion call",h:1,d:"From Python, send a prompt, print the response — then inspect the full response object: model, usage (input/output tokens), finish reason.",u:"https://console.groq.com/docs",ul:"Groq docs"},
-   {t:"Parameter experiments",h:0.5,d:"Same prompt at temperature 0 / 0.7 / 1.5, three runs each — record observations. Then set max_tokens low and observe truncation + the finish reason.",why:"Observed behavior sticks; read behavior doesn't. You now have first-hand answers to 'what does temperature do?'"}
-  ]},
-  {label:"Day 3 — Messages, Roles & System Prompts",tasks:[
-   {t:"Understand the messages array",h:0.5,d:"system / user / assistant roles. Read Anthropic's setup guide + OpenAI's chat guide. Key insight: the API is stateless — YOU manage history, like session state over stateless REST.",u:"https://docs.anthropic.com/en/docs/initial-setup",ul:"Anthropic docs"},
-   {t:"System prompt experiments",h:1,d:"Same user question under 4 system prompts: pirate, terse expert, JSON-only responder, refusing assistant. Note how strongly behavior shifts and where it leaks."},
-   {t:"Build multi-turn by hand",h:0.5,d:"Loop: append user message → call API → append assistant reply → repeat. Congratulations — you've implemented conversation memory."}
-  ]},
-  {label:"Day 4 — Prompt Engineering I: Core Techniques",tasks:[
-   {t:"DeepLearning.AI: Prompt Engineering for Developers (1st half)",h:1.5,d:"Free short course. Techniques are model-agnostic even though examples use OpenAI.",u:"https://learn.deeplearning.ai/",ul:"DeepLearning.AI"},
-   {t:"Apply 3 techniques immediately",h:0.5,d:"Rewrite one of your own prompts using: clear delimiters around input data, explicit output-format specification, and few-shot examples."}
-  ]},
-  {label:"Day 5 — Prompt Engineering II: Structured Output",tasks:[
-   {t:"Finish the DeepLearning.AI course",h:1,d:"Second half: summarizing, inferring, transforming, expanding."},
-   {t:"JSON extraction exercise",h:1,d:"Extract {name, sentiment, topics[]} from 5 sample customer reviews as strict JSON. Parse with json.loads; handle failures (strip markdown fences, retry on parse error).",why:"'LLM as an unreliable JSON API you must defend against' is one of the core production patterns of the entire field."}
-  ]},
-  {label:"Day 6 — Streaming Responses",tasks:[
-   {t:"Implement real streaming",h:1,d:"Use your SDK's streaming mode and print tokens as they arrive — your Week 2 fake generator, now real."},
-   {t:"Stream + accumulate",h:1,d:"Stream to console while accumulating the full response into a string for history; wrap in try/except for mid-stream failures."}
-  ]},
-  {label:"Day 7 — Weekly Mini-Project",tasks:[
-   {t:"Mini-project: prompt playground CLI",h:2,d:"CLI flags for system prompt, temperature, streaming on/off; chat loop with history. Push to GitHub.",why:"A tiny tool you'll actually reuse all phase for quick prompt experiments."}
-  ]}
- ]},
- {n:4,title:"Production Patterns: Tokens, Errors, Cost & Structure",focus:"The gap between 'called an API once' and 'engineer'.",days:[
-  {label:"Day 1 — Token Management",tasks:[
-   {t:"Count tokens programmatically",h:1,d:"Install tiktoken; count tokens for sample prompts; write estimate_cost(prompt, response) using published per-token pricing.",u:"https://github.com/openai/tiktoken",ul:"tiktoken"},
-   {t:"Implement history truncation",h:1,d:"Trim oldest messages when history exceeds a token budget, always preserving the system prompt.",why:"Context-window management is cache-eviction policy. You already think this way — say so in interviews."}
-  ]},
-  {label:"Day 2 — Error Handling & Resilience",tasks:[
-   {t:"Handle the real failure modes",h:1.5,d:"Rate limits (429), timeouts, overloaded (529), content-filter blocks. Write a wrapper with exponential backoff + jitter and a max-retry ceiling.",u:"https://platform.openai.com/docs/guides/error-codes",ul:"error codes"},
-   {t:"Add structured logging",h:0.5,d:"Python logging module: record latency, tokens in/out, retries per call. Log to file."}
-  ]},
-  {label:"Day 3 — Pydantic & Validation",tasks:[
-   {t:"Learn Pydantic v2 basics",h:1,d:"Models, field types, model_validate_json. Pydantic = your TS interfaces + runtime validation in one library; it powers FastAPI too.",u:"https://docs.pydantic.dev/",ul:"Pydantic docs"},
-   {t:"Validate LLM output — self-healing loop",h:1,d:"JSON extraction from Week 3 → Pydantic model: parse → validate → on failure, re-prompt with the validation error included.",why:"The 'feed the error back to the model' loop is a genuine production pattern — a strong differentiator to mention."}
-  ]},
-  {label:"Day 4 — FastAPI Crash Course",tasks:[
-   {t:"FastAPI fundamentals",h:1.5,d:"Official tutorial, first ~5 sections: path/query params, request bodies with Pydantic, async endpoints. It's Express/.NET Minimal APIs with automatic OpenAPI docs.",u:"https://fastapi.tiangolo.com/tutorial/",ul:"FastAPI tutorial"},
-   {t:"Wrap your LLM in an endpoint",h:0.5,d:"POST /chat taking {message, history}, returning the LLM reply."}
-  ]},
-  {label:"Day 5 — Streaming over HTTP",tasks:[
-   {t:"Server-Sent Events from FastAPI",h:1.5,d:"Return a StreamingResponse that yields LLM tokens (search: 'FastAPI StreamingResponse LLM SSE'). Same concept as SSE/SignalR streaming from .NET land."},
-   {t:"Test with curl + a tiny HTML page",h:0.5,d:"Consume the stream in browser JS (fetch + reader). Your frontend skills make this trivial — enjoy the home turf."}
-  ]},
-  {label:"Day 6 — Frameworks: A Deliberate Look at LangChain",tasks:[
-   {t:"LangChain orientation",h:1.5,d:"Watch a recent LangChain overview (Sam Witteveen or James Briggs) and skim the quickstart docs.",u:"https://python.langchain.com/",ul:"LangChain docs"},
-   {t:"Rebuild one thing with it",h:0.5,d:"Redo your chat loop with LangChain's model + prompt-template abstractions. Form your own opinion on abstraction vs raw SDK.",why:"Pareto verdict: know LangChain conversationally; build capstones on raw SDKs so you can explain internals. Interviewers ask for exactly this opinion."}
-  ]},
-  {label:"Day 7 — Consolidation",tasks:[
-   {t:"Refactor into a reusable llm_client.py",h:2,d:"One class: retries, logging, token counting, streaming, structured output. This module gets imported into every later project.",why:"You're building your own micro-SDK — the strongest possible answer to 'how do you handle LLM failures?'"}
-  ]}
- ]},
- {n:5,title:"Chatbot Capstone Build I",focus:"Start the Phase 2 capstone: a real chatbot app, backend-first.",days:[
-  {label:"Day 1 — Design & Scaffold",tasks:[
-   {t:"Write the spec first",h:0.5,d:"Features: multi-turn chat, selectable system-prompt personas, streaming, token-aware history trimming, session persistence (JSON file or SQLite)."},
-   {t:"Scaffold the repo",h:1.5,d:"FastAPI backend, your llm_client.py from Week 4, project structure, .env.example."}
-  ]},
-  {label:"Day 2 — Chat Core",tasks:[
-   {t:"Implement /chat with history",h:2,d:"Session ID → load history → append → call LLM → persist. Pydantic request/response models throughout."}
-  ]},
-  {label:"Day 3 — Streaming Endpoint",tasks:[
-   {t:"Implement /chat/stream",h:2,d:"SSE streaming with post-stream history persistence; handle client disconnects cleanly."}
-  ]},
-  {label:"Day 4 — Personas & Config",tasks:[
-   {t:"Persona system",h:2,d:"3–4 system prompts in YAML/JSON config; endpoints to list/select personas per session."}
-  ]},
-  {label:"Day 5 — Frontend",tasks:[
-   {t:"Build the UI",h:2,d:"Single-page chat: message list, input, streaming render, persona dropdown. Vanilla JS or your framework of choice — home turf, don't gold-plate it."}
-  ]},
-  {label:"Day 6 — Hardening",tasks:[
-   {t:"Edge cases",h:2,d:"Empty input, very long input (token check + friendly error), API-down fallback message, basic per-session rate limiting."}
-  ]},
-  {label:"Day 7 — Buffer / Catch-up",tasks:[
-   {t:"Finish anything that slipped",h:2,d:"Otherwise start Week 6 Day 1 early. Buffers exist so a bad week doesn't become a bad month."}
-  ]}
- ]},
- {n:6,title:"Chatbot Capstone Build II + Phase Gate",focus:"Memory upgrades, tests, docs, and proving you can explain it.",days:[
-  {label:"Day 1 — Summarization Memory",tasks:[
-   {t:"Add LLM-powered summarization memory",h:2,d:"When history exceeds budget, summarize older turns into one system-injected summary message. Compare behavior vs plain truncation.",why:"Truncation vs summarization tradeoffs is a classic interview thread — now you'll have built both."}
-  ]},
-  {label:"Day 2 — Testing",tasks:[
-   {t:"Write pytest tests",h:2,d:"Cover transformation functions, history trimming, and a mocked LLM call (unittest.mock — never hit the real API in tests)."}
-  ]},
-  {label:"Days 3–4 — Polish & Documentation",tasks:[
-   {t:"Day 3: README + demo",h:2,d:"Architecture diagram (Mermaid renders natively on GitHub), setup instructions, screenshots or a GIF."},
-   {t:"Day 4: Code-quality pass",h:2,d:"Type hints everywhere, docstrings, run the ruff linter, consistent naming, tag v1.0.",u:"https://docs.astral.sh/ruff/",ul:"ruff"}
-  ]},
-  {label:"Day 5 — Explain-It-Back Session",tasks:[
-   {t:"Record a 5-minute explanation",h:1,d:"Architecture, why SSE, how memory works, failure handling. Listen back. Painful and priceless."},
-   {t:"Self-interview in NOTES.md",h:1,d:"Write 5 likely interview questions about your own project and answer them in writing."}
-  ]},
-  {label:"Days 6–7 — Phase Buffer + Preview",tasks:[
-   {t:"Day 6: Catch-up or stretch feature",h:2,d:"E.g., export conversation to markdown, or a /usage endpoint reporting session token costs."},
-   {t:"Day 7: Preview embeddings (light day)",h:1,d:"Watch 3Blue1Brown's GPT/embeddings explainer to prime Phase 3.",u:"https://www.youtube.com/@3blue1brown",ul:"3Blue1Brown"}
-  ]}
- ]}
- ],
- capstone:{name:"persona-chat — LLM chatbot with FastAPI backend + web UI",
-  blurb:"Multi-turn chatbot demonstrating the full set of production LLM patterns.",
-  features:["Multi-turn conversations with persistent sessions","Token-aware history management + LLM-powered summarization memory","SSE streaming to the browser","Configurable personas via system prompts","Retries, backoff, logging, cost tracking per session","Tests with mocked LLM calls"],
-  tree:"persona-chat/\n├── backend/\n│   ├── app.py           # FastAPI routes\n│   ├── llm_client.py    # reusable LLM wrapper\n│   ├── memory.py        # trimming + summarization\n│   ├── personas.yaml\n│   └── storage.py       # session persistence\n├── frontend/\n│   └── index.html       # chat UI with streaming\n├── tests/\n├── requirements.txt\n├── .env.example\n└── README.md            # Mermaid architecture diagram"},
- gate:["I can explain tokens, context windows, temperature, and hallucinations in plain English","I can build multi-turn chat with manual history management and explain why the API is stateless","I can get reliable JSON from an LLM (prompting + Pydantic validation + retry-on-failure)","I've implemented streaming end-to-end: provider → FastAPI SSE → browser","I handle rate limits, timeouts, and token budgets deliberately","I have an informed opinion on LangChain vs raw SDKs","persona-chat is on GitHub with tests, docs, and a diagram"]
-},
-
-{
- num:3, weeksLabel:"Weeks 7–10", title:"RAG Systems & Vector Databases", hrs:"~14 hrs/week",
- goal:"Build a complete RAG pipeline from scratch and defend every design choice in a system-design interview. This is the core of your target role — give it your best energy.",
- weeks:[
- {n:7,title:"Embeddings & Vector Search",focus:"The retrieval half of RAG, before any generation.",days:[
-  {label:"Day 1 — Embeddings Conceptually",tasks:[
-   {t:"Understand embeddings",h:1,d:"Watch a visual explainer (Cohere LLMU or StatQuest). Mental model: an embedding is a semantic hash — similar meaning → nearby vectors. Like a DB index, but for meaning instead of exact values.",u:"https://cohere.com/llmu",ul:"Cohere LLMU"},
-   {t:"Generate your first embeddings",h:1,d:"Use sentence-transformers locally (model all-MiniLM-L6-v2 — free, runs on CPU) or Gemini's embedding endpoint. Embed 5 sentences; print the vector length.",u:"https://www.sbert.net/",ul:"sentence-transformers"}
-  ]},
-  {label:"Day 2 — Similarity Search by Hand",tasks:[
-   {t:"Implement cosine similarity yourself",h:1.5,d:"~5 lines of numpy. Embed 10 sentences on mixed topics; for a query, rank all 10 by similarity and print the results.",why:"Build it by hand once and you will never be hand-wavy about 'semantic search' in an interview again."},
-   {t:"Break it on purpose",h:0.5,d:"Find a query where semantic search fails (exact product codes, names, IDs). Write down why — this failure motivates hybrid search in Week 8.",why:"Knowing where a technique fails is stronger interview signal than knowing where it works."}
-  ]},
-  {label:"Day 3 — ChromaDB",tasks:[
-   {t:"ChromaDB quickstart",h:1,d:"Install, create a collection, add documents with metadata, query. Think SQLite-for-vectors: embedded, zero infra, perfect for portfolio apps.",u:"https://docs.trychroma.com/",ul:"Chroma docs"},
-   {t:"Metadata filtering exercise",h:1,d:"Add 20 docs with {category, year} metadata; run queries combining semantic search + metadata filters. Filtering = your WHERE-clause instincts, still valid."}
-  ]},
-  {label:"Day 4 — FAISS & the Vector DB Landscape",tasks:[
-   {t:"Try FAISS briefly",h:1,d:"Index the same vectors in FAISS, query, compare with Chroma. Know why it exists: raw speed, minus metadata/persistence conveniences.",u:"https://github.com/facebookresearch/faiss",ul:"FAISS"},
-   {t:"Survey the landscape (reading only)",h:1,d:"Skim Pinecone's learning center on vector DB tradeoffs. Be able to say: Chroma/FAISS for local, Pinecone/Qdrant/pgvector for production, and what you'd evaluate (scale, filtering, hybrid support, ops).",u:"https://www.pinecone.io/learn/",ul:"Pinecone learning center"}
-  ]},
-  {label:"Day 5 — Chunking I",tasks:[
-   {t:"Why chunking matters",h:0.5,d:"Read Pinecone's chunking-strategies guide. Chunk too big → diluted retrieval; too small → lost context.",u:"https://www.pinecone.io/learn/chunking-strategies/",ul:"chunking guide"},
-   {t:"Implement two chunkers",h:1.5,d:"(1) fixed-size with overlap, measured in tokens via tiktoken; (2) paragraph/sentence-boundary splitting. Test on a long article; eyeball chunk quality."}
-  ]},
-  {label:"Day 6 — Chunking II & Retrieval Intuition",tasks:[
-   {t:"Recursive character splitting",h:1,d:"Implement or use LangChain's RecursiveCharacterTextSplitter; understand its separator hierarchy (paragraph → sentence → word)."},
-   {t:"Chunk-size experiment",h:1,d:"Index the same document at 200 / 500 / 1000-token chunks; run 5 queries against each; note which retrieves best per query type. Record the findings.",why:"This experiment becomes README + interview material: 'I tested chunk sizes empirically' beats 'I used the default'."}
-  ]},
-  {label:"Day 7 — Mini-Project",tasks:[
-   {t:"Mini-project: semantic search engine",h:2,d:"CLI that ingests a folder of .txt/.md files, chunks, embeds, stores in Chroma, and answers search \"query\" with top-5 chunks + sources. Retrieval only — no LLM generation yet. Push to GitHub."}
-  ]}
- ]},
- {n:8,title:"The Full RAG Pipeline",focus:"Connect retrieval to generation: naive RAG end-to-end, from scratch.",days:[
-  {label:"Day 1 — RAG Conceptually",tasks:[
-   {t:"RAG theory, fast",h:1.5,d:"DeepLearning.AI 'LangChain: Chat with Your Data' (first half) or a strong recent 'RAG from scratch' video (freeCodeCamp / James Briggs).",u:"https://learn.deeplearning.ai/",ul:"DeepLearning.AI"},
-   {t:"Draw the pipeline",h:0.5,d:"Sketch: docs → chunk → embed → store | query → embed → retrieve → prompt assembly → LLM → answer.",why:"You will reproduce this exact diagram in interviews repeatedly. Draw it until it's automatic."}
-  ]},
-  {label:"Day 2 — Document Loading (PDFs)",tasks:[
-   {t:"Extract text from PDFs",h:1,d:"Use pypdf on 2–3 real PDFs. Observe the mess: headers, footers, broken lines, tables turned to soup.",u:"https://pypdf.readthedocs.io/",ul:"pypdf"},
-   {t:"Write a cleaning pass",h:1,d:"Normalize whitespace, drop repeated headers/footers, preserve page numbers as metadata.",why:"Real-world RAG is 50% data plumbing. Demonstrating you know this signals production maturity."}
-  ]},
-  {label:"Day 3 — Naive RAG, Assembled",tasks:[
-   {t:"Build the generation step",h:1.5,d:"Retrieve top-k chunks → assemble prompt: system instructions + context block + question → call LLM. The prompt must say: answer only from context; say 'I don't know' if insufficient."},
-   {t:"Test with 10 questions",h:0.5,d:"7 answerable from your docs, 3 not. Verify it declines the 3 — grounding is a feature, not a limitation."}
-  ]},
-  {label:"Day 4 — Citations & Grounding",tasks:[
-   {t:"Add source citations",h:1.5,d:"Include chunk metadata (filename, page) in context; instruct the model to cite; render citations in output."},
-   {t:"Hallucination check",h:0.5,d:"Ask questions with plausible-but-wrong premises; observe and document the behavior."}
-  ]},
-  {label:"Day 5 — Retrieval Improvements I",tasks:[
-   {t:"Tune top-k and score thresholds",h:1,d:"Experiment with k = 2/4/8 and a minimum-similarity threshold to filter junk context."},
-   {t:"Simple hybrid search (BM25 + vectors)",h:1,d:"Add keyword scoring with rank-bm25; merge with vector results (simple score fusion or interleave).",u:"https://github.com/dorianbrown/rank_bm25",ul:"rank-bm25",why:"This directly fixes your Week 7 Day 2 failure case. Connect those dots in your notes — it's a great interview story arc."}
-  ]},
-  {label:"Day 6 — Retrieval Improvements II",tasks:[
-   {t:"Query rewriting",h:1.5,d:"Use the LLM to rewrite the user's question into a better search query — and/or generate 3 variants, retrieve for all, dedupe results."},
-   {t:"Reranking (conceptual + optional impl)",h:0.5,d:"Read about cross-encoder reranking; optionally use a sentence-transformers CrossEncoder to rerank top-20 → top-4."}
-  ]},
-  {label:"Day 7 — Consolidation",tasks:[
-   {t:"Refactor into a clean rag/ package",h:2,d:"ingest.py, retrieve.py, generate.py, pipeline.py. This package becomes the heart of your capstone."}
-  ]}
- ]},
- {n:9,title:"RAG Evaluation & API Integration",focus:"Prove your RAG works — with numbers — then put it behind an API.",days:[
-  {label:"Day 1 — Why & How to Evaluate RAG",tasks:[
-   {t:"Learn the eval dimensions",h:1,d:"Retrieval quality (right chunks fetched?) vs generation quality (faithful? relevant?). Read the RAGAS concepts pages.",u:"https://docs.ragas.io/",ul:"RAGAS docs"},
-   {t:"Build a golden dataset",h:1,d:"Write 15 question/expected-answer pairs from your test documents.",why:"Tedious, and exactly what real teams do. 'I built a golden set' is rare vocabulary for a career-switcher."}
-  ]},
-  {label:"Day 2 — Retrieval Metrics",tasks:[
-   {t:"Implement hit-rate and MRR",h:1.5,d:"For each golden question: does the correct chunk appear in top-k (hit rate), and at what rank (MRR)? ~30 lines of Python."},
-   {t:"Baseline your pipeline",h:0.5,d:"Record metrics for the current config in an EVALS.md table. This is your 'before' number."}
-  ]},
-  {label:"Day 3 — LLM-as-Judge for Generation",tasks:[
-   {t:"Implement a faithfulness judge",h:1.5,d:"Prompt a strong model to score each answer 1–5 for 'supported by the provided context' and 'answers the question'. Run over your golden set."},
-   {t:"Run one improvement experiment",h:0.5,d:"Change chunk size or enable hybrid search; re-run evals; record before/after in EVALS.md.",why:"'I improved retrieval hit-rate from X to Y by doing Z' is a golden CV line and your best interview story."}
-  ]},
-  {label:"Day 4 — RAG Behind FastAPI",tasks:[
-   {t:"Build /ingest and /ask",h:2,d:"POST /ingest (upload PDF → chunk → embed → store) and POST /ask (question → RAG answer + citations). Reuse your Week 4 FastAPI patterns."}
-  ]},
-  {label:"Day 5 — Streaming RAG",tasks:[
-   {t:"Stream the RAG answer",h:2,d:"SSE endpoint that streams generation while also returning citations (as a prelude event or a final SSE event)."}
-  ]},
-  {label:"Day 6 — Multi-Document Collections",tasks:[
-   {t:"Support multiple collections",h:2,d:"Namespace by collection ID (Chroma collections); let /ask target a collection. Handle 'collection not found' and empty-collection cases."}
-  ]},
-  {label:"Day 7 — Buffer / Stretch",tasks:[
-   {t:"Catch up — or conversation-aware RAG",h:2,d:"Stretch: condense chat history + new question into a standalone question before retrieval (the 'condense question' pattern)."}
-  ]}
- ]},
- {n:10,title:"Phase 3 Capstone: docuchat",focus:"Assemble everything into your flagship portfolio project.",days:[
-  {label:"Day 1 — Spec & Scaffold",tasks:[
-   {t:"Write the spec",h:0.5,d:"Upload PDFs → chat with them; streaming answers with citations; per-collection chat; eval results documented."},
-   {t:"Scaffold from Weeks 8–9 modules",h:1.5,d:"Clean repo, fresh structure, migrate your best code."}
-  ]},
-  {label:"Day 2 — Ingestion UX",tasks:[
-   {t:"File upload flow",h:2,d:"FastAPI UploadFile endpoint, ingestion progress feedback, document-listing endpoint."}
-  ]},
-  {label:"Day 3 — Chat Frontend",tasks:[
-   {t:"Build the UI",h:2,d:"Upload panel + chat panel with streaming render and clickable citations that reveal the source chunk text."}
-  ]},
-  {label:"Day 4 — Quality & Edge Cases",tasks:[
-   {t:"Hardening",h:2,d:"Scanned/empty PDFs, huge files (size cap), questions with no relevant context, concurrent ingestions."}
-  ]},
-  {label:"Day 5 — Evals in the Repo",tasks:[
-   {t:"Ship your evaluation harness",h:2,d:"evals/ folder with golden dataset, eval script, and EVALS.md showing your before/after experiment table.",why:"Almost no junior portfolio ships an eval harness. Yours will — this is your single biggest differentiator."}
-  ]},
-  {label:"Day 6 — Documentation",tasks:[
-   {t:"README of your life",h:2,d:"Problem statement, Mermaid architecture diagram, key design decisions (chunking, hybrid search, eval approach), and an honest limitations & next-steps section."}
-  ]},
-  {label:"Day 7 — Phase Gate",tasks:[
-   {t:"Full self-review + tag v1.0",h:2,d:"Lint, type hints, .env.example, license, plus a 5-minute explain-it-back recording."}
-  ]}
- ]}
- ],
- capstone:{name:"docuchat — Chat With Your Documents",
-  blurb:"Your flagship: a grounded, evaluated, streaming RAG application over uploaded PDFs.",
-  features:["PDF upload → clean → chunk (recursive, token-aware, overlapping) → embed (sentence-transformers, free/local) → ChromaDB","Hybrid retrieval (vector + BM25) with score thresholding, optional reranking","Grounded generation with inline citations and an honest 'I don't know'","SSE streaming chat UI with citation display","Evaluation harness: golden set, hit-rate/MRR, LLM-as-judge faithfulness, documented before/after experiment"],
-  tree:"docuchat/\n├── backend/\n│   ├── app.py\n│   ├── rag/\n│   │   ├── ingest.py      # load, clean, chunk\n│   │   ├── embeddings.py\n│   │   ├── retrieve.py    # hybrid search + rerank\n│   │   └── generate.py    # prompt assembly + LLM\n│   ├── llm_client.py\n│   └── storage.py\n├── frontend/\n├── evals/\n│   ├── golden_set.json\n│   ├── run_evals.py\n│   └── EVALS.md\n├── tests/\n├── requirements.txt\n├── .env.example\n└── README.md"},
- gate:["I can draw and explain the full RAG pipeline from memory","I can implement cosine similarity by hand and explain what embeddings capture (and miss)","I can justify a chunking strategy with experimental evidence, not vibes","I know when to reach for hybrid search, query rewriting, and reranking — and their costs","I can measure RAG quality (hit-rate, MRR, faithfulness) and have run a before/after experiment","docuchat is on GitHub: working app + evals + architecture docs"]
-},
-{
- num:4, weeksLabel:"Weeks 11–12", title:"Deployment, Portfolio & Job Readiness", hrs:"~14 hrs/week",
- goal:"Get docuchat live on a public URL, make GitHub tell a recruiter-ready story, and convert knowledge into interview performance.",
- weeks:[
- {n:11,title:"Deploy & Polish",focus:"Public URLs and a portfolio that sells itself in 90 seconds.",days:[
-  {label:"Day 1 — Deployment Prep",tasks:[
-   {t:"Containerize docuchat",h:1.5,d:"Write a Dockerfile (python-slim base, install deps, run uvicorn). Test locally with docker build && docker run. ~30 lines; you know containers conceptually from .NET land."},
-   {t:"Production config pass",h:0.5,d:"All secrets via env vars, configurable port, CORS settings, debug flags removed."}
-  ]},
-  {label:"Day 2 — Deploy to Hugging Face Spaces",tasks:[
-   {t:"Deploy",h:1.5,d:"Create a Docker Space — free, no card required. Push your repo; set secrets in Space settings. Fallbacks if Spaces fights you: Render free tier or Railway trial.",u:"https://huggingface.co/docs/hub/spaces-sdks-docker",ul:"HF Docker Spaces"},
-   {t:"Smoke-test the live URL",h:0.5,d:"Upload a PDF, ask questions, verify streaming works over the public URL — from a different device if possible."}
-  ]},
-  {label:"Day 3 — Deploy the Chatbot + Demo Assets",tasks:[
-   {t:"Deploy persona-chat",h:1,d:"Second Space/Render service, reusing today's muscle memory."},
-   {t:"Record demo GIFs",h:1,d:"20–30s screen captures of each app's happy path; embed at the top of each README.",why:"Recruiters watch GIFs; they almost never clone repos. The GIF is the product."}
-  ]},
-  {label:"Day 4 — GitHub Profile as Landing Page",tasks:[
-   {t:"Create a profile README",h:1,d:"Repo named after your username; 3 pinned projects with one-line value props + live demo links + tech stack.",u:"https://github.com/abhisheknaiidu/awesome-github-profile-readme",ul:"profile README examples"},
-   {t:"Pin and order repos",h:1,d:"docuchat first, persona-chat second, crypto-pulse third. Consistent README format across all three."}
-  ]},
-  {label:"Day 5 — Repo Quality Sweep",tasks:[
-   {t:"Run the recruiter 90-second test",h:2,d:"For each repo: clear title/description, topic tags (rag, llm, fastapi, chromadb), license, .env.example, GIF above the fold, architecture diagram."}
-  ]},
-  {label:"Day 6 — Open Source Touchpoint",tasks:[
-   {t:"Make one real contribution",h:2,d:"Find a good-first-issue in an AI repo (docs fix, error-message improvement) in langchain-ai/langchain, chroma-core/chroma, or similar. If nothing lands, write one quality issue with a reproduction — that counts too.",u:"https://github.com/langchain-ai/langchain",ul:"langchain repo"}
-  ]},
-  {label:"Day 7 — CV & LinkedIn Refresh",tasks:[
-   {t:"Rewrite CV headline & top section",h:1.5,d:"'Full-Stack Engineer → AI Engineer' narrative; Projects section with metrics ('improved retrieval hit-rate from X% to Y%', 'SSE streaming with p95 under Zs')."},
-   {t:"LinkedIn pass",h:0.5,d:"Headline, About, Featured section linking the live demos."}
-  ]}
- ]},
- {n:12,title:"Interview Readiness & Launch",focus:"Convert knowledge into confident, structured answers — then start applying.",days:[
-  {label:"Day 1 — Core Concept Drill",tasks:[
-   {t:"Write answers to the 15 most common questions",h:2,d:"What is RAG and when vs fine-tuning? How do embeddings work? How do you choose chunk size? How do you reduce hallucinations? How do you evaluate a RAG system? Temperature/top-p? Rate limits at scale? Context-window strategies? Answer each aloud in 60–90 seconds, referencing YOUR projects.",why:"Referencing your own projects turns generic answers into evidence. That's the whole game."}
-  ]},
-  {label:"Day 2 — System Design for LLM Apps",tasks:[
-   {t:"Flagship design question",h:1.5,d:"'Design a chatbot over your company's internal docs.' Whiteboard: ingestion pipeline, incremental updates, vector DB choice, hybrid retrieval, caching, auth/multi-tenancy, evals, cost controls, monitoring."},
-   {t:"Variant run",h:0.5,d:"'Design a customer-support answer-suggestion system.' Same skeleton, different constraints."}
-  ]},
-  {label:"Day 3 — Mock Interview",tasks:[
-   {t:"Full mock with an AI interviewer",h:1.5,d:"Prompt an assistant: 'Act as a senior AI engineer interviewing me for an LLM application engineer role; one question at a time; probe my answers; harsh feedback at the end.' 45 min + review."},
-   {t:"Log weak spots",h:0.5,d:"Turn every stumble into a flashcard or note; schedule re-drills for Days 4–5."}
-  ]},
-  {label:"Day 4 — Coding Prep (AI Flavor)",tasks:[
-   {t:"3 timed exercises from scratch",h:2,d:"(1) token-window chat memory; (2) chunker with overlap; (3) cosine-similarity top-k search over a list of embeddings. No copy-paste from your repos."}
-  ]},
-  {label:"Day 5 — Behavioral Story Bank",tasks:[
-   {t:"Write 5 STAR stories",h:2,d:"'Why AI engineering', the transition itself (a self-directed 12-week plan is an initiative story), a debugging war story, a design tradeoff from docuchat, and a time you changed approach based on data — your eval experiment."}
-  ]},
-  {label:"Day 6 — Application Sprint",tasks:[
-   {t:"Apply to 10 roles",h:2,d:"Target: AI Engineer, LLM Engineer, AI Application Engineer — plus full-stack roles at AI-first companies (the easiest bridge). Tailor the top 3 with a sentence referencing their actual product."}
-  ]},
-  {label:"Day 7 — Retro & Ongoing Plan",tasks:[
-   {t:"Write your continuation plan",h:1,d:"Next 4 weeks: application cadence (5/week), one stretch topic (agents & function calling — the natural next chapter), weekly repo maintenance."},
-   {t:"Celebrate properly",h:0,d:"Twelve weeks ago you'd written five lines of Python. Today you have a deployed RAG system with an evaluation harness. Say it out loud. Mandatory."}
-  ]}
- ]}
- ],
- capstone:{name:"Deployed portfolio — the productization of everything",
-  blurb:"Not a new build: everything you've made, live and legible to recruiters.",
-  features:["docuchat live at a public URL (HF Spaces/Render) with demo GIF, evals, and architecture docs","persona-chat live at a second URL","GitHub profile README acting as a landing page with pinned, consistently documented repos","CV + LinkedIn aligned to the 'full-stack engineer who ships LLM products' narrative","One open-source contribution or quality issue filed"],
-  tree:null},
- gate:["Both apps deployed with working public URLs (tested from a different device)","Every pinned repo passes the recruiter 90-second test (GIF, diagram, live link, clean README)","I can answer the 15 core questions aloud, confidently, with references to my own projects","I've run the internal-docs-chatbot system design twice on a whiteboard","At least one full mock interview done and weak spots re-drilled","10+ applications submitted; tracking sheet started"]
-}
-]};
-
-const FINAL = [
- {h:"Technical Skills",items:["Python fluency for AI work: dicts/JSON, comprehensions, async/httpx, generators, Pydantic, FastAPI","LLM APIs: messages/roles, streaming, structured output, error handling, retries, token & cost management","Prompt engineering: delimiters, few-shot, output formatting, JSON extraction with validation loops","RAG end-to-end: loading, cleaning, chunking (with tradeoffs), embeddings, vector DBs (Chroma + landscape awareness), hybrid retrieval, query rewriting, reranking","Evaluation: golden datasets, hit-rate/MRR, LLM-as-judge, before/after experiments","Deployment: Docker, env/secret management, free-tier hosting, CORS, basic hardening"]},
- {h:"Portfolio",items:["4 GitHub projects with progressive complexity, consistent documentation, and demo GIFs","docuchat: deployed, with evals — the flagship","GitHub profile README with pinned repos and live links","One open-source contribution or well-written issue"]},
- {h:"Interview Prep",items:["Written + spoken answers to 15 core LLM/RAG questions","Two system-design walkthroughs practiced (docs chatbot + support suggestions)","3 timed AI-flavored coding exercises completed from scratch","5 STAR stories written, including the transition story","At least one full mock interview completed with feedback incorporated"]},
- {h:"Narrative — know your pitch cold",items:["A 60-second answer to 'Why AI engineering?' connecting full-stack strengths (APIs, async, shipping products) to LLM application work","You can honestly say — and demonstrate — that you built, evaluated, and deployed a RAG system from scratch"]}
-];
-
-
-/* ================= APP ================= */
-const $ = s => document.querySelector(s);
-const esc = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-
-/* ---- state + persistence ---- */
-const KEY = "ai-roadmap-tracker-v2";
-let state = { start:"", done:{}, notes:{}, closed:{} };
-let memoryOnly = false;
-
-async function loadState(){
-  try{
-    if(window.storage && window.storage.get){
-      try{
-        const r = await window.storage.get(KEY);
-        if(r && r.value) state = Object.assign(state, JSON.parse(r.value));
-        return;
-      }catch(e){ /* key doesn't exist yet — fine */ return; }
-    }
-    memoryOnly = true;
-  }catch(e){ memoryOnly = true; }
-}
-let saveT = null;
-function saveState(){
-  clearTimeout(saveT);
-  saveT = setTimeout(async ()=>{
-    const note = $("#save-note");
-    try{
-      if(window.storage && window.storage.set){
-        await window.storage.set(KEY, JSON.stringify(state));
-        note.textContent = "saved ✓";
-      }else{
-        note.textContent = "session only — use Export";
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Engineering Roadmap — 12-Week Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f6f7f4;
+        --card: #ffffff;
+        --ink: #1b2431;
+        --ink-soft: #5b6472;
+        --ink-faint: #8b93a1;
+        --line: #dde0da;
+        --cobalt: #2743e6;
+        --cobalt-soft: #e9edff;
+        --done: #158a5c;
+        --done-soft: #e4f3ec;
+        --warn: #b3560e;
+        --warn-soft: #fdf0e4;
+        --radius: 10px;
       }
-    }catch(e){ note.textContent = "session only — use Export"; }
-    setTimeout(()=>{ note.textContent=""; }, 2200);
-  }, 350);
-}
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+      body {
+        font-family: "Archivo", sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+        background-image: linear-gradient(
+            rgba(27, 36, 49, 0.045) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(27, 36, 49, 0.045) 1px, transparent 1px);
+        background-size: 28px 28px;
+        line-height: 1.5;
+      }
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 0 20px 96px;
+      }
+      a {
+        color: var(--cobalt);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(39, 67, 230, 0.3);
+      }
+      a:hover {
+        border-bottom-color: var(--cobalt);
+      }
+      button {
+        font-family: inherit;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--cobalt);
+        outline-offset: 2px;
+      }
 
-/* ---- build task index ---- */
-const TASKS = []; // {id, h, phase, week}
-DATA.phases.forEach(p => p.weeks.forEach(w => w.days.forEach((d,di) => d.tasks.forEach((t,ti)=>{
-  t.id = "p"+p.num+"w"+w.n+"d"+di+"t"+ti;
-  TASKS.push({id:t.id, h:t.h||0, phase:p.num, week:w.n});
-}))));
-DATA.phases.forEach(p => p.gate.forEach((g,i)=> TASKS.push({id:"gate"+p.num+"i"+i, h:0, phase:p.num, week:p.weeks[p.weeks.length-1].n, gate:true})));
-FINAL.forEach((g,gi)=> g.items.forEach((it,ii)=> TASKS.push({id:"final"+gi+"i"+ii, h:0, phase:5, week:12, gate:true})));
-const TOTAL_HRS = TASKS.reduce((a,t)=>a+t.h,0);
+      /* ---------- header ---------- */
+      header {
+        padding: 44px 0 20px;
+      }
+      .eyebrow {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--cobalt);
+        margin-bottom: 10px;
+      }
+      h1 {
+        font-weight: 900;
+        font-size: clamp(28px, 5vw, 44px);
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+        max-width: 640px;
+      }
+      h1 .thin {
+        font-weight: 400;
+        color: var(--ink-soft);
+      }
+      .sub {
+        margin-top: 12px;
+        max-width: 600px;
+        color: var(--ink-soft);
+        font-size: 15px;
+      }
 
-/* ---- render ---- */
-function taskHTML(t){
-  const done = !!state.done[t.id];
-  const link = t.u ? ' <a href="'+esc(t.u)+'" target="_blank" rel="noopener">'+esc(t.ul||"resource")+' ↗</a>' : "";
-  const why = t.why ? '<div class="why"><b>Why</b> '+esc(t.why)+'</div>' : "";
-  const hrs = t.h ? '<span class="hrs">~'+t.h+'h</span>' : "";
-  return '<div class="task'+(done?" checked":"")+'" data-tid="'+t.id+'">'
-    +'<input type="checkbox" id="'+t.id+'" '+(done?"checked":"")+'>'
-    +'<div><label class="tt" for="'+t.id+'">'+esc(t.t)+hrs+'</label>'
-    +'<div class="td">'+esc(t.d)+link+'</div>'+why+'</div></div>';
-}
-function gateItemHTML(id, text){
-  const done = !!state.done[id];
-  return '<div class="task'+(done?" checked":"")+'" data-tid="'+id+'">'
-    +'<input type="checkbox" id="'+id+'" '+(done?"checked":"")+'>'
-    +'<div><label class="tt" for="'+id+'">'+esc(text)+'</label></div></div>';
-}
+      /* ---------- control deck ---------- */
+      .deck {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        margin-top: 26px;
+        box-shadow: 0 1px 0 rgba(27, 36, 49, 0.04);
+      }
+      .deck-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+      .stat {
+        min-width: 96px;
+      }
+      .stat .num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .stat .num small {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink-faint);
+      }
+      .stat .lbl {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin-top: 5px;
+      }
+      .startdate label {
+        display: block;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin-bottom: 5px;
+      }
+      .startdate input {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 14px;
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      .pace {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        padding: 7px 12px;
+        border-radius: 6px;
+        background: var(--cobalt-soft);
+        color: var(--cobalt);
+        white-space: nowrap;
+      }
+      .pace.behind {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .pace.ahead {
+        background: var(--done-soft);
+        color: var(--done);
+      }
 
-function render(){
-  const app = $("#app");
-  let html = "";
-  DATA.phases.forEach(p=>{
-    const closed = state.closed["phase"+p.num] ? " closed" : "";
-    html += '<section class="phase'+closed+'" id="phase'+p.num+'">'
-      +'<button class="phead" data-toggle="phase'+p.num+'"><span class="pnum">PHASE '+p.num+' · '+esc(p.weeksLabel)+'</span>'
-      +'<span><h2>'+esc(p.title)+'</h2><span class="pgoal">'+esc(p.goal)+'</span></span>'
-      +'<span class="pright"><span class="ppct" id="ppct'+p.num+'">0%</span><div class="phrs">'+esc(p.hrs)+'</div></span></button>'
-      +'<div class="pbody">';
-    p.weeks.forEach(w=>{
-      const wc = state.closed["week"+w.n] ? " closed" : "";
-      html += '<div class="week'+wc+'" id="week'+w.n+'">'
-        +'<button class="whead" data-toggle="week'+w.n+'"><span class="wtag" id="wtag'+w.n+'">W'+w.n+'</span>'
-        +'<h3>'+esc(w.title)+'<span class="wfocus">'+esc(w.focus)+'</span></h3>'
-        +'<span class="wpct" id="wpct'+w.n+'"></span><span class="chev"></span></button>'
-        +'<div class="wbody"><div class="wbar"><i id="wbar'+w.n+'"></i></div>';
-      w.days.forEach(d=>{
-        html += '<div class="day">'+esc(d.label)+'</div>';
-        d.tasks.forEach(t=>{ html += taskHTML(t); });
+      /* overall bar */
+      .obar {
+        margin-top: 16px;
+        height: 10px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .obar > i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--cobalt);
+        border-radius: 99px;
+        transition: width 0.35s ease;
+      }
+
+      /* ---------- trajectory strip (signature) ---------- */
+      .strip-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin: 30px 0 10px;
+      }
+      .strip-title .eyebrow {
+        margin: 0;
+      }
+      .strip-hint {
+        font-size: 12px;
+        color: var(--ink-faint);
+      }
+      .strip {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 6px;
+      }
+      .wk {
+        position: relative;
+        height: 74px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        overflow: hidden;
+        cursor: pointer;
+        padding: 0;
+        text-align: center;
+      }
+      .wk .fill {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 0;
+        background: var(--cobalt-soft);
+        transition: height 0.35s ease;
+      }
+      .wk.full .fill {
+        background: var(--done-soft);
+      }
+      .wk .wl {
+        position: absolute;
+        top: 6px;
+        left: 0;
+        right: 0;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--ink-faint);
+      }
+      .wk .wp {
+        position: absolute;
+        bottom: 6px;
+        left: 0;
+        right: 0;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .wk.full .wp {
+        color: var(--done);
+      }
+      .wk.now {
+        border-color: var(--cobalt);
+        box-shadow: 0 0 0 1px var(--cobalt);
+      }
+      .wk.now::after {
+        content: "▲ NOW";
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: -1px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 8px;
+        letter-spacing: 0.08em;
+        color: #fff;
+        background: var(--cobalt);
+        padding: 1px 5px;
+        border-radius: 4px 4px 0 0;
+        bottom: 0;
+      }
+      @media (max-width: 640px) {
+        .strip {
+          grid-template-columns: repeat(6, 1fr);
+        }
+      }
+
+      /* ---------- toolbar ---------- */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 26px 0 8px;
+        align-items: center;
+      }
+      .tbtn {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        padding: 7px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--card);
+        color: var(--ink-soft);
+      }
+      .tbtn:hover {
+        border-color: var(--ink-faint);
+        color: var(--ink);
+      }
+      .tbtn.active {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #fff;
+      }
+      .toolbar .spacer {
+        flex: 1;
+      }
+      .save-note {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--ink-faint);
+      }
+
+      /* ---------- phases ---------- */
+      .phase {
+        margin-top: 34px;
+      }
+      .phead {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        background: var(--ink);
+        color: #fff;
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        cursor: pointer;
+        border: none;
+        width: 100%;
+        text-align: left;
+      }
+      .pnum {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 5px;
+        padding: 3px 8px;
+        margin-top: 3px;
+        white-space: nowrap;
+      }
+      .phead h2 {
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .phead .pgoal {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.72);
+        margin-top: 4px;
+        font-weight: 400;
+      }
+      .phead .pright {
+        margin-left: auto;
+        text-align: right;
+        min-width: 86px;
+      }
+      .phead .ppct {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .phead .phrs {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.6);
+        margin-top: 2px;
+      }
+      .pbody {
+        padding-top: 6px;
+      }
+      .phase.closed .pbody {
+        display: none;
+      }
+
+      /* ---------- weeks ---------- */
+      .week {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        margin-top: 12px;
+        overflow: hidden;
+      }
+      .week.current {
+        border-color: var(--cobalt);
+      }
+      .whead {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        background: none;
+        border: none;
+        padding: 14px 18px;
+        text-align: left;
+      }
+      .wtag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--cobalt);
+        background: var(--cobalt-soft);
+        padding: 3px 8px;
+        border-radius: 5px;
+        white-space: nowrap;
+      }
+      .week.done-week .wtag {
+        color: var(--done);
+        background: var(--done-soft);
+      }
+      .whead h3 {
+        font-size: 15px;
+        font-weight: 600;
+        flex: 1;
+      }
+      .whead .wfocus {
+        display: block;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        font-weight: 400;
+        margin-top: 2px;
+      }
+      .wpct {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--ink-faint);
+        white-space: nowrap;
+      }
+      .chev {
+        width: 9px;
+        height: 9px;
+        border-right: 2px solid var(--ink-faint);
+        border-bottom: 2px solid var(--ink-faint);
+        transform: rotate(45deg);
+        transition: transform 0.2s;
+        flex-shrink: 0;
+      }
+      .week.closed .chev {
+        transform: rotate(-45deg);
+      }
+      .wbody {
+        border-top: 1px solid var(--line);
+        padding: 6px 18px 16px;
+      }
+      .week.closed .wbody {
+        display: none;
+      }
+      .wbar {
+        height: 4px;
+        background: var(--paper);
+        border-radius: 99px;
+        margin: 10px 0 4px;
+        overflow: hidden;
+      }
+      .wbar > i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--cobalt);
+        transition: width 0.3s;
+      }
+      .week.done-week .wbar > i {
+        background: var(--done);
+      }
+
+      /* days & tasks */
+      .day {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin: 16px 0 6px;
+        padding-bottom: 4px;
+        border-bottom: 1px dashed var(--line);
+      }
+      .task {
+        display: flex;
+        gap: 12px;
+        padding: 9px 6px;
+        border-radius: 8px;
+        align-items: flex-start;
+      }
+      .task:hover {
+        background: var(--paper);
+      }
+      .task input {
+        margin-top: 3px;
+        width: 17px;
+        height: 17px;
+        accent-color: var(--done);
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+      .task .tt {
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .task .td {
+        font-size: 13px;
+        color: var(--ink-soft);
+        margin-top: 2px;
+      }
+      .task .td a {
+        font-size: 12.5px;
+      }
+      .task.checked .tt {
+        color: var(--ink-faint);
+        text-decoration: line-through;
+        text-decoration-color: rgba(27, 36, 49, 0.35);
+      }
+      .task.checked .td {
+        color: var(--ink-faint);
+      }
+      .hrs {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--cobalt);
+        background: var(--cobalt-soft);
+        border-radius: 4px;
+        padding: 1px 6px;
+        margin-left: 8px;
+        white-space: nowrap;
+        vertical-align: 1px;
+      }
+      .task.checked .hrs {
+        color: var(--ink-faint);
+        background: var(--paper);
+      }
+      .why {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        background: var(--paper);
+        border-left: 3px solid var(--cobalt);
+        padding: 6px 10px;
+        border-radius: 0 6px 6px 0;
+        margin-top: 5px;
+      }
+      .why b {
+        color: var(--cobalt);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+
+      /* notes */
+      .wnotes {
+        margin-top: 14px;
+      }
+      .wnotes textarea {
+        width: 100%;
+        min-height: 54px;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+        padding: 9px 11px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--ink);
+        resize: vertical;
+      }
+      .wnotes textarea:focus {
+        border-style: solid;
+        border-color: var(--cobalt);
+        outline: none;
+      }
+      .wnotes label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      /* gate & capstone */
+      .gate {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--done);
+        border-radius: var(--radius);
+        margin-top: 12px;
+        padding: 16px 18px;
+      }
+      .gate h4,
+      .cap h4 {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .gate h4 {
+        color: var(--done);
+      }
+      .cap {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--cobalt);
+        border-radius: var(--radius);
+        margin-top: 12px;
+        padding: 16px 18px;
+      }
+      .cap h4 {
+        color: var(--cobalt);
+      }
+      .cap .cname {
+        font-weight: 800;
+        font-size: 16px;
+        margin-bottom: 4px;
+      }
+      .cap p {
+        font-size: 13.5px;
+        color: var(--ink-soft);
+        margin-bottom: 8px;
+      }
+      .cap ul {
+        margin: 0 0 4px 18px;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+      }
+      .cap li {
+        margin: 3px 0;
+      }
+      pre {
+        background: #0f1420;
+        color: #d8deea;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11.5px;
+        line-height: 1.55;
+        border-radius: 8px;
+        padding: 14px 16px;
+        overflow-x: auto;
+        margin-top: 10px;
+      }
+
+      /* final checklist */
+      .final {
+        margin-top: 40px;
+      }
+      .final .fhead {
+        background: var(--done);
+        color: #fff;
+        border-radius: var(--radius);
+        padding: 18px 20px;
+      }
+      .final .fhead h2 {
+        font-size: 19px;
+        font-weight: 800;
+      }
+      .final .fhead p {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.8);
+        margin-top: 3px;
+      }
+      .fgroup {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        margin-top: 12px;
+        padding: 14px 18px;
+      }
+      .fgroup h4 {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        margin-bottom: 6px;
+      }
+
+      /* howto */
+      .howto {
+        background: var(--cobalt-soft);
+        border: 1px solid rgba(39, 67, 230, 0.25);
+        border-radius: var(--radius);
+        padding: 14px 18px;
+        margin-top: 18px;
+        font-size: 13.5px;
+        color: var(--ink);
+      }
+      .howto b {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--cobalt);
+        display: block;
+        margin-bottom: 5px;
+      }
+
+      footer {
+        margin-top: 56px;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--ink-faint);
+      }
+      @media (max-width: 560px) {
+        .deck-row {
+          gap: 14px;
+        }
+        .phead {
+          flex-wrap: wrap;
+        }
+        .phead .pright {
+          margin-left: 0;
+          text-align: left;
+        }
+      }
+      .home-nav {
+        padding: 0.75rem 0 0.5rem;
+      }
+      .home-nav a {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        text-decoration: none;
+        opacity: 0.65;
+        transition: opacity 0.15s;
+        border-bottom: none;
+      }
+      .home-nav a:hover {
+        opacity: 1;
+      }
+
+      /* ---- floating home + top nav ---- */
+      #fab-nav {
+        position: fixed;
+        bottom: 26px;
+        right: 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        z-index: 9999;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.22s ease, transform 0.22s ease;
+        pointer-events: none;
+      }
+      #fab-nav.fab-show {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .fab-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 9px 20px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink-soft);
+        cursor: pointer;
+        text-decoration: none !important;
+        border-bottom: none !important;
+        box-shadow: 0 2px 14px rgba(27, 36, 49, 0.08);
+        transition: background 0.15s, color 0.15s, border-color 0.15s,
+          box-shadow 0.15s;
+        white-space: nowrap;
+      }
+      .fab-btn:hover,
+      .fab-btn:focus-visible {
+        color: var(--cobalt);
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+        box-shadow: 0 4px 18px rgba(39, 67, 230, 0.12);
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav class="home-nav"><a href="index.html">← Home</a></nav>
+      <header>
+        <div class="eyebrow">
+          Full-stack → AI engineer // 12 weeks // 2 hrs/day
+        </div>
+        <h1>
+          AI Engineering<br />Roadmap Tracker <span class="thin">v2</span>
+        </h1>
+        <p class="sub">
+          Every task from the plan, checkable and persistent. Set your start
+          date and the tracker computes where you should be, how many hours
+          you've banked, and whether you're on pace.
+        </p>
+      </header>
+
+      <div class="deck">
+        <div class="deck-row">
+          <div class="stat">
+            <div class="num" id="s-pct">0<small>%</small></div>
+            <div class="lbl">Overall</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="s-tasks">0<small>/0</small></div>
+            <div class="lbl">Tasks done</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="s-hrs">0<small>h</small></div>
+            <div class="lbl">Hours banked</div>
+          </div>
+          <div class="startdate">
+            <label for="start">Start date</label
+            ><input type="date" id="start" />
+          </div>
+          <div class="pace" id="pace">Set a start date to track pace</div>
+        </div>
+        <div class="obar"><i id="obar-fill"></i></div>
+      </div>
+
+      <div class="strip-title">
+        <div class="eyebrow">Trajectory — Weeks 1–12</div>
+        <div class="strip-hint">Click a week to jump to it</div>
+      </div>
+      <div class="strip" id="strip"></div>
+
+      <div class="howto">
+        <b>How to use</b>
+        Tick tasks as you finish them — progress saves automatically. The ▲ NOW
+        marker follows your start date. Each week has a notes field for wins,
+        blockers, and questions to carry into the next session. Use Export
+        before switching devices; Import to restore.
+      </div>
+
+      <div class="toolbar">
+        <button class="tbtn" id="btn-remaining">Show remaining only</button>
+        <button class="tbtn" id="btn-collapse">Collapse all</button>
+        <button class="tbtn" id="btn-now">Jump to current week</button>
+        <span class="spacer"></span>
+        <button class="tbtn" id="btn-export">Export progress</button>
+        <button class="tbtn" id="btn-import">Import</button>
+        <input type="file" id="import-file" accept=".json" hidden />
+        <span class="save-note" id="save-note"></span>
+      </div>
+
+      <main id="app"></main>
+
+      <footer>
+        Cut scope, not the habit. A 45-minute day beats a zero day.
+      </footer>
+    </div>
+    <script>
+      /* ================= DATA ================= */
+      const DATA = {
+        phases: [
+          {
+            num: 1,
+            weeksLabel: "Weeks 1–2",
+            title: "Python for AI Engineering",
+            hrs: "~14 hrs/week",
+            goal: "Port your JS/TS/.NET mental models to the exact slice of Python AI work uses: dicts/JSON, async HTTP, generators, project hygiene.",
+            weeks: [
+              {
+                n: 1,
+                title: "Core Python Patterns for AI Work",
+                focus:
+                  "Data structures, functions, JSON — the daily bread of LLM apps.",
+                days: [
+                  {
+                    label: "Day 1 — Environment & Syntax Baseline",
+                    tasks: [
+                      {
+                        t: "Set up your Python workspace",
+                        h: 0.5,
+                        d: "Install Python 3.11+, create a project folder, init venv, install requests + python-dotenv, commit a .gitignore. Mental model: venv ≈ node_modules isolation; requirements.txt ≈ package.json.",
+                        u: "https://docs.python.org/3/library/venv.html",
+                        ul: "venv docs",
+                      },
+                      {
+                        t: "Speed-run Python syntax differences",
+                        h: 1,
+                        d: "Skim 'Learn X in Y Minutes: Python' and write ts_to_py.md mapping 10 TS patterns to Python (arrow fn → lambda, template literals → f-strings, spread → *unpacking, ternary, destructuring, etc.). Skip anything you'd guess correctly.",
+                        u: "https://learnxinyminutes.com/docs/python/",
+                        ul: "Learn X in Y Minutes",
+                      },
+                      {
+                        t: "Write 5 warm-up functions",
+                        h: 0.5,
+                        d: "String reversal, FizzBuzz, dedupe a list, merge two dicts, word-frequency counter. No tutorials — write first, Google only the gaps.",
+                        why: "Struggle-first beats tutorial-first: it exposes exactly which syntax your fingers don't know yet.",
+                      },
+                    ],
+                  },
+                  {
+                    label:
+                      "Day 2 — Dicts, Lists & Comprehensions (the JSON muscles)",
+                    tasks: [
+                      {
+                        t: "Master dict/list operations",
+                        h: 1,
+                        d: "Corey Schafer's 'Python Dictionaries' and 'List Comprehensions' videos. Dicts are your JS objects; comprehensions are your .map().filter() chains fused into one expression.",
+                        u: "https://www.youtube.com/@coreyms",
+                        ul: "Corey Schafer",
+                      },
+                      {
+                        t: "Comprehension drills ×6",
+                        h: 1,
+                        d: "(1) filter a list of dicts by key value, (2) transform values, (3) flatten a nested list, (4) build a dict from two lists with zip(), (5) invert a dict, (6) extract one field from a list of fake API-response dicts.",
+                        why: "LLM pre/post-processing is 90% reshaping lists of dicts. This drill IS the job.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Working with JSON & Files",
+                    tasks: [
+                      {
+                        t: "JSON round-tripping",
+                        h: 0.5,
+                        d: "Read a JSON file, mutate nested fields, write it back with json.load/json.dump; repeat from a string with loads/dumps. Note the s = string convention.",
+                        u: "https://docs.python.org/3/library/json.html",
+                        ul: "json module docs",
+                      },
+                      {
+                        t: "Build a mini transformer",
+                        h: 1.5,
+                        d: "Fetch the JSONPlaceholder users dataset, then write functions that group users by city, extract email domains, and output a summary dict. Write results to a new JSON file.",
+                        u: "https://jsonplaceholder.typicode.com/users",
+                        ul: "JSONPlaceholder",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Functions, *args/**kwargs & Error Handling",
+                    tasks: [
+                      {
+                        t: "Functions deep-dive with type hints",
+                        h: 1,
+                        d: "Default args, keyword args, *args/**kwargs, and type hints (def f(x: str) -> dict:). Type hints ≈ lightweight TypeScript types — use them everywhere from day one; recruiters notice.",
+                        u: "https://www.youtube.com/@coreyms",
+                        ul: "Corey Schafer — Functions",
+                      },
+                      {
+                        t: "try/except + retry pattern",
+                        h: 1,
+                        d: "Write a function calling a flaky operation; handle KeyError, ValueError, and a generic fallback that re-raises. Wrap it in a retry loop (3 attempts, sleep between).",
+                        why: "This exact wrapper goes around every LLM API call you will ever make. Build it once, reuse for 12 weeks.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Calling APIs with requests",
+                    tasks: [
+                      {
+                        t: "HTTP basics in Python",
+                        h: 1,
+                        d: "GET/POST with requests: headers, query params, JSON bodies. Check response.status_code, call response.raise_for_status(), parse response.json(). Same shape as fetch/HttpClient.",
+                        u: "https://requests.readthedocs.io/",
+                        ul: "requests docs",
+                      },
+                      {
+                        t: "Secure your keys with .env",
+                        h: 0.5,
+                        d: "Create .env, load with python-dotenv, read via os.getenv(). Confirm .env is gitignored and add a .env.example. Same discipline as appsettings secrets in .NET.",
+                        why: "A leaked key in a public portfolio repo is an instant red flag to hiring managers. Nail the habit now.",
+                      },
+                      {
+                        t: "Exercise: wrap a public API",
+                        h: 0.5,
+                        d: "Small client class for Open-Meteo (free, no key): get_current(lat, lon) and get_forecast(lat, lon, days).",
+                        u: "https://open-meteo.com/",
+                        ul: "Open-Meteo",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — OOP Basics & Project Structure",
+                    tasks: [
+                      {
+                        t: "Classes the Pythonic way",
+                        h: 1,
+                        d: "__init__, instance methods, @property, and @dataclass (≈ C# records). Corey Schafer OOP playlist, videos 1–2 only — you know OOP; you only need the syntax and idioms.",
+                        u: "https://www.youtube.com/@coreyms",
+                        ul: "OOP playlist",
+                      },
+                      {
+                        t: "Structure a real project",
+                        h: 1,
+                        d: "Create a src/ layout with modules, main.py entry point, imports between files, README.md, requirements.txt.",
+                        u: "https://docs.python-guide.org/writing/structure/",
+                        ul: "Hitchhiker's Guide — Structure",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Consolidation Mini-Project",
+                    tasks: [
+                      {
+                        t: "Mini-project: API digest CLI",
+                        h: 2,
+                        d: "Fetch posts from JSONPlaceholder, filter/transform with comprehensions, retry-wrapped error handling, write formatted JSON + a plain-text summary to disk, one argparse flag. Push to GitHub.",
+                        why: "First public repo of the transition. Green squares start today.",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 2,
+                title: "Async Python, HTTP Clients & Capstone",
+                focus:
+                  "Async/await — your TS superpower, ported — then ship the Phase 1 capstone.",
+                days: [
+                  {
+                    label: "Day 1 — Async Fundamentals",
+                    tasks: [
+                      {
+                        t: "asyncio core concepts",
+                        h: 1,
+                        d: "Watch a current asyncio tutorial (ArjanCodes or mCoding on YouTube). Mapping: async function → async def; await Promise.all([...]) → await asyncio.gather(...); the event loop is explicit in Python (asyncio.run).",
+                        u: "https://www.youtube.com/results?search_query=asyncio+tutorial+arjancodes",
+                        ul: "search: asyncio tutorial",
+                      },
+                      {
+                        t: "Write 3 async exercises",
+                        h: 1,
+                        d: "(1) two fake tasks with asyncio.sleep run concurrently via gather; (2) sequential vs concurrent timing comparison; (3) an async function with try/except.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — httpx: Async HTTP",
+                    tasks: [
+                      {
+                        t: "Learn httpx",
+                        h: 1,
+                        d: "Async GET/POST with httpx.AsyncClient, async with context managers, timeouts. httpx is requests with async support — the standard client for LLM backends.",
+                        u: "https://www.python-httpx.org/async/",
+                        ul: "httpx async docs",
+                      },
+                      {
+                        t: "Concurrent API calls exercise",
+                        h: 1,
+                        d: "Fetch 10 JSONPlaceholder posts concurrently with gather, then sequentially; print the timing difference.",
+                        why: "This pattern becomes batched LLM calls and parallel embedding generation later. Same code, bigger stakes.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Generators & Streaming Primitives",
+                    tasks: [
+                      {
+                        t: "Generators and yield",
+                        h: 1,
+                        d: "Write a generator that yields chunks of a long string; consume with a for-loop. Corey Schafer 'Generators' video. LLM streaming responses are consumed exactly like this.",
+                        u: "https://www.youtube.com/@coreyms",
+                        ul: "Generators video",
+                      },
+                      {
+                        t: "Simulate a token stream",
+                        h: 1,
+                        d: "Write fake_llm_stream(text) yielding one word at a time with a small delay, plus a consumer that prints tokens as they 'arrive'. You'll swap the fake for a real API in Week 3.",
+                        why: "Building the fake first means the real streaming API will feel familiar, not magical.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Days 4–6 — Phase 1 Capstone Build",
+                    tasks: [
+                      {
+                        t: "Day 4: Scaffold the capstone",
+                        h: 2,
+                        d: "See the capstone card below. Repo, venv, src/ structure, .env.example, README skeleton, first commit.",
+                      },
+                      {
+                        t: "Day 5: Core features",
+                        h: 2,
+                        d: "Async httpx API client, pure transformation layer (filtering, aggregation, top-N via comprehensions), retry/backoff error handling.",
+                      },
+                      {
+                        t: "Day 6: CLI polish + output",
+                        h: 2,
+                        d: "argparse subcommands (e.g. pulse top --n 10), formatted console output, JSON/CSV file writers, README usage examples.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Review & Phase Gate",
+                    tasks: [
+                      {
+                        t: "Code-review yourself",
+                        h: 1.5,
+                        d: "Re-read the capstone as if reviewing a PR: add missing type hints and docstrings, rename unclear things, delete dead code. Tag v1.0 on GitHub.",
+                      },
+                      {
+                        t: "Write your explain-it notes",
+                        h: 0.5,
+                        d: "5 bullets in NOTES.md on design decisions: why httpx, why this structure, how retries work, what you'd do next.",
+                        why: "Interviewers probe decisions, not code. Writing the 'why' now is pre-loading interview answers.",
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            capstone: {
+              name: "crypto-pulse — public-API CLI",
+              blurb:
+                "A Python CLI that pulls data from a free public API (CoinGecko — free, no key), transforms it, and produces useful summaries.",
+              features: [
+                "Async fetching of multiple endpoints concurrently (httpx + asyncio.gather)",
+                "Transformation layer: filtering, aggregation, top-N ranking via comprehensions",
+                "Robust error handling: retries with backoff, graceful API-down message",
+                "argparse CLI: pulse top --n 10 / pulse coin bitcoin --days 7",
+                "Output to console table + JSON file",
+              ],
+              tree: "crypto-pulse/\n├── src/\n│   ├── api_client.py    # async httpx client\n│   ├── transforms.py    # pure data functions\n│   ├── output.py        # formatting + writers\n│   └── main.py          # argparse CLI entry\n├── tests/               # even 3 pytest tests impresses\n├── requirements.txt\n├── .env.example\n└── README.md",
+            },
+            gate: [
+              "I can manipulate nested dicts/lists and write comprehensions without looking things up",
+              "I can call an API with requests and httpx (sync + async), with retries and error handling",
+              "I understand asyncio.gather and can explain it relative to Promise.all",
+              "I can consume a generator and explain why streaming uses this pattern",
+              "My capstone repo is on GitHub with a README, type hints, and clean structure",
+              "Secrets live in .env, never in code",
+            ],
+          },
+          {
+            num: 2,
+            weeksLabel: "Weeks 3–6",
+            title: "LLM Fundamentals & Prompt Engineering",
+            hrs: "~14 hrs/week",
+            goal: "Understand LLM behavior (not the math), get fluent with LLM APIs, master production prompting patterns, and ship a real chatbot with streaming and memory.",
+            weeks: [
+              {
+                n: 3,
+                title: "How LLMs Work + Your First API Calls",
+                focus:
+                  "Just enough theory to reason correctly, then straight into code.",
+                days: [
+                  {
+                    label: "Day 1 — Conceptual Foundation",
+                    tasks: [
+                      {
+                        t: "Watch Karpathy: Intro to Large Language Models",
+                        h: 1,
+                        d: "The single highest-ROI hour in AI education. Watch actively — pause and note anything you couldn't re-explain.",
+                        u: "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+                        ul: "Karpathy — Intro to LLMs",
+                      },
+                      {
+                        t: "Write a 10-bullet summary",
+                        h: 0.5,
+                        d: "In your own words: what is a token, next-token prediction, why LLMs hallucinate, what a context window is, what temperature does. If you can't write a bullet, rewatch that section.",
+                        why: "These 10 bullets are literally the first 10 minutes of most AI engineering interviews.",
+                      },
+                      {
+                        t: "Play with a tokenizer",
+                        h: 0.5,
+                        d: "Paste text into the OpenAI tokenizer; watch words split into tokens. Rule of thumb: ~4 chars ≈ 1 token in English; code and non-English tokenize worse.",
+                        u: "https://platform.openai.com/tokenizer",
+                        ul: "tokenizer",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — API Setup & First Calls",
+                    tasks: [
+                      {
+                        t: "Get free-tier API access",
+                        h: 0.5,
+                        d: "Sign up for Google AI Studio (Gemini — generous free tier) and/or Groq (free, extremely fast). Keep OpenAI/Anthropic docs as your conceptual reference — concepts transfer 1:1.",
+                        u: "https://aistudio.google.com",
+                        ul: "AI Studio",
+                      },
+                      {
+                        t: "First completion call",
+                        h: 1,
+                        d: "From Python, send a prompt, print the response — then inspect the full response object: model, usage (input/output tokens), finish reason.",
+                        u: "https://console.groq.com/docs",
+                        ul: "Groq docs",
+                      },
+                      {
+                        t: "Parameter experiments",
+                        h: 0.5,
+                        d: "Same prompt at temperature 0 / 0.7 / 1.5, three runs each — record observations. Then set max_tokens low and observe truncation + the finish reason.",
+                        why: "Observed behavior sticks; read behavior doesn't. You now have first-hand answers to 'what does temperature do?'",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Messages, Roles & System Prompts",
+                    tasks: [
+                      {
+                        t: "Understand the messages array",
+                        h: 0.5,
+                        d: "system / user / assistant roles. Read Anthropic's setup guide + OpenAI's chat guide. Key insight: the API is stateless — YOU manage history, like session state over stateless REST.",
+                        u: "https://docs.anthropic.com/en/docs/initial-setup",
+                        ul: "Anthropic docs",
+                      },
+                      {
+                        t: "System prompt experiments",
+                        h: 1,
+                        d: "Same user question under 4 system prompts: pirate, terse expert, JSON-only responder, refusing assistant. Note how strongly behavior shifts and where it leaks.",
+                      },
+                      {
+                        t: "Build multi-turn by hand",
+                        h: 0.5,
+                        d: "Loop: append user message → call API → append assistant reply → repeat. Congratulations — you've implemented conversation memory.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Prompt Engineering I: Core Techniques",
+                    tasks: [
+                      {
+                        t: "DeepLearning.AI: Prompt Engineering for Developers (1st half)",
+                        h: 1.5,
+                        d: "Free short course. Techniques are model-agnostic even though examples use OpenAI.",
+                        u: "https://learn.deeplearning.ai/",
+                        ul: "DeepLearning.AI",
+                      },
+                      {
+                        t: "Apply 3 techniques immediately",
+                        h: 0.5,
+                        d: "Rewrite one of your own prompts using: clear delimiters around input data, explicit output-format specification, and few-shot examples.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Prompt Engineering II: Structured Output",
+                    tasks: [
+                      {
+                        t: "Finish the DeepLearning.AI course",
+                        h: 1,
+                        d: "Second half: summarizing, inferring, transforming, expanding.",
+                      },
+                      {
+                        t: "JSON extraction exercise",
+                        h: 1,
+                        d: "Extract {name, sentiment, topics[]} from 5 sample customer reviews as strict JSON. Parse with json.loads; handle failures (strip markdown fences, retry on parse error).",
+                        why: "'LLM as an unreliable JSON API you must defend against' is one of the core production patterns of the entire field.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Streaming Responses",
+                    tasks: [
+                      {
+                        t: "Implement real streaming",
+                        h: 1,
+                        d: "Use your SDK's streaming mode and print tokens as they arrive — your Week 2 fake generator, now real.",
+                      },
+                      {
+                        t: "Stream + accumulate",
+                        h: 1,
+                        d: "Stream to console while accumulating the full response into a string for history; wrap in try/except for mid-stream failures.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Weekly Mini-Project",
+                    tasks: [
+                      {
+                        t: "Mini-project: prompt playground CLI",
+                        h: 2,
+                        d: "CLI flags for system prompt, temperature, streaming on/off; chat loop with history. Push to GitHub.",
+                        why: "A tiny tool you'll actually reuse all phase for quick prompt experiments.",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 4,
+                title: "Production Patterns: Tokens, Errors, Cost & Structure",
+                focus: "The gap between 'called an API once' and 'engineer'.",
+                days: [
+                  {
+                    label: "Day 1 — Token Management",
+                    tasks: [
+                      {
+                        t: "Count tokens programmatically",
+                        h: 1,
+                        d: "Install tiktoken; count tokens for sample prompts; write estimate_cost(prompt, response) using published per-token pricing.",
+                        u: "https://github.com/openai/tiktoken",
+                        ul: "tiktoken",
+                      },
+                      {
+                        t: "Implement history truncation",
+                        h: 1,
+                        d: "Trim oldest messages when history exceeds a token budget, always preserving the system prompt.",
+                        why: "Context-window management is cache-eviction policy. You already think this way — say so in interviews.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Error Handling & Resilience",
+                    tasks: [
+                      {
+                        t: "Handle the real failure modes",
+                        h: 1.5,
+                        d: "Rate limits (429), timeouts, overloaded (529), content-filter blocks. Write a wrapper with exponential backoff + jitter and a max-retry ceiling.",
+                        u: "https://platform.openai.com/docs/guides/error-codes",
+                        ul: "error codes",
+                      },
+                      {
+                        t: "Add structured logging",
+                        h: 0.5,
+                        d: "Python logging module: record latency, tokens in/out, retries per call. Log to file.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Pydantic & Validation",
+                    tasks: [
+                      {
+                        t: "Learn Pydantic v2 basics",
+                        h: 1,
+                        d: "Models, field types, model_validate_json. Pydantic = your TS interfaces + runtime validation in one library; it powers FastAPI too.",
+                        u: "https://docs.pydantic.dev/",
+                        ul: "Pydantic docs",
+                      },
+                      {
+                        t: "Validate LLM output — self-healing loop",
+                        h: 1,
+                        d: "JSON extraction from Week 3 → Pydantic model: parse → validate → on failure, re-prompt with the validation error included.",
+                        why: "The 'feed the error back to the model' loop is a genuine production pattern — a strong differentiator to mention.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — FastAPI Crash Course",
+                    tasks: [
+                      {
+                        t: "FastAPI fundamentals",
+                        h: 1.5,
+                        d: "Official tutorial, first ~5 sections: path/query params, request bodies with Pydantic, async endpoints. It's Express/.NET Minimal APIs with automatic OpenAPI docs.",
+                        u: "https://fastapi.tiangolo.com/tutorial/",
+                        ul: "FastAPI tutorial",
+                      },
+                      {
+                        t: "Wrap your LLM in an endpoint",
+                        h: 0.5,
+                        d: "POST /chat taking {message, history}, returning the LLM reply.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Streaming over HTTP",
+                    tasks: [
+                      {
+                        t: "Server-Sent Events from FastAPI",
+                        h: 1.5,
+                        d: "Return a StreamingResponse that yields LLM tokens (search: 'FastAPI StreamingResponse LLM SSE'). Same concept as SSE/SignalR streaming from .NET land.",
+                      },
+                      {
+                        t: "Test with curl + a tiny HTML page",
+                        h: 0.5,
+                        d: "Consume the stream in browser JS (fetch + reader). Your frontend skills make this trivial — enjoy the home turf.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Frameworks: A Deliberate Look at LangChain",
+                    tasks: [
+                      {
+                        t: "LangChain orientation",
+                        h: 1.5,
+                        d: "Watch a recent LangChain overview (Sam Witteveen or James Briggs) and skim the quickstart docs.",
+                        u: "https://python.langchain.com/",
+                        ul: "LangChain docs",
+                      },
+                      {
+                        t: "Rebuild one thing with it",
+                        h: 0.5,
+                        d: "Redo your chat loop with LangChain's model + prompt-template abstractions. Form your own opinion on abstraction vs raw SDK.",
+                        why: "Pareto verdict: know LangChain conversationally; build capstones on raw SDKs so you can explain internals. Interviewers ask for exactly this opinion.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Consolidation",
+                    tasks: [
+                      {
+                        t: "Refactor into a reusable llm_client.py",
+                        h: 2,
+                        d: "One class: retries, logging, token counting, streaming, structured output. This module gets imported into every later project.",
+                        why: "You're building your own micro-SDK — the strongest possible answer to 'how do you handle LLM failures?'",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 5,
+                title: "Chatbot Capstone Build I",
+                focus:
+                  "Start the Phase 2 capstone: a real chatbot app, backend-first.",
+                days: [
+                  {
+                    label: "Day 1 — Design & Scaffold",
+                    tasks: [
+                      {
+                        t: "Write the spec first",
+                        h: 0.5,
+                        d: "Features: multi-turn chat, selectable system-prompt personas, streaming, token-aware history trimming, session persistence (JSON file or SQLite).",
+                      },
+                      {
+                        t: "Scaffold the repo",
+                        h: 1.5,
+                        d: "FastAPI backend, your llm_client.py from Week 4, project structure, .env.example.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Chat Core",
+                    tasks: [
+                      {
+                        t: "Implement /chat with history",
+                        h: 2,
+                        d: "Session ID → load history → append → call LLM → persist. Pydantic request/response models throughout.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Streaming Endpoint",
+                    tasks: [
+                      {
+                        t: "Implement /chat/stream",
+                        h: 2,
+                        d: "SSE streaming with post-stream history persistence; handle client disconnects cleanly.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Personas & Config",
+                    tasks: [
+                      {
+                        t: "Persona system",
+                        h: 2,
+                        d: "3–4 system prompts in YAML/JSON config; endpoints to list/select personas per session.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Frontend",
+                    tasks: [
+                      {
+                        t: "Build the UI",
+                        h: 2,
+                        d: "Single-page chat: message list, input, streaming render, persona dropdown. Vanilla JS or your framework of choice — home turf, don't gold-plate it.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Hardening",
+                    tasks: [
+                      {
+                        t: "Edge cases",
+                        h: 2,
+                        d: "Empty input, very long input (token check + friendly error), API-down fallback message, basic per-session rate limiting.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Buffer / Catch-up",
+                    tasks: [
+                      {
+                        t: "Finish anything that slipped",
+                        h: 2,
+                        d: "Otherwise start Week 6 Day 1 early. Buffers exist so a bad week doesn't become a bad month.",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 6,
+                title: "Chatbot Capstone Build II + Phase Gate",
+                focus:
+                  "Memory upgrades, tests, docs, and proving you can explain it.",
+                days: [
+                  {
+                    label: "Day 1 — Summarization Memory",
+                    tasks: [
+                      {
+                        t: "Add LLM-powered summarization memory",
+                        h: 2,
+                        d: "When history exceeds budget, summarize older turns into one system-injected summary message. Compare behavior vs plain truncation.",
+                        why: "Truncation vs summarization tradeoffs is a classic interview thread — now you'll have built both.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Testing",
+                    tasks: [
+                      {
+                        t: "Write pytest tests",
+                        h: 2,
+                        d: "Cover transformation functions, history trimming, and a mocked LLM call (unittest.mock — never hit the real API in tests).",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Days 3–4 — Polish & Documentation",
+                    tasks: [
+                      {
+                        t: "Day 3: README + demo",
+                        h: 2,
+                        d: "Architecture diagram (Mermaid renders natively on GitHub), setup instructions, screenshots or a GIF.",
+                      },
+                      {
+                        t: "Day 4: Code-quality pass",
+                        h: 2,
+                        d: "Type hints everywhere, docstrings, run the ruff linter, consistent naming, tag v1.0.",
+                        u: "https://docs.astral.sh/ruff/",
+                        ul: "ruff",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Explain-It-Back Session",
+                    tasks: [
+                      {
+                        t: "Record a 5-minute explanation",
+                        h: 1,
+                        d: "Architecture, why SSE, how memory works, failure handling. Listen back. Painful and priceless.",
+                      },
+                      {
+                        t: "Self-interview in NOTES.md",
+                        h: 1,
+                        d: "Write 5 likely interview questions about your own project and answer them in writing.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Days 6–7 — Phase Buffer + Preview",
+                    tasks: [
+                      {
+                        t: "Day 6: Catch-up or stretch feature",
+                        h: 2,
+                        d: "E.g., export conversation to markdown, or a /usage endpoint reporting session token costs.",
+                      },
+                      {
+                        t: "Day 7: Preview embeddings (light day)",
+                        h: 1,
+                        d: "Watch 3Blue1Brown's GPT/embeddings explainer to prime Phase 3.",
+                        u: "https://www.youtube.com/@3blue1brown",
+                        ul: "3Blue1Brown",
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            capstone: {
+              name: "persona-chat — LLM chatbot with FastAPI backend + web UI",
+              blurb:
+                "Multi-turn chatbot demonstrating the full set of production LLM patterns.",
+              features: [
+                "Multi-turn conversations with persistent sessions",
+                "Token-aware history management + LLM-powered summarization memory",
+                "SSE streaming to the browser",
+                "Configurable personas via system prompts",
+                "Retries, backoff, logging, cost tracking per session",
+                "Tests with mocked LLM calls",
+              ],
+              tree: "persona-chat/\n├── backend/\n│   ├── app.py           # FastAPI routes\n│   ├── llm_client.py    # reusable LLM wrapper\n│   ├── memory.py        # trimming + summarization\n│   ├── personas.yaml\n│   └── storage.py       # session persistence\n├── frontend/\n│   └── index.html       # chat UI with streaming\n├── tests/\n├── requirements.txt\n├── .env.example\n└── README.md            # Mermaid architecture diagram",
+            },
+            gate: [
+              "I can explain tokens, context windows, temperature, and hallucinations in plain English",
+              "I can build multi-turn chat with manual history management and explain why the API is stateless",
+              "I can get reliable JSON from an LLM (prompting + Pydantic validation + retry-on-failure)",
+              "I've implemented streaming end-to-end: provider → FastAPI SSE → browser",
+              "I handle rate limits, timeouts, and token budgets deliberately",
+              "I have an informed opinion on LangChain vs raw SDKs",
+              "persona-chat is on GitHub with tests, docs, and a diagram",
+            ],
+          },
+
+          {
+            num: 3,
+            weeksLabel: "Weeks 7–10",
+            title: "RAG Systems & Vector Databases",
+            hrs: "~14 hrs/week",
+            goal: "Build a complete RAG pipeline from scratch and defend every design choice in a system-design interview. This is the core of your target role — give it your best energy.",
+            weeks: [
+              {
+                n: 7,
+                title: "Embeddings & Vector Search",
+                focus: "The retrieval half of RAG, before any generation.",
+                days: [
+                  {
+                    label: "Day 1 — Embeddings Conceptually",
+                    tasks: [
+                      {
+                        t: "Understand embeddings",
+                        h: 1,
+                        d: "Watch a visual explainer (Cohere LLMU or StatQuest). Mental model: an embedding is a semantic hash — similar meaning → nearby vectors. Like a DB index, but for meaning instead of exact values.",
+                        u: "https://cohere.com/llmu",
+                        ul: "Cohere LLMU",
+                      },
+                      {
+                        t: "Generate your first embeddings",
+                        h: 1,
+                        d: "Use sentence-transformers locally (model all-MiniLM-L6-v2 — free, runs on CPU) or Gemini's embedding endpoint. Embed 5 sentences; print the vector length.",
+                        u: "https://www.sbert.net/",
+                        ul: "sentence-transformers",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Similarity Search by Hand",
+                    tasks: [
+                      {
+                        t: "Implement cosine similarity yourself",
+                        h: 1.5,
+                        d: "~5 lines of numpy. Embed 10 sentences on mixed topics; for a query, rank all 10 by similarity and print the results.",
+                        why: "Build it by hand once and you will never be hand-wavy about 'semantic search' in an interview again.",
+                      },
+                      {
+                        t: "Break it on purpose",
+                        h: 0.5,
+                        d: "Find a query where semantic search fails (exact product codes, names, IDs). Write down why — this failure motivates hybrid search in Week 8.",
+                        why: "Knowing where a technique fails is stronger interview signal than knowing where it works.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — ChromaDB",
+                    tasks: [
+                      {
+                        t: "ChromaDB quickstart",
+                        h: 1,
+                        d: "Install, create a collection, add documents with metadata, query. Think SQLite-for-vectors: embedded, zero infra, perfect for portfolio apps.",
+                        u: "https://docs.trychroma.com/",
+                        ul: "Chroma docs",
+                      },
+                      {
+                        t: "Metadata filtering exercise",
+                        h: 1,
+                        d: "Add 20 docs with {category, year} metadata; run queries combining semantic search + metadata filters. Filtering = your WHERE-clause instincts, still valid.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — FAISS & the Vector DB Landscape",
+                    tasks: [
+                      {
+                        t: "Try FAISS briefly",
+                        h: 1,
+                        d: "Index the same vectors in FAISS, query, compare with Chroma. Know why it exists: raw speed, minus metadata/persistence conveniences.",
+                        u: "https://github.com/facebookresearch/faiss",
+                        ul: "FAISS",
+                      },
+                      {
+                        t: "Survey the landscape (reading only)",
+                        h: 1,
+                        d: "Skim Pinecone's learning center on vector DB tradeoffs. Be able to say: Chroma/FAISS for local, Pinecone/Qdrant/pgvector for production, and what you'd evaluate (scale, filtering, hybrid support, ops).",
+                        u: "https://www.pinecone.io/learn/",
+                        ul: "Pinecone learning center",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Chunking I",
+                    tasks: [
+                      {
+                        t: "Why chunking matters",
+                        h: 0.5,
+                        d: "Read Pinecone's chunking-strategies guide. Chunk too big → diluted retrieval; too small → lost context.",
+                        u: "https://www.pinecone.io/learn/chunking-strategies/",
+                        ul: "chunking guide",
+                      },
+                      {
+                        t: "Implement two chunkers",
+                        h: 1.5,
+                        d: "(1) fixed-size with overlap, measured in tokens via tiktoken; (2) paragraph/sentence-boundary splitting. Test on a long article; eyeball chunk quality.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Chunking II & Retrieval Intuition",
+                    tasks: [
+                      {
+                        t: "Recursive character splitting",
+                        h: 1,
+                        d: "Implement or use LangChain's RecursiveCharacterTextSplitter; understand its separator hierarchy (paragraph → sentence → word).",
+                      },
+                      {
+                        t: "Chunk-size experiment",
+                        h: 1,
+                        d: "Index the same document at 200 / 500 / 1000-token chunks; run 5 queries against each; note which retrieves best per query type. Record the findings.",
+                        why: "This experiment becomes README + interview material: 'I tested chunk sizes empirically' beats 'I used the default'.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Mini-Project",
+                    tasks: [
+                      {
+                        t: "Mini-project: semantic search engine",
+                        h: 2,
+                        d: 'CLI that ingests a folder of .txt/.md files, chunks, embeds, stores in Chroma, and answers search "query" with top-5 chunks + sources. Retrieval only — no LLM generation yet. Push to GitHub.',
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 8,
+                title: "The Full RAG Pipeline",
+                focus:
+                  "Connect retrieval to generation: naive RAG end-to-end, from scratch.",
+                days: [
+                  {
+                    label: "Day 1 — RAG Conceptually",
+                    tasks: [
+                      {
+                        t: "RAG theory, fast",
+                        h: 1.5,
+                        d: "DeepLearning.AI 'LangChain: Chat with Your Data' (first half) or a strong recent 'RAG from scratch' video (freeCodeCamp / James Briggs).",
+                        u: "https://learn.deeplearning.ai/",
+                        ul: "DeepLearning.AI",
+                      },
+                      {
+                        t: "Draw the pipeline",
+                        h: 0.5,
+                        d: "Sketch: docs → chunk → embed → store | query → embed → retrieve → prompt assembly → LLM → answer.",
+                        why: "You will reproduce this exact diagram in interviews repeatedly. Draw it until it's automatic.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Document Loading (PDFs)",
+                    tasks: [
+                      {
+                        t: "Extract text from PDFs",
+                        h: 1,
+                        d: "Use pypdf on 2–3 real PDFs. Observe the mess: headers, footers, broken lines, tables turned to soup.",
+                        u: "https://pypdf.readthedocs.io/",
+                        ul: "pypdf",
+                      },
+                      {
+                        t: "Write a cleaning pass",
+                        h: 1,
+                        d: "Normalize whitespace, drop repeated headers/footers, preserve page numbers as metadata.",
+                        why: "Real-world RAG is 50% data plumbing. Demonstrating you know this signals production maturity.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Naive RAG, Assembled",
+                    tasks: [
+                      {
+                        t: "Build the generation step",
+                        h: 1.5,
+                        d: "Retrieve top-k chunks → assemble prompt: system instructions + context block + question → call LLM. The prompt must say: answer only from context; say 'I don't know' if insufficient.",
+                      },
+                      {
+                        t: "Test with 10 questions",
+                        h: 0.5,
+                        d: "7 answerable from your docs, 3 not. Verify it declines the 3 — grounding is a feature, not a limitation.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Citations & Grounding",
+                    tasks: [
+                      {
+                        t: "Add source citations",
+                        h: 1.5,
+                        d: "Include chunk metadata (filename, page) in context; instruct the model to cite; render citations in output.",
+                      },
+                      {
+                        t: "Hallucination check",
+                        h: 0.5,
+                        d: "Ask questions with plausible-but-wrong premises; observe and document the behavior.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Retrieval Improvements I",
+                    tasks: [
+                      {
+                        t: "Tune top-k and score thresholds",
+                        h: 1,
+                        d: "Experiment with k = 2/4/8 and a minimum-similarity threshold to filter junk context.",
+                      },
+                      {
+                        t: "Simple hybrid search (BM25 + vectors)",
+                        h: 1,
+                        d: "Add keyword scoring with rank-bm25; merge with vector results (simple score fusion or interleave).",
+                        u: "https://github.com/dorianbrown/rank_bm25",
+                        ul: "rank-bm25",
+                        why: "This directly fixes your Week 7 Day 2 failure case. Connect those dots in your notes — it's a great interview story arc.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Retrieval Improvements II",
+                    tasks: [
+                      {
+                        t: "Query rewriting",
+                        h: 1.5,
+                        d: "Use the LLM to rewrite the user's question into a better search query — and/or generate 3 variants, retrieve for all, dedupe results.",
+                      },
+                      {
+                        t: "Reranking (conceptual + optional impl)",
+                        h: 0.5,
+                        d: "Read about cross-encoder reranking; optionally use a sentence-transformers CrossEncoder to rerank top-20 → top-4.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Consolidation",
+                    tasks: [
+                      {
+                        t: "Refactor into a clean rag/ package",
+                        h: 2,
+                        d: "ingest.py, retrieve.py, generate.py, pipeline.py. This package becomes the heart of your capstone.",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 9,
+                title: "RAG Evaluation & API Integration",
+                focus:
+                  "Prove your RAG works — with numbers — then put it behind an API.",
+                days: [
+                  {
+                    label: "Day 1 — Why & How to Evaluate RAG",
+                    tasks: [
+                      {
+                        t: "Learn the eval dimensions",
+                        h: 1,
+                        d: "Retrieval quality (right chunks fetched?) vs generation quality (faithful? relevant?). Read the RAGAS concepts pages.",
+                        u: "https://docs.ragas.io/",
+                        ul: "RAGAS docs",
+                      },
+                      {
+                        t: "Build a golden dataset",
+                        h: 1,
+                        d: "Write 15 question/expected-answer pairs from your test documents.",
+                        why: "Tedious, and exactly what real teams do. 'I built a golden set' is rare vocabulary for a career-switcher.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Retrieval Metrics",
+                    tasks: [
+                      {
+                        t: "Implement hit-rate and MRR",
+                        h: 1.5,
+                        d: "For each golden question: does the correct chunk appear in top-k (hit rate), and at what rank (MRR)? ~30 lines of Python.",
+                      },
+                      {
+                        t: "Baseline your pipeline",
+                        h: 0.5,
+                        d: "Record metrics for the current config in an EVALS.md table. This is your 'before' number.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — LLM-as-Judge for Generation",
+                    tasks: [
+                      {
+                        t: "Implement a faithfulness judge",
+                        h: 1.5,
+                        d: "Prompt a strong model to score each answer 1–5 for 'supported by the provided context' and 'answers the question'. Run over your golden set.",
+                      },
+                      {
+                        t: "Run one improvement experiment",
+                        h: 0.5,
+                        d: "Change chunk size or enable hybrid search; re-run evals; record before/after in EVALS.md.",
+                        why: "'I improved retrieval hit-rate from X to Y by doing Z' is a golden CV line and your best interview story.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — RAG Behind FastAPI",
+                    tasks: [
+                      {
+                        t: "Build /ingest and /ask",
+                        h: 2,
+                        d: "POST /ingest (upload PDF → chunk → embed → store) and POST /ask (question → RAG answer + citations). Reuse your Week 4 FastAPI patterns.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Streaming RAG",
+                    tasks: [
+                      {
+                        t: "Stream the RAG answer",
+                        h: 2,
+                        d: "SSE endpoint that streams generation while also returning citations (as a prelude event or a final SSE event).",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Multi-Document Collections",
+                    tasks: [
+                      {
+                        t: "Support multiple collections",
+                        h: 2,
+                        d: "Namespace by collection ID (Chroma collections); let /ask target a collection. Handle 'collection not found' and empty-collection cases.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Buffer / Stretch",
+                    tasks: [
+                      {
+                        t: "Catch up — or conversation-aware RAG",
+                        h: 2,
+                        d: "Stretch: condense chat history + new question into a standalone question before retrieval (the 'condense question' pattern).",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 10,
+                title: "Phase 3 Capstone: docuchat",
+                focus:
+                  "Assemble everything into your flagship portfolio project.",
+                days: [
+                  {
+                    label: "Day 1 — Spec & Scaffold",
+                    tasks: [
+                      {
+                        t: "Write the spec",
+                        h: 0.5,
+                        d: "Upload PDFs → chat with them; streaming answers with citations; per-collection chat; eval results documented.",
+                      },
+                      {
+                        t: "Scaffold from Weeks 8–9 modules",
+                        h: 1.5,
+                        d: "Clean repo, fresh structure, migrate your best code.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Ingestion UX",
+                    tasks: [
+                      {
+                        t: "File upload flow",
+                        h: 2,
+                        d: "FastAPI UploadFile endpoint, ingestion progress feedback, document-listing endpoint.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Chat Frontend",
+                    tasks: [
+                      {
+                        t: "Build the UI",
+                        h: 2,
+                        d: "Upload panel + chat panel with streaming render and clickable citations that reveal the source chunk text.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Quality & Edge Cases",
+                    tasks: [
+                      {
+                        t: "Hardening",
+                        h: 2,
+                        d: "Scanned/empty PDFs, huge files (size cap), questions with no relevant context, concurrent ingestions.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Evals in the Repo",
+                    tasks: [
+                      {
+                        t: "Ship your evaluation harness",
+                        h: 2,
+                        d: "evals/ folder with golden dataset, eval script, and EVALS.md showing your before/after experiment table.",
+                        why: "Almost no junior portfolio ships an eval harness. Yours will — this is your single biggest differentiator.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Documentation",
+                    tasks: [
+                      {
+                        t: "README of your life",
+                        h: 2,
+                        d: "Problem statement, Mermaid architecture diagram, key design decisions (chunking, hybrid search, eval approach), and an honest limitations & next-steps section.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Phase Gate",
+                    tasks: [
+                      {
+                        t: "Full self-review + tag v1.0",
+                        h: 2,
+                        d: "Lint, type hints, .env.example, license, plus a 5-minute explain-it-back recording.",
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            capstone: {
+              name: "docuchat — Chat With Your Documents",
+              blurb:
+                "Your flagship: a grounded, evaluated, streaming RAG application over uploaded PDFs.",
+              features: [
+                "PDF upload → clean → chunk (recursive, token-aware, overlapping) → embed (sentence-transformers, free/local) → ChromaDB",
+                "Hybrid retrieval (vector + BM25) with score thresholding, optional reranking",
+                "Grounded generation with inline citations and an honest 'I don't know'",
+                "SSE streaming chat UI with citation display",
+                "Evaluation harness: golden set, hit-rate/MRR, LLM-as-judge faithfulness, documented before/after experiment",
+              ],
+              tree: "docuchat/\n├── backend/\n│   ├── app.py\n│   ├── rag/\n│   │   ├── ingest.py      # load, clean, chunk\n│   │   ├── embeddings.py\n│   │   ├── retrieve.py    # hybrid search + rerank\n│   │   └── generate.py    # prompt assembly + LLM\n│   ├── llm_client.py\n│   └── storage.py\n├── frontend/\n├── evals/\n│   ├── golden_set.json\n│   ├── run_evals.py\n│   └── EVALS.md\n├── tests/\n├── requirements.txt\n├── .env.example\n└── README.md",
+            },
+            gate: [
+              "I can draw and explain the full RAG pipeline from memory",
+              "I can implement cosine similarity by hand and explain what embeddings capture (and miss)",
+              "I can justify a chunking strategy with experimental evidence, not vibes",
+              "I know when to reach for hybrid search, query rewriting, and reranking — and their costs",
+              "I can measure RAG quality (hit-rate, MRR, faithfulness) and have run a before/after experiment",
+              "docuchat is on GitHub: working app + evals + architecture docs",
+            ],
+          },
+          {
+            num: 4,
+            weeksLabel: "Weeks 11–12",
+            title: "Deployment, Portfolio & Job Readiness",
+            hrs: "~14 hrs/week",
+            goal: "Get docuchat live on a public URL, make GitHub tell a recruiter-ready story, and convert knowledge into interview performance.",
+            weeks: [
+              {
+                n: 11,
+                title: "Deploy & Polish",
+                focus:
+                  "Public URLs and a portfolio that sells itself in 90 seconds.",
+                days: [
+                  {
+                    label: "Day 1 — Deployment Prep",
+                    tasks: [
+                      {
+                        t: "Containerize docuchat",
+                        h: 1.5,
+                        d: "Write a Dockerfile (python-slim base, install deps, run uvicorn). Test locally with docker build && docker run. ~30 lines; you know containers conceptually from .NET land.",
+                      },
+                      {
+                        t: "Production config pass",
+                        h: 0.5,
+                        d: "All secrets via env vars, configurable port, CORS settings, debug flags removed.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Deploy to Hugging Face Spaces",
+                    tasks: [
+                      {
+                        t: "Deploy",
+                        h: 1.5,
+                        d: "Create a Docker Space — free, no card required. Push your repo; set secrets in Space settings. Fallbacks if Spaces fights you: Render free tier or Railway trial.",
+                        u: "https://huggingface.co/docs/hub/spaces-sdks-docker",
+                        ul: "HF Docker Spaces",
+                      },
+                      {
+                        t: "Smoke-test the live URL",
+                        h: 0.5,
+                        d: "Upload a PDF, ask questions, verify streaming works over the public URL — from a different device if possible.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Deploy the Chatbot + Demo Assets",
+                    tasks: [
+                      {
+                        t: "Deploy persona-chat",
+                        h: 1,
+                        d: "Second Space/Render service, reusing today's muscle memory.",
+                      },
+                      {
+                        t: "Record demo GIFs",
+                        h: 1,
+                        d: "20–30s screen captures of each app's happy path; embed at the top of each README.",
+                        why: "Recruiters watch GIFs; they almost never clone repos. The GIF is the product.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — GitHub Profile as Landing Page",
+                    tasks: [
+                      {
+                        t: "Create a profile README",
+                        h: 1,
+                        d: "Repo named after your username; 3 pinned projects with one-line value props + live demo links + tech stack.",
+                        u: "https://github.com/abhisheknaiidu/awesome-github-profile-readme",
+                        ul: "profile README examples",
+                      },
+                      {
+                        t: "Pin and order repos",
+                        h: 1,
+                        d: "docuchat first, persona-chat second, crypto-pulse third. Consistent README format across all three.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Repo Quality Sweep",
+                    tasks: [
+                      {
+                        t: "Run the recruiter 90-second test",
+                        h: 2,
+                        d: "For each repo: clear title/description, topic tags (rag, llm, fastapi, chromadb), license, .env.example, GIF above the fold, architecture diagram.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Open Source Touchpoint",
+                    tasks: [
+                      {
+                        t: "Make one real contribution",
+                        h: 2,
+                        d: "Find a good-first-issue in an AI repo (docs fix, error-message improvement) in langchain-ai/langchain, chroma-core/chroma, or similar. If nothing lands, write one quality issue with a reproduction — that counts too.",
+                        u: "https://github.com/langchain-ai/langchain",
+                        ul: "langchain repo",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — CV & LinkedIn Refresh",
+                    tasks: [
+                      {
+                        t: "Rewrite CV headline & top section",
+                        h: 1.5,
+                        d: "'Full-Stack Engineer → AI Engineer' narrative; Projects section with metrics ('improved retrieval hit-rate from X% to Y%', 'SSE streaming with p95 under Zs').",
+                      },
+                      {
+                        t: "LinkedIn pass",
+                        h: 0.5,
+                        d: "Headline, About, Featured section linking the live demos.",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 12,
+                title: "Interview Readiness & Launch",
+                focus:
+                  "Convert knowledge into confident, structured answers — then start applying.",
+                days: [
+                  {
+                    label: "Day 1 — Core Concept Drill",
+                    tasks: [
+                      {
+                        t: "Write answers to the 15 most common questions",
+                        h: 2,
+                        d: "What is RAG and when vs fine-tuning? How do embeddings work? How do you choose chunk size? How do you reduce hallucinations? How do you evaluate a RAG system? Temperature/top-p? Rate limits at scale? Context-window strategies? Answer each aloud in 60–90 seconds, referencing YOUR projects.",
+                        why: "Referencing your own projects turns generic answers into evidence. That's the whole game.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — System Design for LLM Apps",
+                    tasks: [
+                      {
+                        t: "Flagship design question",
+                        h: 1.5,
+                        d: "'Design a chatbot over your company's internal docs.' Whiteboard: ingestion pipeline, incremental updates, vector DB choice, hybrid retrieval, caching, auth/multi-tenancy, evals, cost controls, monitoring.",
+                      },
+                      {
+                        t: "Variant run",
+                        h: 0.5,
+                        d: "'Design a customer-support answer-suggestion system.' Same skeleton, different constraints.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Mock Interview",
+                    tasks: [
+                      {
+                        t: "Full mock with an AI interviewer",
+                        h: 1.5,
+                        d: "Prompt an assistant: 'Act as a senior AI engineer interviewing me for an LLM application engineer role; one question at a time; probe my answers; harsh feedback at the end.' 45 min + review.",
+                      },
+                      {
+                        t: "Log weak spots",
+                        h: 0.5,
+                        d: "Turn every stumble into a flashcard or note; schedule re-drills for Days 4–5.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Coding Prep (AI Flavor)",
+                    tasks: [
+                      {
+                        t: "3 timed exercises from scratch",
+                        h: 2,
+                        d: "(1) token-window chat memory; (2) chunker with overlap; (3) cosine-similarity top-k search over a list of embeddings. No copy-paste from your repos.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Behavioral Story Bank",
+                    tasks: [
+                      {
+                        t: "Write 5 STAR stories",
+                        h: 2,
+                        d: "'Why AI engineering', the transition itself (a self-directed 12-week plan is an initiative story), a debugging war story, a design tradeoff from docuchat, and a time you changed approach based on data — your eval experiment.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Application Sprint",
+                    tasks: [
+                      {
+                        t: "Apply to 10 roles",
+                        h: 2,
+                        d: "Target: AI Engineer, LLM Engineer, AI Application Engineer — plus full-stack roles at AI-first companies (the easiest bridge). Tailor the top 3 with a sentence referencing their actual product.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Retro & Ongoing Plan",
+                    tasks: [
+                      {
+                        t: "Write your continuation plan",
+                        h: 1,
+                        d: "Next 4 weeks: application cadence (5/week), one stretch topic (agents & function calling — the natural next chapter), weekly repo maintenance.",
+                      },
+                      {
+                        t: "Celebrate properly",
+                        h: 0,
+                        d: "Twelve weeks ago you'd written five lines of Python. Today you have a deployed RAG system with an evaluation harness. Say it out loud. Mandatory.",
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            capstone: {
+              name: "Deployed portfolio — the productization of everything",
+              blurb:
+                "Not a new build: everything you've made, live and legible to recruiters.",
+              features: [
+                "docuchat live at a public URL (HF Spaces/Render) with demo GIF, evals, and architecture docs",
+                "persona-chat live at a second URL",
+                "GitHub profile README acting as a landing page with pinned, consistently documented repos",
+                "CV + LinkedIn aligned to the 'full-stack engineer who ships LLM products' narrative",
+                "One open-source contribution or quality issue filed",
+              ],
+              tree: null,
+            },
+            gate: [
+              "Both apps deployed with working public URLs (tested from a different device)",
+              "Every pinned repo passes the recruiter 90-second test (GIF, diagram, live link, clean README)",
+              "I can answer the 15 core questions aloud, confidently, with references to my own projects",
+              "I've run the internal-docs-chatbot system design twice on a whiteboard",
+              "At least one full mock interview done and weak spots re-drilled",
+              "10+ applications submitted; tracking sheet started",
+            ],
+          },
+        ],
+      };
+
+      const FINAL = [
+        {
+          h: "Technical Skills",
+          items: [
+            "Python fluency for AI work: dicts/JSON, comprehensions, async/httpx, generators, Pydantic, FastAPI",
+            "LLM APIs: messages/roles, streaming, structured output, error handling, retries, token & cost management",
+            "Prompt engineering: delimiters, few-shot, output formatting, JSON extraction with validation loops",
+            "RAG end-to-end: loading, cleaning, chunking (with tradeoffs), embeddings, vector DBs (Chroma + landscape awareness), hybrid retrieval, query rewriting, reranking",
+            "Evaluation: golden datasets, hit-rate/MRR, LLM-as-judge, before/after experiments",
+            "Deployment: Docker, env/secret management, free-tier hosting, CORS, basic hardening",
+          ],
+        },
+        {
+          h: "Portfolio",
+          items: [
+            "4 GitHub projects with progressive complexity, consistent documentation, and demo GIFs",
+            "docuchat: deployed, with evals — the flagship",
+            "GitHub profile README with pinned repos and live links",
+            "One open-source contribution or well-written issue",
+          ],
+        },
+        {
+          h: "Interview Prep",
+          items: [
+            "Written + spoken answers to 15 core LLM/RAG questions",
+            "Two system-design walkthroughs practiced (docs chatbot + support suggestions)",
+            "3 timed AI-flavored coding exercises completed from scratch",
+            "5 STAR stories written, including the transition story",
+            "At least one full mock interview completed with feedback incorporated",
+          ],
+        },
+        {
+          h: "Narrative — know your pitch cold",
+          items: [
+            "A 60-second answer to 'Why AI engineering?' connecting full-stack strengths (APIs, async, shipping products) to LLM application work",
+            "You can honestly say — and demonstrate — that you built, evaluated, and deployed a RAG system from scratch",
+          ],
+        },
+      ];
+
+      /* ================= APP ================= */
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) =>
+        (s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      /* ---- state + persistence ---- */
+      const KEY = "ai-roadmap-tracker-v2";
+      let state = { start: "", done: {}, notes: {}, closed: {} };
+      let memoryOnly = false;
+
+      async function loadState() {
+        try {
+          if (window.storage && window.storage.get) {
+            try {
+              const r = await window.storage.get(KEY);
+              if (r && r.value)
+                state = Object.assign(state, JSON.parse(r.value));
+              return;
+            } catch (e) {
+              /* key doesn't exist yet — fine */ return;
+            }
+          }
+          memoryOnly = true;
+        } catch (e) {
+          memoryOnly = true;
+        }
+      }
+      let saveT = null;
+      function saveState() {
+        clearTimeout(saveT);
+        saveT = setTimeout(async () => {
+          const note = $("#save-note");
+          try {
+            if (window.storage && window.storage.set) {
+              await window.storage.set(KEY, JSON.stringify(state));
+              note.textContent = "saved ✓";
+            } else {
+              note.textContent = "session only — use Export";
+            }
+          } catch (e) {
+            note.textContent = "session only — use Export";
+          }
+          setTimeout(() => {
+            note.textContent = "";
+          }, 2200);
+        }, 350);
+      }
+
+      /* ---- build task index ---- */
+      const TASKS = []; // {id, h, phase, week}
+      DATA.phases.forEach((p) =>
+        p.weeks.forEach((w) =>
+          w.days.forEach((d, di) =>
+            d.tasks.forEach((t, ti) => {
+              t.id = "p" + p.num + "w" + w.n + "d" + di + "t" + ti;
+              TASKS.push({ id: t.id, h: t.h || 0, phase: p.num, week: w.n });
+            })
+          )
+        )
+      );
+      DATA.phases.forEach((p) =>
+        p.gate.forEach((g, i) =>
+          TASKS.push({
+            id: "gate" + p.num + "i" + i,
+            h: 0,
+            phase: p.num,
+            week: p.weeks[p.weeks.length - 1].n,
+            gate: true,
+          })
+        )
+      );
+      FINAL.forEach((g, gi) =>
+        g.items.forEach((it, ii) =>
+          TASKS.push({
+            id: "final" + gi + "i" + ii,
+            h: 0,
+            phase: 5,
+            week: 12,
+            gate: true,
+          })
+        )
+      );
+      const TOTAL_HRS = TASKS.reduce((a, t) => a + t.h, 0);
+
+      /* ---- render ---- */
+      function taskHTML(t) {
+        const done = !!state.done[t.id];
+        const link = t.u
+          ? ' <a href="' +
+            esc(t.u) +
+            '" target="_blank" rel="noopener">' +
+            esc(t.ul || "resource") +
+            " ↗</a>"
+          : "";
+        const why = t.why
+          ? '<div class="why"><b>Why</b> ' + esc(t.why) + "</div>"
+          : "";
+        const hrs = t.h ? '<span class="hrs">~' + t.h + "h</span>" : "";
+        return (
+          '<div class="task' +
+          (done ? " checked" : "") +
+          '" data-tid="' +
+          t.id +
+          '">' +
+          '<input type="checkbox" id="' +
+          t.id +
+          '" ' +
+          (done ? "checked" : "") +
+          ">" +
+          '<div><label class="tt" for="' +
+          t.id +
+          '">' +
+          esc(t.t) +
+          hrs +
+          "</label>" +
+          '<div class="td">' +
+          esc(t.d) +
+          link +
+          "</div>" +
+          why +
+          "</div></div>"
+        );
+      }
+      function gateItemHTML(id, text) {
+        const done = !!state.done[id];
+        return (
+          '<div class="task' +
+          (done ? " checked" : "") +
+          '" data-tid="' +
+          id +
+          '">' +
+          '<input type="checkbox" id="' +
+          id +
+          '" ' +
+          (done ? "checked" : "") +
+          ">" +
+          '<div><label class="tt" for="' +
+          id +
+          '">' +
+          esc(text) +
+          "</label></div></div>"
+        );
+      }
+
+      function render() {
+        const app = $("#app");
+        let html = "";
+        DATA.phases.forEach((p) => {
+          const closed = state.closed["phase" + p.num] ? " closed" : "";
+          html +=
+            '<section class="phase' +
+            closed +
+            '" id="phase' +
+            p.num +
+            '">' +
+            '<button class="phead" data-toggle="phase' +
+            p.num +
+            '"><span class="pnum">PHASE ' +
+            p.num +
+            " · " +
+            esc(p.weeksLabel) +
+            "</span>" +
+            "<span><h2>" +
+            esc(p.title) +
+            '</h2><span class="pgoal">' +
+            esc(p.goal) +
+            "</span></span>" +
+            '<span class="pright"><span class="ppct" id="ppct' +
+            p.num +
+            '">0%</span><div class="phrs">' +
+            esc(p.hrs) +
+            "</div></span></button>" +
+            '<div class="pbody">';
+          p.weeks.forEach((w) => {
+            const wc = state.closed["week" + w.n] ? " closed" : "";
+            html +=
+              '<div class="week' +
+              wc +
+              '" id="week' +
+              w.n +
+              '">' +
+              '<button class="whead" data-toggle="week' +
+              w.n +
+              '"><span class="wtag" id="wtag' +
+              w.n +
+              '">W' +
+              w.n +
+              "</span>" +
+              "<h3>" +
+              esc(w.title) +
+              '<span class="wfocus">' +
+              esc(w.focus) +
+              "</span></h3>" +
+              '<span class="wpct" id="wpct' +
+              w.n +
+              '"></span><span class="chev"></span></button>' +
+              '<div class="wbody"><div class="wbar"><i id="wbar' +
+              w.n +
+              '"></i></div>';
+            w.days.forEach((d) => {
+              html += '<div class="day">' + esc(d.label) + "</div>";
+              d.tasks.forEach((t) => {
+                html += taskHTML(t);
+              });
+            });
+            html +=
+              '<div class="wnotes"><label for="note' +
+              w.n +
+              '">Week ' +
+              w.n +
+              " log — wins / blockers / questions for next session</label>" +
+              '<textarea id="note' +
+              w.n +
+              '" data-note="' +
+              w.n +
+              '" placeholder="e.g. gather() clicked today; still shaky on decorators — revisit Friday">' +
+              esc(state.notes[w.n] || "") +
+              "</textarea></div>";
+            html += "</div></div>";
+          });
+          html +=
+            '<div class="cap"><h4>Phase ' +
+            p.num +
+            ' Capstone</h4><div class="cname">' +
+            esc(p.capstone.name) +
+            "</div><p>" +
+            esc(p.capstone.blurb) +
+            "</p><ul>" +
+            p.capstone.features.map((f) => "<li>" + esc(f) + "</li>").join("") +
+            "</ul>" +
+            (p.capstone.tree ? "<pre>" + esc(p.capstone.tree) + "</pre>" : "") +
+            "</div>";
+          html +=
+            '<div class="gate"><h4>Phase ' +
+            p.num +
+            " Completion Gate — confirm before moving on</h4>" +
+            p.gate
+              .map((g, i) => gateItemHTML("gate" + p.num + "i" + i, g))
+              .join("") +
+            "</div>";
+          html += "</div></section>";
+        });
+        html +=
+          '<section class="final"><div class="fhead"><h2>Final Job-Readiness Checklist</h2><p>The definition of done for the whole 12 weeks. Every unticked box is a to-do, not a failure.</p></div>';
+        FINAL.forEach((g, gi) => {
+          html +=
+            '<div class="fgroup"><h4>' +
+            esc(g.h) +
+            "</h4>" +
+            g.items
+              .map((it, ii) => gateItemHTML("final" + gi + "i" + ii, it))
+              .join("") +
+            "</div>";
+        });
+        html += "</section>";
+        app.innerHTML = html;
+
+        // strip
+        let strip = "";
+        for (let w = 1; w <= 12; w++)
+          strip +=
+            '<button class="wk" data-week="' +
+            w +
+            '" aria-label="Week ' +
+            w +
+            '"><span class="fill" id="fill' +
+            w +
+            '"></span><span class="wl">W' +
+            w +
+            '</span><span class="wp" id="sp' +
+            w +
+            '">0%</span></button>';
+        $("#strip").innerHTML = strip;
+        updateStats();
+      }
+
+      /* ---- stats ---- */
+      function weekStats(n) {
+        const ts = TASKS.filter((t) => t.week === n && !t.gate);
+        const done = ts.filter((t) => state.done[t.id]).length;
+        return {
+          done,
+          total: ts.length,
+          pct: ts.length ? Math.round((done / ts.length) * 100) : 0,
+        };
+      }
+      function updateStats() {
+        const doneCount = TASKS.filter((t) => state.done[t.id]).length;
+        const pct = Math.round((doneCount / TASKS.length) * 100);
+        const hrs = TASKS.filter((t) => state.done[t.id]).reduce(
+          (a, t) => a + t.h,
+          0
+        );
+        $("#s-pct").innerHTML = pct + "<small>%</small>";
+        $("#s-tasks").innerHTML =
+          doneCount + "<small>/" + TASKS.length + "</small>";
+        $("#s-hrs").innerHTML =
+          Math.round(hrs * 10) / 10 +
+          "<small>h / " +
+          Math.round(TOTAL_HRS) +
+          "h</small>";
+        $("#obar-fill").style.width = pct + "%";
+
+        for (let w = 1; w <= 12; w++) {
+          const s = weekStats(w);
+          const fill = $("#fill" + w),
+            sp = $("#sp" + w),
+            cell = document.querySelector('.wk[data-week="' + w + '"]');
+          if (fill) {
+            fill.style.height = s.pct + "%";
+            sp.textContent = s.pct + "%";
+            cell.classList.toggle("full", s.pct === 100);
+          }
+          const wpct = $("#wpct" + w);
+          if (wpct) wpct.textContent = s.done + "/" + s.total;
+          const wbar = $("#wbar" + w);
+          if (wbar) wbar.style.width = s.pct + "%";
+          const wkEl = $("#week" + w);
+          if (wkEl) wkEl.classList.toggle("done-week", s.pct === 100);
+          const wtag = $("#wtag" + w);
+          if (wtag) wtag.textContent = s.pct === 100 ? "W" + w + " ✓" : "W" + w;
+        }
+        DATA.phases.forEach((p) => {
+          const ts = TASKS.filter((t) => t.phase === p.num);
+          const d = ts.filter((t) => state.done[t.id]).length;
+          const el = $("#ppct" + p.num);
+          if (el) el.textContent = Math.round((d / ts.length) * 100) + "%";
+        });
+        updatePace();
+      }
+
+      /* ---- pace ---- */
+      function currentWeek() {
+        if (!state.start) return 0;
+        const days = Math.floor(
+          (Date.now() - new Date(state.start + "T00:00:00")) / 86400000
+        );
+        if (days < 0) return 0;
+        return Math.min(12, Math.floor(days / 7) + 1);
+      }
+      function updatePace() {
+        const el = $("#pace");
+        document
+          .querySelectorAll(".wk.now")
+          .forEach((x) => x.classList.remove("now"));
+        document
+          .querySelectorAll(".week.current")
+          .forEach((x) => x.classList.remove("current"));
+        const cw = currentWeek();
+        if (!cw) {
+          el.className = "pace";
+          el.textContent = state.start
+            ? "Starts " + state.start
+            : "Set a start date to track pace";
+          return;
+        }
+        const cell = document.querySelector('.wk[data-week="' + cw + '"]');
+        if (cell) cell.classList.add("now");
+        const wkEl = $("#week" + cw);
+        if (wkEl) wkEl.classList.add("current");
+        const days = Math.min(
+          84,
+          Math.floor(
+            (Date.now() - new Date(state.start + "T00:00:00")) / 86400000
+          ) + 1
+        );
+        const expectedHrs = days * 2;
+        const banked = TASKS.filter((t) => state.done[t.id]).reduce(
+          (a, t) => a + t.h,
+          0
+        );
+        const diff =
+          Math.round((banked - Math.min(expectedHrs, TOTAL_HRS)) * 10) / 10;
+        if (diff >= 0) {
+          el.className = "pace ahead";
+          el.textContent =
+            "Day " +
+            days +
+            "/84 · Week " +
+            cw +
+            " · " +
+            (diff === 0 ? "on pace" : diff + "h ahead");
+        } else if (diff >= -4) {
+          el.className = "pace";
+          el.textContent =
+            "Day " + days + "/84 · Week " + cw + " · ~on pace (" + diff + "h)";
+        } else {
+          el.className = "pace behind";
+          el.textContent =
+            "Day " +
+            days +
+            "/84 · Week " +
+            cw +
+            " · " +
+            Math.abs(diff) +
+            "h behind — cut scope, not the habit";
+        }
+      }
+
+      /* ---- events (delegated) ---- */
+      document.addEventListener("change", (e) => {
+        const wrap = e.target.closest(".task");
+        if (wrap && e.target.type === "checkbox") {
+          state.done[wrap.dataset.tid] = e.target.checked;
+          if (!e.target.checked) delete state.done[wrap.dataset.tid];
+          wrap.classList.toggle("checked", e.target.checked);
+          updateStats();
+          saveState();
+          applyRemainingFilter();
+          return;
+        }
+        if (e.target.id === "start") {
+          state.start = e.target.value;
+          updatePace();
+          saveState();
+        }
       });
-      html += '<div class="wnotes"><label for="note'+w.n+'">Week '+w.n+' log — wins / blockers / questions for next session</label>'
-        +'<textarea id="note'+w.n+'" data-note="'+w.n+'" placeholder="e.g. gather() clicked today; still shaky on decorators — revisit Friday">'+esc(state.notes[w.n]||"")+'</textarea></div>';
-      html += '</div></div>';
-    });
-    html += '<div class="cap"><h4>Phase '+p.num+' Capstone</h4><div class="cname">'+esc(p.capstone.name)+'</div><p>'+esc(p.capstone.blurb)+'</p><ul>'
-      + p.capstone.features.map(f=>'<li>'+esc(f)+'</li>').join("") + '</ul>'
-      + (p.capstone.tree ? '<pre>'+esc(p.capstone.tree)+'</pre>' : '') + '</div>';
-    html += '<div class="gate"><h4>Phase '+p.num+' Completion Gate — confirm before moving on</h4>'
-      + p.gate.map((g,i)=>gateItemHTML("gate"+p.num+"i"+i, g)).join("") + '</div>';
-    html += '</div></section>';
-  });
-  html += '<section class="final"><div class="fhead"><h2>Final Job-Readiness Checklist</h2><p>The definition of done for the whole 12 weeks. Every unticked box is a to-do, not a failure.</p></div>';
-  FINAL.forEach((g,gi)=>{
-    html += '<div class="fgroup"><h4>'+esc(g.h)+'</h4>'
-      + g.items.map((it,ii)=>gateItemHTML("final"+gi+"i"+ii, it)).join("") + '</div>';
-  });
-  html += '</section>';
-  app.innerHTML = html;
+      document.addEventListener("input", (e) => {
+        if (e.target.dataset && e.target.dataset.note) {
+          state.notes[e.target.dataset.note] = e.target.value;
+          saveState();
+        }
+      });
+      document.addEventListener("click", (e) => {
+        const tog = e.target.closest("[data-toggle]");
+        if (tog) {
+          const id = tog.dataset.toggle;
+          const el = document.getElementById(id);
+          el.classList.toggle("closed");
+          state.closed[id] = el.classList.contains("closed");
+          saveState();
+          return;
+        }
+        const wk = e.target.closest(".wk");
+        if (wk) {
+          const n = wk.dataset.week;
+          const el = $("#week" + n);
+          if (el) {
+            const ph = el.closest(".phase");
+            if (ph) {
+              ph.classList.remove("closed");
+              state.closed[ph.id] = false;
+            }
+            el.classList.remove("closed");
+            state.closed["week" + n] = false;
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      });
 
-  // strip
-  let strip = "";
-  for(let w=1; w<=12; w++) strip += '<button class="wk" data-week="'+w+'" aria-label="Week '+w+'"><span class="fill" id="fill'+w+'"></span><span class="wl">W'+w+'</span><span class="wp" id="sp'+w+'">0%</span></button>';
-  $("#strip").innerHTML = strip;
-  updateStats();
-}
+      /* toolbar */
+      let remainingOnly = false;
+      function applyRemainingFilter() {
+        document.querySelectorAll(".task").forEach((t) => {
+          t.style.display =
+            remainingOnly && t.classList.contains("checked") ? "none" : "";
+        });
+      }
+      $("#btn-remaining").addEventListener("click", function () {
+        remainingOnly = !remainingOnly;
+        this.classList.toggle("active", remainingOnly);
+        this.textContent = remainingOnly
+          ? "Showing remaining"
+          : "Show remaining only";
+        applyRemainingFilter();
+      });
+      let allCollapsed = false;
+      $("#btn-collapse").addEventListener("click", function () {
+        allCollapsed = !allCollapsed;
+        this.textContent = allCollapsed ? "Expand all" : "Collapse all";
+        document.querySelectorAll(".phase,.week").forEach((el) => {
+          el.classList.toggle("closed", allCollapsed);
+          state.closed[el.id] = allCollapsed;
+        });
+        saveState();
+      });
+      $("#btn-now").addEventListener("click", () => {
+        const cw = currentWeek() || 1;
+        const el = $("#week" + cw);
+        if (el) {
+          const ph = el.closest(".phase");
+          if (ph) ph.classList.remove("closed");
+          el.classList.remove("closed");
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+      $("#btn-export").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], {
+          type: "application/json",
+        });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "roadmap-progress.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      $("#btn-import").addEventListener("click", () =>
+        $("#import-file").click()
+      );
+      $("#import-file").addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const s = JSON.parse(r.result);
+            state = Object.assign(
+              { start: "", done: {}, notes: {}, closed: {} },
+              s
+            );
+            render();
+            $("#start").value = state.start || "";
+            saveState();
+          } catch (err) {
+            alert("That file couldn't be read as progress JSON.");
+          }
+        };
+        r.readAsText(f);
+      });
 
-/* ---- stats ---- */
-function weekStats(n){
-  const ts = TASKS.filter(t=>t.week===n && !t.gate);
-  const done = ts.filter(t=>state.done[t.id]).length;
-  return {done, total:ts.length, pct: ts.length? Math.round(done/ts.length*100):0};
-}
-function updateStats(){
-  const doneCount = TASKS.filter(t=>state.done[t.id]).length;
-  const pct = Math.round(doneCount/TASKS.length*100);
-  const hrs = TASKS.filter(t=>state.done[t.id]).reduce((a,t)=>a+t.h,0);
-  $("#s-pct").innerHTML = pct+"<small>%</small>";
-  $("#s-tasks").innerHTML = doneCount+"<small>/"+TASKS.length+"</small>";
-  $("#s-hrs").innerHTML = (Math.round(hrs*10)/10)+"<small>h / "+Math.round(TOTAL_HRS)+"h</small>";
-  $("#obar-fill").style.width = pct+"%";
-
-  for(let w=1; w<=12; w++){
-    const s = weekStats(w);
-    const fill = $("#fill"+w), sp = $("#sp"+w), cell = document.querySelector('.wk[data-week="'+w+'"]');
-    if(fill){ fill.style.height = s.pct+"%"; sp.textContent = s.pct+"%"; cell.classList.toggle("full", s.pct===100); }
-    const wpct = $("#wpct"+w); if(wpct) wpct.textContent = s.done+"/"+s.total;
-    const wbar = $("#wbar"+w); if(wbar) wbar.style.width = s.pct+"%";
-    const wkEl = $("#week"+w); if(wkEl) wkEl.classList.toggle("done-week", s.pct===100);
-    const wtag = $("#wtag"+w); if(wtag) wtag.textContent = s.pct===100 ? "W"+w+" ✓" : "W"+w;
-  }
-  DATA.phases.forEach(p=>{
-    const ts = TASKS.filter(t=>t.phase===p.num);
-    const d = ts.filter(t=>state.done[t.id]).length;
-    const el = $("#ppct"+p.num); if(el) el.textContent = Math.round(d/ts.length*100)+"%";
-  });
-  updatePace();
-}
-
-/* ---- pace ---- */
-function currentWeek(){
-  if(!state.start) return 0;
-  const days = Math.floor((Date.now() - new Date(state.start+"T00:00:00"))/86400000);
-  if(days < 0) return 0;
-  return Math.min(12, Math.floor(days/7)+1);
-}
-function updatePace(){
-  const el = $("#pace");
-  document.querySelectorAll(".wk.now").forEach(x=>x.classList.remove("now"));
-  document.querySelectorAll(".week.current").forEach(x=>x.classList.remove("current"));
-  const cw = currentWeek();
-  if(!cw){ el.className="pace"; el.textContent = state.start ? "Starts "+state.start : "Set a start date to track pace"; return; }
-  const cell = document.querySelector('.wk[data-week="'+cw+'"]'); if(cell) cell.classList.add("now");
-  const wkEl = $("#week"+cw); if(wkEl) wkEl.classList.add("current");
-  const days = Math.min(84, Math.floor((Date.now() - new Date(state.start+"T00:00:00"))/86400000)+1);
-  const expectedHrs = days * 2;
-  const banked = TASKS.filter(t=>state.done[t.id]).reduce((a,t)=>a+t.h,0);
-  const diff = Math.round((banked - Math.min(expectedHrs, TOTAL_HRS))*10)/10;
-  if(diff >= 0){ el.className="pace ahead"; el.textContent = "Day "+days+"/84 · Week "+cw+" · "+(diff===0?"on pace":diff+"h ahead"); }
-  else if(diff >= -4){ el.className="pace"; el.textContent = "Day "+days+"/84 · Week "+cw+" · ~on pace ("+diff+"h)"; }
-  else { el.className="pace behind"; el.textContent = "Day "+days+"/84 · Week "+cw+" · "+Math.abs(diff)+"h behind — cut scope, not the habit"; }
-}
-
-/* ---- events (delegated) ---- */
-document.addEventListener("change", e=>{
-  const wrap = e.target.closest(".task");
-  if(wrap && e.target.type==="checkbox"){
-    state.done[wrap.dataset.tid] = e.target.checked;
-    if(!e.target.checked) delete state.done[wrap.dataset.tid];
-    wrap.classList.toggle("checked", e.target.checked);
-    updateStats(); saveState(); applyRemainingFilter();
-    return;
-  }
-  if(e.target.id==="start"){ state.start = e.target.value; updatePace(); saveState(); }
-});
-document.addEventListener("input", e=>{
-  if(e.target.dataset && e.target.dataset.note){ state.notes[e.target.dataset.note] = e.target.value; saveState(); }
-});
-document.addEventListener("click", e=>{
-  const tog = e.target.closest("[data-toggle]");
-  if(tog){
-    const id = tog.dataset.toggle;
-    const el = document.getElementById(id);
-    el.classList.toggle("closed");
-    state.closed[id] = el.classList.contains("closed");
-    saveState(); return;
-  }
-  const wk = e.target.closest(".wk");
-  if(wk){
-    const n = wk.dataset.week;
-    const el = $("#week"+n);
-    if(el){
-      const ph = el.closest(".phase"); if(ph){ ph.classList.remove("closed"); state.closed[ph.id]=false; }
-      el.classList.remove("closed"); state.closed["week"+n]=false;
-      el.scrollIntoView({behavior:"smooth", block:"start"});
-    }
-  }
-});
-
-/* toolbar */
-let remainingOnly = false;
-function applyRemainingFilter(){
-  document.querySelectorAll(".task").forEach(t=>{
-    t.style.display = (remainingOnly && t.classList.contains("checked")) ? "none" : "";
-  });
-}
-$("#btn-remaining").addEventListener("click", function(){
-  remainingOnly = !remainingOnly;
-  this.classList.toggle("active", remainingOnly);
-  this.textContent = remainingOnly ? "Showing remaining" : "Show remaining only";
-  applyRemainingFilter();
-});
-let allCollapsed = false;
-$("#btn-collapse").addEventListener("click", function(){
-  allCollapsed = !allCollapsed;
-  this.textContent = allCollapsed ? "Expand all" : "Collapse all";
-  document.querySelectorAll(".phase,.week").forEach(el=>{
-    el.classList.toggle("closed", allCollapsed);
-    state.closed[el.id] = allCollapsed;
-  });
-  saveState();
-});
-$("#btn-now").addEventListener("click", ()=>{
-  const cw = currentWeek() || 1;
-  const el = $("#week"+cw);
-  if(el){
-    const ph = el.closest(".phase"); if(ph) ph.classList.remove("closed");
-    el.classList.remove("closed");
-    el.scrollIntoView({behavior:"smooth", block:"start"});
-  }
-});
-$("#btn-export").addEventListener("click", ()=>{
-  const blob = new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "roadmap-progress.json";
-  a.click(); URL.revokeObjectURL(a.href);
-});
-$("#btn-import").addEventListener("click", ()=> $("#import-file").click());
-$("#import-file").addEventListener("change", e=>{
-  const f = e.target.files[0]; if(!f) return;
-  const r = new FileReader();
-  r.onload = ()=>{
-    try{
-      const s = JSON.parse(r.result);
-      state = Object.assign({start:"",done:{},notes:{},closed:{}}, s);
-      render();
-      $("#start").value = state.start||"";
-      saveState();
-    }catch(err){ alert("That file couldn't be read as progress JSON."); }
-  };
-  r.readAsText(f);
-});
-
-/* ---- init ---- */
-(async function(){
-  await loadState();
-  render();
-  $("#start").value = state.start || "";
-  applyRemainingFilter();
-})();
-
-</script>
-</body>
+      /* ---- init ---- */
+      (async function () {
+        await loadState();
+        render();
+        $("#start").value = state.start || "";
+        applyRemainingFilter();
+      })();
+    </script>
+    <nav id="fab-nav" aria-label="Page navigation">
+      <a href="index.html" class="fab-btn">&#x2302; Home</a>
+      <button class="fab-btn" id="fab-top">&#x2191; Top</button>
+    </nav>
+    <script>
+      (function () {
+        var n = document.getElementById("fab-nav");
+        var t = document.getElementById("fab-top");
+        window.addEventListener(
+          "scroll",
+          function () {
+            n.classList.toggle("fab-show", window.scrollY > 220);
+          },
+          { passive: true }
+        );
+        if (t)
+          t.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+      })();
+    </script>
+  </body>
 </html>

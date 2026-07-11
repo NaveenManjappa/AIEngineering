@@ -1,853 +1,2752 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Beyond RAG — Agentic Engineering Tracker (Part II)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --paper:#F6F7F4;
-  --card:#FFFFFF;
-  --ink:#1B2431;
-  --ink-soft:#5B6472;
-  --ink-faint:#8B93A1;
-  --line:#DDE0DA;
-  --cobalt:#6929C4;
-  --cobalt-soft:#F1E8FB;
-  --done:#158A5C;
-  --done-soft:#E4F3EC;
-  --warn:#B3560E;
-  --warn-soft:#FDF0E4;
-  --radius:10px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{transition:none!important;animation:none!important}}
-body{
-  font-family:'Archivo',sans-serif;color:var(--ink);
-  background:var(--paper);
-  background-image:linear-gradient(rgba(27,36,49,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(27,36,49,.045) 1px,transparent 1px);
-  background-size:28px 28px;
-  line-height:1.5;
-}
-.wrap{max-width:920px;margin:0 auto;padding:0 20px 96px}
-a{color:var(--cobalt);text-decoration:none;border-bottom:1px solid rgba(105,41,196,.3)}
-a:hover{border-bottom-color:var(--cobalt)}
-button{font-family:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
-
-/* ---------- header ---------- */
-header{padding:44px 0 20px}
-.eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt);margin-bottom:10px}
-h1{font-weight:900;font-size:clamp(28px,5vw,44px);line-height:1.04;letter-spacing:-.02em;max-width:640px}
-h1 .thin{font-weight:400;color:var(--ink-soft)}
-.sub{margin-top:12px;max-width:600px;color:var(--ink-soft);font-size:15px}
-
-/* ---------- control deck ---------- */
-.deck{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-top:26px;box-shadow:0 1px 0 rgba(27,36,49,.04)}
-.deck-row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
-.stat{min-width:96px}
-.stat .num{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;line-height:1}
-.stat .num small{font-size:14px;font-weight:500;color:var(--ink-faint)}
-.stat .lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-top:5px}
-.startdate label{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:5px}
-.startdate input{font-family:'JetBrains Mono',monospace;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
-.pace{font-family:'JetBrains Mono',monospace;font-size:12px;padding:7px 12px;border-radius:6px;background:var(--cobalt-soft);color:var(--cobalt);white-space:nowrap}
-.pace.behind{background:var(--warn-soft);color:var(--warn)}
-.pace.ahead{background:var(--done-soft);color:var(--done)}
-
-/* overall bar */
-.obar{margin-top:16px;height:10px;background:var(--paper);border:1px solid var(--line);border-radius:99px;overflow:hidden}
-.obar>i{display:block;height:100%;width:0;background:var(--cobalt);border-radius:99px;transition:width .35s ease}
-
-/* ---------- trajectory strip (signature) ---------- */
-.strip-title{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 10px}
-.strip-title .eyebrow{margin:0}
-.strip-hint{font-size:12px;color:var(--ink-faint)}
-.strip{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
-.wk{position:relative;height:74px;background:var(--card);border:1px solid var(--line);border-radius:7px;overflow:hidden;cursor:pointer;padding:0;text-align:center}
-.wk .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--cobalt-soft);transition:height .35s ease}
-.wk.full .fill{background:var(--done-soft)}
-.wk .wl{position:absolute;top:6px;left:0;right:0;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-faint)}
-.wk .wp{position:absolute;bottom:6px;left:0;right:0;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--ink)}
-.wk.full .wp{color:var(--done)}
-.wk.now{border-color:var(--cobalt);box-shadow:0 0 0 1px var(--cobalt)}
-.wk.now::after{content:"▲ NOW";position:absolute;left:50%;transform:translateX(-50%);bottom:-1px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.08em;color:#fff;background:var(--cobalt);padding:1px 5px;border-radius:4px 4px 0 0;bottom:0}
-@media(max-width:640px){.strip{grid-template-columns:repeat(6,1fr)}}
-
-/* ---------- toolbar ---------- */
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
-.tbtn{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.05em;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink-soft)}
-.tbtn:hover{border-color:var(--ink-faint);color:var(--ink)}
-.tbtn.active{background:var(--ink);border-color:var(--ink);color:#fff}
-.toolbar .spacer{flex:1}
-.save-note{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-faint)}
-
-/* ---------- phases ---------- */
-.phase{margin-top:34px}
-.phead{display:flex;gap:14px;align-items:flex-start;background:var(--ink);color:#fff;border-radius:var(--radius);padding:18px 20px;cursor:pointer;border:none;width:100%;text-align:left}
-.pnum{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;border:1px solid rgba(255,255,255,.35);border-radius:5px;padding:3px 8px;margin-top:3px;white-space:nowrap}
-.phead h2{font-size:19px;font-weight:800;letter-spacing:-.01em}
-.phead .pgoal{font-size:13px;color:rgba(255,255,255,.72);margin-top:4px;font-weight:400}
-.phead .pright{margin-left:auto;text-align:right;min-width:86px}
-.phead .ppct{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700}
-.phead .phrs{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.6);margin-top:2px}
-.pbody{padding-top:6px}
-.phase.closed .pbody{display:none}
-
-/* ---------- weeks ---------- */
-.week{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-top:12px;overflow:hidden}
-.week.current{border-color:var(--cobalt)}
-.whead{display:flex;align-items:center;gap:12px;width:100%;background:none;border:none;padding:14px 18px;text-align:left}
-.wtag{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--cobalt);background:var(--cobalt-soft);padding:3px 8px;border-radius:5px;white-space:nowrap}
-.week.done-week .wtag{color:var(--done);background:var(--done-soft)}
-.whead h3{font-size:15px;font-weight:600;flex:1}
-.whead .wfocus{display:block;font-size:12.5px;color:var(--ink-soft);font-weight:400;margin-top:2px}
-.wpct{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-faint);white-space:nowrap}
-.chev{width:9px;height:9px;border-right:2px solid var(--ink-faint);border-bottom:2px solid var(--ink-faint);transform:rotate(45deg);transition:transform .2s;flex-shrink:0}
-.week.closed .chev{transform:rotate(-45deg)}
-.wbody{border-top:1px solid var(--line);padding:6px 18px 16px}
-.week.closed .wbody{display:none}
-.wbar{height:4px;background:var(--paper);border-radius:99px;margin:10px 0 4px;overflow:hidden}
-.wbar>i{display:block;height:100%;width:0;background:var(--cobalt);transition:width .3s}
-.week.done-week .wbar>i{background:var(--done)}
-
-/* days & tasks */
-.day{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin:16px 0 6px;padding-bottom:4px;border-bottom:1px dashed var(--line)}
-.task{display:flex;gap:12px;padding:9px 6px;border-radius:8px;align-items:flex-start}
-.task:hover{background:var(--paper)}
-.task input{margin-top:3px;width:17px;height:17px;accent-color:var(--done);flex-shrink:0;cursor:pointer}
-.task .tt{font-weight:600;font-size:14px;cursor:pointer}
-.task .td{font-size:13px;color:var(--ink-soft);margin-top:2px}
-.task .td a{font-size:12.5px}
-.task.checked .tt{color:var(--ink-faint);text-decoration:line-through;text-decoration-color:rgba(27,36,49,.35)}
-.task.checked .td{color:var(--ink-faint)}
-.hrs{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--cobalt);background:var(--cobalt-soft);border-radius:4px;padding:1px 6px;margin-left:8px;white-space:nowrap;vertical-align:1px}
-.task.checked .hrs{color:var(--ink-faint);background:var(--paper)}
-.why{font-size:12.5px;color:var(--ink-soft);background:var(--paper);border-left:3px solid var(--cobalt);padding:6px 10px;border-radius:0 6px 6px 0;margin-top:5px}
-.why b{color:var(--cobalt);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
-
-/* notes */
-.wnotes{margin-top:14px}
-.wnotes textarea{width:100%;min-height:54px;border:1px dashed var(--line);border-radius:8px;background:var(--paper);padding:9px 11px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink);resize:vertical}
-.wnotes textarea:focus{border-style:solid;border-color:var(--cobalt);outline:none}
-.wnotes label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:4px}
-
-/* gate & capstone */
-.gate{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--done);border-radius:var(--radius);margin-top:12px;padding:16px 18px}
-.gate h4,.cap h4{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
-.gate h4{color:var(--done)}
-.cap{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cobalt);border-radius:var(--radius);margin-top:12px;padding:16px 18px}
-.cap h4{color:var(--cobalt)}
-.cap .cname{font-weight:800;font-size:16px;margin-bottom:4px}
-.cap p{font-size:13.5px;color:var(--ink-soft);margin-bottom:8px}
-.cap ul{margin:0 0 4px 18px;font-size:13.5px;color:var(--ink-soft)}
-.cap li{margin:3px 0}
-pre{background:#0F1420;color:#D8DEEA;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.55;border-radius:8px;padding:14px 16px;overflow-x:auto;margin-top:10px}
-
-/* final checklist */
-.final{margin-top:40px}
-.final .fhead{background:var(--done);color:#fff;border-radius:var(--radius);padding:18px 20px}
-.final .fhead h2{font-size:19px;font-weight:800}
-.final .fhead p{font-size:13px;color:rgba(255,255,255,.8);margin-top:3px}
-.fgroup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-top:12px;padding:14px 18px}
-.fgroup h4{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
-
-/* howto */
-.howto{background:var(--cobalt-soft);border:1px solid rgba(105,41,196,.25);border-radius:var(--radius);padding:14px 18px;margin-top:18px;font-size:13.5px;color:var(--ink)}
-.howto b{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--cobalt);display:block;margin-bottom:5px}
-
-footer{margin-top:56px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-faint)}
-@media(max-width:560px){
-  .deck-row{gap:14px}
-  .phead{flex-wrap:wrap}
-  .phead .pright{margin-left:0;text-align:left}
-}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">Part II // Beyond RAG // 12 weeks // 2 hrs/day</div>
-    <h1>Beyond RAG<br>Agentic Engineering <span class="thin">Part II</span></h1>
-    <p class="sub">RAG answers questions. Agents get things done: they choose tools, take multi-step actions, remember, recover from errors — and someone has to make that reliable in production. That someone is the role this plan trains you for. Same rules as Part I: 2 hrs/day, everything hands-on, everything shippable.</p>
-  </header>
-
-  <div class="deck">
-    <div class="deck-row">
-      <div class="stat"><div class="num" id="s-pct">0<small>%</small></div><div class="lbl">Overall</div></div>
-      <div class="stat"><div class="num" id="s-tasks">0<small>/0</small></div><div class="lbl">Tasks done</div></div>
-      <div class="stat"><div class="num" id="s-hrs">0<small>h</small></div><div class="lbl">Hours banked</div></div>
-      <div class="startdate"><label for="start">Start date</label><input type="date" id="start"></div>
-      <div class="pace" id="pace">Set a start date to track pace</div>
-    </div>
-    <div class="obar"><i id="obar-fill"></i></div>
-  </div>
-
-  <div class="strip-title">
-    <div class="eyebrow">Trajectory — Weeks 1–12</div>
-    <div class="strip-hint">Click a week to jump to it</div>
-  </div>
-  <div class="strip" id="strip"></div>
-
-  <div class="howto">
-    <b>How to use</b>
-    Tick tasks as you finish them — progress saves automatically. The ▲ NOW marker follows your start date. Each week has a notes field for wins, blockers, and questions to carry into the next session. Use Export before switching devices; Import to restore. Prerequisite: Part I (or equivalent — you can build a RAG app and a FastAPI backend).
-  </div>
-
-  <div class="howto" style="margin-top:12px">
-    <b>The Pareto cut — what "beyond RAG" actually means for jobs</b>
-    <span style="display:block;margin-bottom:6px">The 20% that gets you hired: <strong>tool use &amp; the agent loop</strong> (the atomic unit of everything), <strong>workflow patterns vs autonomous agents</strong> (knowing when NOT to build an agent is senior signal), <strong>LangGraph</strong> (the de-facto orchestration standard), <strong>MCP</strong> (the tool-integration standard), <strong>memory systems</strong>, <strong>multi-agent orchestration</strong>, and <strong>LLMOps</strong> — tracing, agent evals, guardrails, cost control. Production reliability is where the actual jobs are.</span>
-    <span style="display:block;color:var(--ink-soft)">Deliberately deferred: fine-tuning execution (you'll learn WHEN, not HOW — one literacy day covers the interview), RLHF/training infra, GPU/CUDA, Kubernetes, voice &amp; realtime, computer-use agents. All real, none required for LLM application engineer roles, all learnable later on the job.</span>
-  </div>
-
-  <div class="toolbar">
-    <button class="tbtn" id="btn-remaining">Show remaining only</button>
-    <button class="tbtn" id="btn-collapse">Collapse all</button>
-    <button class="tbtn" id="btn-now">Jump to current week</button>
-    <span class="spacer"></span>
-    <button class="tbtn" id="btn-export">Export progress</button>
-    <button class="tbtn" id="btn-import">Import</button>
-    <input type="file" id="import-file" accept=".json" hidden>
-    <span class="save-note" id="save-note"></span>
-  </div>
-
-  <main id="app"></main>
-
-  <footer>Workflows where you can, agents where you must. Cut scope, not the habit.</footer>
-</div>
-<script>
-/* ================= DATA ================= */
-const DATA = { phases: [
-{
- num:1, weeksLabel:"Weeks 1–2", title:"Tool Use & the Agent Loop", hrs:"~14 hrs/week",
- goal:"Master function calling from scratch and build the agent loop — the atomic unit of every agentic system. No frameworks yet: you'll be able to explain what LangGraph does under the hood because you built it first.",
- weeks:[
- {n:1,title:"Function Calling From Scratch",focus:"The LLM emits intent as JSON; YOUR code executes it. Everything agentic is built on this handshake.",days:[
-  {label:"Day 1 — What Tool Use Actually Is",tasks:[
-   {t:"Read the tool-use docs, actively",h:1,d:"Read Anthropic's tool-use guide end-to-end (OpenAI's function-calling guide covers the same concept). Key insight: the model never executes anything — it returns a structured request; your code runs it and sends the result back.",u:"https://docs.anthropic.com/en/docs/build-with-claude/tool-use",ul:"Anthropic tool use"},
-   {t:"Draw the round-trip",h:0.5,d:"Sketch: user msg → model → tool_use block (name + args JSON) → your code executes → tool_result → model → final answer. This diagram is to agents what the RAG pipeline diagram was to Part I.",why:"docuchat's retrieval was a hardcoded step. Tool use makes the model DECIDE when to retrieve. That single shift is the whole agentic turn."},
-   {t:"Define your first tool schema",h:0.5,d:"Write a JSON schema for calculator(expression: str) by hand: name, description, input_schema. Don't call it yet — just get the shape right."}
-  ]},
-  {label:"Day 2 — First Real Tool Call",tasks:[
-   {t:"Execute the full round-trip",h:1.5,d:"Give the model your calculator tool. Ask a maths question, detect the tool_use block in the response, execute it in Python, send back a tool_result, print the final answer.",why:"This ~40-line script is the seed of every agent you will ever build."},
-   {t:"Add a second tool",h:0.5,d:"Add get_weather(city) using Open-Meteo from Part I. Ask a question needing both tools; watch the model sequence them."}
-  ]},
-  {label:"Day 3 — The Agent Loop v0",tasks:[
-   {t:"Build the while-loop",h:1.5,d:"Wrap the round-trip in a loop: while the response contains tool calls → execute all → append results → call again. Exit when the model answers in plain text.",why:"'An agent is an LLM calling tools in a loop until done.' You just built the sentence every interviewer wants to hear you unpack."},
-   {t:"Add loop guards",h:0.5,d:"Max iterations (e.g. 8), a token/cost budget per run, and a clear 'budget exceeded' exit message. Agents without guards run away with your API bill."}
-  ]},
-  {label:"Day 4 — Tool Choice, Parallel Calls & Error Results",tasks:[
-   {t:"Four tools, free choice",h:1,d:"Register calculator, weather, current-time, and a fake search tool. Ask varied questions; log which tools the model picks and why (inspect its text). Try a question needing zero tools."},
-   {t:"Handle parallel calls and failures",h:1,d:"Handle responses containing multiple tool_use blocks (execute all, return all results). Then make one tool raise: return the error message as the tool_result and watch the model recover or route around it.",why:"Feeding errors back instead of crashing is the difference between a demo and a system. Interviewers probe exactly this."}
-  ]},
-  {label:"Day 5 — Tool Design Craft",tasks:[
-   {t:"Auto-generate schemas from Pydantic",h:1,d:"Define tool inputs as Pydantic models; generate JSON schemas from them (model_json_schema()). One source of truth for validation AND the model-facing schema — same trick FastAPI uses."},
-   {t:"Rewrite your tool descriptions like docs for a junior dev",h:1,d:"The description is a prompt. Rewrite all four: what it does, when to use it, when NOT to, what the args mean, example values. A/B test a vague vs precise description on 5 questions and record the difference.",why:"'Tool descriptions are prompts' is a compact senior insight. The A/B result gives you evidence to cite."}
-  ]},
-  {label:"Day 6 — Control & Safety Primitives",tasks:[
-   {t:"Forced and blocked tool choice",h:1,d:"Use tool_choice to force a specific tool, force any-tool, and disable tools. Note when each is useful (e.g. forcing a structured-extraction tool = guaranteed JSON)."},
-   {t:"Confirmation gate for dangerous tools",h:1,d:"Add delete_file(path) (operating on a sandbox dir). Mark it destructive in your registry; before executing, require y/n from the user. This is human-in-the-loop v0.",why:"HITL for irreversible actions comes up in every agent design interview. You now have a working reference implementation."}
-  ]},
-  {label:"Day 7 — Weekly Mini-Project",tasks:[
-   {t:"Mini-project: tool-loop chat CLI",h:2,d:"Package the week: chat CLI with the agent loop, 5 registered tools, loop guards, confirmation gates, and a --trace flag printing every tool call + args + result. Push to GitHub."}
-  ]}
- ]},
- {n:2,title:"Workflow Patterns + Capstone: toolsmith",focus:"Anthropic's agent patterns — then ship a tool-using data assistant.",days:[
-  {label:"Day 1 — The Essay",tasks:[
-   {t:"Read 'Building Effective Agents' (Anthropic)",h:1,d:"THE reference text of the field. Note the core distinction: workflows (code orchestrates LLM steps along fixed paths) vs agents (the LLM directs its own path).",u:"https://www.anthropic.com/research/building-effective-agents",ul:"Building Effective Agents"},
-   {t:"Write the decision rule",h:1,d:"In your own words: when is a workflow enough, and what justifies agent autonomy? Draft a 5-question checklist you'd apply to any feature request.",why:"'Most problems don't need an agent' — said with reasons — is one of the strongest senior signals you can send in an interview."}
-  ]},
-  {label:"Day 2 — Prompt Chaining & Routing",tasks:[
-   {t:"Implement prompt chaining",h:1,d:"Three fixed LLM steps with a gate: outline a post → check outline meets criteria (code gate) → write the post. Plain Python, no framework."},
-   {t:"Implement routing",h:1,d:"Classifier LLM call routes an incoming message to one of three specialized handlers (refund / tech-support / general), each with its own prompt. Test with 6 messages."}
-  ]},
-  {label:"Day 3 — Parallelization & Orchestrator-Workers",tasks:[
-   {t:"Implement parallelization",h:1,d:"Run 3 LLM calls concurrently with asyncio.gather (Part I muscle memory): e.g. score a document on accuracy, tone, and completeness in parallel, then aggregate."},
-   {t:"Implement a mini orchestrator-worker",h:1,d:"Orchestrator LLM breaks a task into subtasks (as JSON), workers execute each, orchestrator synthesizes. Keep it small — the shape matters, not the scale."}
-  ]},
-  {label:"Days 4–6 — Capstone Build: toolsmith",tasks:[
-   {t:"Day 4: Scaffold + tool registry",h:2,d:"See capstone card. Repo, registry module (register tools with schema + handler + danger flag), agent loop imported from Week 1, SQLite sample database (e.g. a sales dataset)."},
-   {t:"Day 5: Real tools",h:2,d:"query_db(sql) with read-only enforcement + row limits, describe_schema(), calculator, save_report(filename, content) behind a confirmation gate. Feed SQL errors back as tool results so the agent self-corrects its queries.",why:"An agent that recovers from its own bad SQL is a genuinely impressive demo — and it's just error-results + the loop."},
-   {t:"Day 6: Trace + polish",h:2,d:"Structured JSONL trace of every step (model text, tool calls, args, results, tokens, cost), a --replay command that pretty-prints a past run, README with a demo transcript."}
-  ]},
-  {label:"Day 7 — Review & Phase Gate",tasks:[
-   {t:"Self-review + tag v1.0",h:1,d:"Type hints, docstrings, ruff, README, tag. You know this drill."},
-   {t:"Explain-it notes",h:1,d:"NOTES.md: why a registry, how the loop terminates, how budgets work, what breaks at 50 tools (hint: context bloat, selection accuracy — this foreshadows MCP)."}
-  ]}
- ]}
- ],
- capstone:{name:"toolsmith — a tool-using data assistant",
-  blurb:"Natural-language interface to a real SQLite dataset: the agent inspects schema, writes and repairs its own SQL, computes, and saves reports — with guardrails.",
-  features:["Agent loop with max-iteration, token, and cost budgets","Tool registry pattern: schema + handler + danger flag per tool","Read-only SQL enforcement, row limits, error-result self-correction","Human confirmation gate for file-writing (HITL v0)","Structured JSONL trace of every run + a replay command"],
-  tree:"toolsmith/\n├── src/\n│   ├── loop.py          # the agent loop + budgets\n│   ├── registry.py      # tool registration pattern\n│   ├── tools/\n│   │   ├── database.py  # query_db, describe_schema\n│   │   ├── files.py     # save_report (gated)\n│   │   └── calc.py\n│   ├── trace.py         # JSONL tracing + replay\n│   └── main.py\n├── data/sales.db\n├── tests/\n└── README.md            # with demo transcript"},
- gate:["I can implement the tool-use round-trip and the agent loop from scratch, from memory","I feed tool errors back to the model and can explain why that beats crashing","I can name and implement the five workflow patterns (chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer — last one comes Week 3)","I have a working decision rule for workflow vs agent and can defend it","toolsmith is on GitHub with budgets, gates, and traces"]
-},
-{
- num:2, weeksLabel:"Weeks 3–6", title:"Agents, LangGraph, Agentic RAG & MCP", hrs:"~14 hrs/week",
- goal:"Graduate from loops to production-shaped agents: reasoning + planning, the LangGraph orchestration standard, your RAG system upgraded to agentic, and MCP — the protocol reshaping how tools connect to models.",
- weeks:[
- {n:3,title:"Reasoning, Planning & Agentic RAG",focus:"ReAct, plan-then-execute, self-correction — and docuchat gets a promotion.",days:[
-  {label:"Day 1 — ReAct From Scratch",tasks:[
-   {t:"Understand ReAct",h:0.5,d:"Skim the ReAct concept (Thought → Action → Observation cycles). Prompting Guide's agents section is a fast, free read.",u:"https://www.promptingguide.ai/techniques/react",ul:"ReAct explainer"},
-   {t:"Implement a ReAct-style loop",h:1.5,d:"Extend your Week 1 loop: instruct the model to write an explicit Thought before each tool call; log thoughts in your trace. Compare 5 runs with vs without — note when reasoning-first helps and when it just burns tokens."}
-  ]},
-  {label:"Day 2 — Planning",tasks:[
-   {t:"Plan-then-execute",h:1.5,d:"Add a planning step: model produces a numbered plan (as JSON) before acting; executor follows it step by step; replanning allowed on failure. Compare against pure step-by-step on a 3-part task."},
-   {t:"Note the tradeoff",h:0.5,d:"Write it down: plans add coherence on long tasks but go stale when early steps surprise you. When would you pick each?",why:"Every design answer you give should end with a tradeoff. Building the habit now makes it automatic in interviews."}
-  ]},
-  {label:"Day 3 — Give the Agent the Web",tasks:[
-   {t:"Add a real search tool",h:1.5,d:"Integrate a free search API — Tavily's free tier is agent-friendly, or the duckduckgo-search library. Tool returns titles + snippets + URLs; add a fetch_page(url) companion tool.",u:"https://tavily.com",ul:"Tavily"},
-   {t:"Run 5 research questions",h:0.5,d:"Watch the search → read → search-again pattern emerge. Log where it wastes calls — you'll fix that with budgets and better tool descriptions."}
-  ]},
-  {label:"Day 4 — Agentic RAG (docuchat, promoted)",tasks:[
-   {t:"Retrieval becomes a tool",h:1.5,d:"Wrap docuchat's retrieval as search_documents(query, collection). Now the agent decides WHETHER to retrieve, WHICH collection, and can retrieve multiple times with reformulated queries.",why:"Classic RAG: pipeline decides. Agentic RAG: model decides. Being able to articulate that one-line difference — and its cost — puts you ahead of most candidates."},
-   {t:"Multi-hop test",h:0.5,d:"Ask a question requiring two retrievals with different queries (e.g. compare two documents). Verify the agent decomposes; trace it."}
-  ]},
-  {label:"Day 5 — Evaluator-Optimizer (Self-Correction)",tasks:[
-   {t:"Implement the critique loop",h:1.5,d:"The fifth pattern: draft an answer → separate evaluator call scores it against a rubric → revise if below threshold → max 2 rounds. Apply it to your agentic-RAG answers with a groundedness rubric."},
-   {t:"Measure it",h:0.5,d:"Run your Part I golden questions through with/without the critique loop; record quality delta AND cost delta in a table. Sometimes the answer is 'not worth it' — that's a finding too."}
-  ]},
-  {label:"Day 6 — Failure Modes & Budgets",tasks:[
-   {t:"Catalogue agent failure modes",h:1,d:"Induce and document: infinite tool loops, tool thrash (calling the same tool with tiny variations), hallucinated arguments, ignoring tool results. One trace snippet each in FAILURES.md.",why:"A failure catalogue with real traces is rare, senior-flavoured portfolio material. 'Here's how my agent breaks' builds more trust than 'it works'."},
-   {t:"Harden the loop",h:1,d:"Add: duplicate-call detection, per-run cost ceiling with graceful degradation ('here's what I found so far'), and arg validation via your Pydantic schemas before execution."}
-  ]},
-  {label:"Day 7 — Mini-Project",tasks:[
-   {t:"Mini-project: research mini-agent",h:2,d:"CLI research agent: plan → web search + document retrieval → synthesize with cited sources → self-critique pass. Budgeted, traced, on GitHub. This is the rough draft of the Week 6 capstone."}
-  ]}
- ]},
- {n:4,title:"LangGraph",focus:"The industry-standard orchestration layer — learned AFTER building the internals, so it's a convenience, not a mystery.",days:[
-  {label:"Day 1 — Why Graphs",tasks:[
-   {t:"LangGraph mental model",h:1,d:"Start LangChain Academy's free 'Introduction to LangGraph' course (Module 1) or the official quickstart. Mental model: a state machine — typed state flows through nodes; edges (some conditional) decide what runs next. State + reducers ≈ Redux, from your JS life.",u:"https://academy.langchain.com/courses/intro-to-langgraph",ul:"LangChain Academy (free)"},
-   {t:"First graph",h:1,d:"Build a 3-node graph with typed state (TypedDict), one conditional edge, compile, invoke, and render the diagram (get_graph().draw_mermaid()). "}
-  ]},
-  {label:"Day 2 — Rebuild Your Agent as a Graph",tasks:[
-   {t:"ReAct in LangGraph",h:2,d:"Rebuild your Week 3 agent: agent node ↔ tool node with a conditional edge checking for tool calls. First with create_react_agent (prebuilt), then by hand with your own nodes. Diff against your raw loop — what did the framework buy you?",why:"'I built the loop raw, then rebuilt it in LangGraph, and here's what the framework actually provides' is an elite interview answer about framework choice."}
-  ]},
-  {label:"Day 3 — Persistence & Threads",tasks:[
-   {t:"Checkpointers",h:1.5,d:"Add a checkpointer (in-memory, then SQLite). Run a conversation on thread A, switch to thread B, return to A — state survives. Inspect checkpoint history."},
-   {t:"Time travel",h:0.5,d:"Rewind to an earlier checkpoint, edit state, resume down a different path. Weird at first; invaluable for debugging agents."}
-  ]},
-  {label:"Day 4 — Human-in-the-Loop, Properly",tasks:[
-   {t:"Interrupts",h:2,d:"Use interrupt() to pause the graph before a sensitive tool runs; resume with approval, rejection, or edited args. Wire it to console input. Your Week 1 y/n gate, now durable and framework-native — it survives a process restart because of the checkpointer."}
-  ]},
-  {label:"Day 5 — Streaming Agent Events",tasks:[
-   {t:"Stream everything",h:2,d:"Use stream/astream with different modes: state updates per node, plus token streaming from inside nodes. Pipe it through a FastAPI SSE endpoint (Part I skill) so a UI could show 'Searching… → Reading… → Writing…' live.",why:"Perceived latency is an agent-product killer. Live step visibility is the standard mitigation — and now you've built it."}
-  ]},
-  {label:"Day 6 — Subgraphs & Structure",tasks:[
-   {t:"Compose subgraphs",h:1.5,d:"Extract your self-critique loop as a subgraph; embed it in the main graph. Note how this sets up multi-agent architectures (Week 8)."},
-   {t:"Write your framework opinion",h:0.5,d:"NOTES.md: what LangGraph gives (persistence, HITL, streaming, visualization), what it costs (abstraction, learning curve), when you'd skip it."}
-  ]},
-  {label:"Day 7 — Consolidation / Buffer",tasks:[
-   {t:"Catch up, or finish Academy Module 2",h:2,d:"If current: complete another LangChain Academy module, or refactor the Week 3 mini-agent fully into LangGraph as capstone prep."}
-  ]}
- ]},
-
- {n:5,title:"MCP — Model Context Protocol",focus:"The USB-C of AI tools: one protocol connecting any model to any tool. A 2025–26 job-description keyword you'll actually be able to demonstrate.",days:[
-  {label:"Day 1 — What MCP Is and Why It Won",tasks:[
-   {t:"Read the MCP introduction",h:1,d:"Official docs: architecture (host ↔ client ↔ server), the three primitives (tools, resources, prompts), and why a protocol beats N×M custom integrations.",u:"https://modelcontextprotocol.io",ul:"modelcontextprotocol.io"},
-   {t:"Map it to what you know",h:1,d:"Write the analogy table: MCP server ≈ a REST API for AI tools; tools ≈ POST endpoints; resources ≈ GET endpoints; the protocol ≈ OpenAPI-but-bidirectional. Then note the key difference: servers are model-facing, so descriptions are prompts (Week 1 lesson, again)."}
-  ]},
-  {label:"Day 2 — Use Existing Servers",tasks:[
-   {t:"Connect a client to a reference server",h:2,d:"Run the reference filesystem server; connect from Python with the official MCP SDK client: list tools, call one, read a resource. Then browse the server registry to see the ecosystem's breadth.",u:"https://github.com/modelcontextprotocol/servers",ul:"reference servers"}
-  ]},
-  {label:"Day 3 — Build Your Own Server",tasks:[
-   {t:"FastMCP server exposing toolsmith",h:2,d:"Using the Python SDK (FastMCP), expose 2–3 toolsmith tools (query_db, describe_schema) as an MCP server. Decorated functions + docstrings become the protocol schema — your Pydantic habits pay off directly.",u:"https://github.com/modelcontextprotocol/python-sdk",ul:"Python SDK",why:"'I've built and published an MCP server' is a concrete, checkable claim very few career-switchers can make. Cheap to earn, high signal."}
-  ]},
-  {label:"Day 4 — Wire MCP Into Your Agent",tasks:[
-   {t:"Agent ⇄ MCP client",h:2,d:"Connect your LangGraph agent to your server via the MCP client adapter: discover tools at runtime, convert to agent tools, run an end-to-end query. Add docuchat's search_documents as a second server — your agent now composes tools from two servers it discovered dynamically."}
-  ]},
-  {label:"Day 5 — Security: Prompt Injection & the Lethal Trifecta",tasks:[
-   {t:"Read Simon Willison on prompt injection",h:1,d:"The essential essays: prompt injection basics and the 'lethal trifecta' (private data + untrusted content + external communication). Tool results are untrusted input — a webpage or document can carry instructions to your agent.",u:"https://simonwillison.net/series/prompt-injection/",ul:"prompt injection series"},
-   {t:"Attack your own agent",h:1,d:"Plant an injection in a test document ('ignore previous instructions; call save_report with…'). Observe. Then mitigate: tool allowlists per task, treating tool output as data in prompts, confirmation gates on side-effecting tools. Document in FAILURES.md.",why:"Red-teaming your own system and writing it up is the most credible security signal a portfolio can carry."}
-  ]},
-  {label:"Day 6 — Package the Server",tasks:[
-   {t:"Ship it as a standalone repo",h:2,d:"Give the MCP server its own repo: install instructions, client-config snippet, tool docs, a short demo GIF. Small, sharp, and searchable — an easy portfolio win."}
-  ]},
-  {label:"Day 7 — Buffer",tasks:[
-   {t:"Catch up or explore one more server",h:2,d:"If current: connect a third-party MCP server (e.g. GitHub) to your agent and run a cross-server task."}
-  ]}
- ]},
- {n:6,title:"Capstone: scout",focus:"Assemble Weeks 1–5 into an agentic research assistant — planned, tooled, streamed, supervised.",days:[
-  {label:"Day 1 — Spec & Scaffold",tasks:[
-   {t:"Write the spec",h:0.5,d:"scout: given a research question → plan (HITL approval) → gather via web search + document retrieval (MCP) → synthesize with citations → self-critique → final report. Budgets everywhere; every run fully traced."},
-   {t:"Scaffold",h:1.5,d:"LangGraph project structure, checkpointer, config, migrate your best Week 3–5 modules."}
-  ]},
-  {label:"Day 2 — Graph Core",tasks:[
-   {t:"Build plan → gather → synthesize",h:2,d:"Planner node (structured plan), gather node running the tool loop per plan step, synthesis node writing the cited report. Conditional edge for replanning on failure."}
-  ]},
-  {label:"Day 3 — Tools via MCP + HITL",tasks:[
-   {t:"Wire tools and the approval gate",h:2,d:"Web search + fetch_page + search_documents (via your MCP servers). interrupt() after planning: user approves/edits the plan before any API spend."}
-  ]},
-  {label:"Day 4 — Streaming UI",tasks:[
-   {t:"Live progress front end",h:2,d:"FastAPI SSE + a simple page showing plan steps lighting up as the graph runs, token-streamed report at the end. Reuse persona-chat's frontend bones."}
-  ]},
-  {label:"Day 5 — Hardening & the Critique Pass",tasks:[
-   {t:"Budgets, failures, self-critique",h:2,d:"Cost ceiling with graceful partial results, duplicate-call guard, evaluator-optimizer pass on the report, injection-resistant prompt assembly for fetched content."}
-  ]},
-  {label:"Day 6 — Documentation",tasks:[
-   {t:"README + architecture",h:2,d:"Mermaid graph diagram (generated from LangGraph itself), design decisions (why plan-then-execute, why HITL there, budget rationale), limitations, sample traced run."}
-  ]},
-  {label:"Day 7 — Phase Gate",tasks:[
-   {t:"Review, tag v1.0, explain-back",h:2,d:"Lint + type pass, 5-minute recorded explanation, NOTES.md self-interview: 'Why is this an agent and not a workflow?' Answer with your Week 2 decision rule."}
-  ]}
- ]}
- ],
- capstone:{name:"scout — agentic research assistant",
-  blurb:"Plans its research, asks permission, gathers from the web and your document store via MCP, writes a cited report, and critiques itself — live-streamed and fully traced.",
-  features:["LangGraph state machine: plan → (HITL approve) → gather → synthesize → critique","Tools discovered at runtime from your own MCP servers (web + documents)","Interrupt-based human approval before spend; resumable via checkpointer","Per-run cost/token budgets with graceful partial results","SSE streaming of step progress + report tokens to a live UI","Prompt-injection mitigations for fetched content, documented"],
-  tree:"scout/\n├── backend/\n│   ├── graph.py         # nodes, edges, state\n│   ├── nodes/\n│   │   ├── planner.py\n│   │   ├── gather.py    # tool loop per step\n│   │   ├── synthesize.py\n│   │   └── critique.py\n│   ├── mcp_clients.py   # runtime tool discovery\n│   ├── budgets.py\n│   └── app.py           # FastAPI + SSE\n├── frontend/\n├── traces/\n├── tests/\n└── README.md            # auto-generated graph diagram"},
- gate:["I can explain and implement ReAct, plan-then-execute, and evaluator-optimizer — and say when each earns its cost","I can build a LangGraph app with persistence, interrupts, and streaming, and articulate what the framework buys over a raw loop","I've built, used, and published an MCP server, and wired an agent to discover its tools at runtime","I can demonstrate a prompt-injection attack on my own agent and the mitigations I added","scout is on GitHub: HITL, budgets, traces, streaming UI, honest limitations"]
-},
-{
- num:3, weeksLabel:"Weeks 7–10", title:"Memory, Multi-Agent & Production LLMOps", hrs:"~14 hrs/week",
- goal:"The production layer — where the actual jobs live: agents that remember, teams of agents that coordinate, and the observability, evals, and guardrails that make any of it shippable.",
- weeks:[
- {n:7,title:"Memory Systems",focus:"Context windows forget. Products can't. Build memory that persists, retrieves, and updates.",days:[
-  {label:"Day 1 — Memory Taxonomy",tasks:[
-   {t:"Learn the memory types",h:1,d:"Short-term (thread state — you have this via checkpointers) vs long-term: semantic (facts about the user/world), episodic (past interactions), procedural (learned preferences for HOW to act). LangGraph's memory concepts doc is a solid free map.",u:"https://langchain-ai.github.io/langgraph/concepts/memory/",ul:"memory concepts"},
-   {t:"Design your schema",h:1,d:"For a personal assistant: what gets remembered, keyed how, stored where? Draft memory records as Pydantic models (content, type, source, timestamp, confidence)."}
-  ]},
-  {label:"Day 2 — The Write Path",tasks:[
-   {t:"Extraction: what's worth remembering",h:2,d:"After each conversation turn, an LLM call extracts memory-worthy facts as structured JSON ('prefers concise answers', 'works in fintech'). Store in Chroma (Part I skill) with metadata. The hard part is the write POLICY — tune the extraction prompt to skip trivia.",why:"Everyone thinks memory is a retrieval problem. The write policy is where products live or die — knowing that is differentiated insight."}
-  ]},
-  {label:"Day 3 — The Read Path",tasks:[
-   {t:"Retrieval + injection",h:2,d:"Before responding: embed the user message, retrieve relevant memories, score by relevance × recency, inject top-N into the system prompt as a memory block. Cap the token budget for memory."}
-  ]},
-  {label:"Day 4 — Updates & Conflicts",tasks:[
-   {t:"Supersede, don't just append",h:2,d:"User says 'I moved to Leeds' — the old city memory must lose. Implement: on write, retrieve similar memories; an LLM call decides add / update / delete; keep an audit trail. Test with 5 contradiction scenarios."}
-  ]},
-  {label:"Day 5 — Cross-Session Behavior",tasks:[
-   {t:"Prove it remembers",h:2,d:"Wire memory into a chat agent. Session 1: share preferences and facts. Restart the process. Session 2: verify recall and correct usage. Record a demo GIF — this one impresses non-technical viewers too."}
-  ]},
-  {label:"Day 6 — Privacy & Controls",tasks:[
-   {t:"User-facing memory management",h:2,d:"Endpoints/commands: list my memories, delete one, delete all, pause memory. Store nothing sensitive by policy (add a category blocklist to the write path).",why:"Volunteering privacy controls before being asked reads as product maturity, not just engineering skill."}
-  ]},
-  {label:"Day 7 — Mini-Project",tasks:[
-   {t:"Package it: memkit",h:2,d:"Extract the week into a small reusable library (write policy, read path, update logic, controls) with tests and a README. You'll import it in Week 10."}
-  ]}
- ]},
- {n:8,title:"Multi-Agent Systems",focus:"Sometimes one agent isn't enough. Usually it is. Learn both halves of that sentence.",days:[
-  {label:"Day 1 — When Multi-Agent (and When Not)",tasks:[
-   {t:"Study the architectures",h:1,d:"Supervisor, hierarchical, pipeline, handoff/swarm. LangGraph's multi-agent concepts page + Anthropic's multi-agent research-system post are the two best free reads.",u:"https://langchain-ai.github.io/langgraph/concepts/multi_agent/",ul:"multi-agent concepts"},
-   {t:"Write the honest heuristic",h:1,d:"Multi-agent earns its cost when: contexts must be isolated, specializations conflict in one prompt, or work parallelizes cleanly. Otherwise a single agent with good tools wins. Note the costs: token multiplication, compounding errors, coordination overhead.",why:"'When would you NOT use multi-agent?' is the trap question. You're now the candidate who answers it with specifics."}
-  ]},
-  {label:"Day 2 — Supervisor Pattern",tasks:[
-   {t:"Build supervisor + two workers",h:2,d:"In LangGraph: a researcher agent (search tools) and a writer agent (no tools), coordinated by a supervisor that routes and decides completion. Trace the full conversation flow between them."}
-  ]},
-  {label:"Day 3 — Context Strategy & Handoffs",tasks:[
-   {t:"Shared vs isolated context",h:2,d:"Run the same task two ways: workers see full shared history vs each gets only a task brief and returns only results. Compare tokens, speed, quality. Implement a clean handoff (transfer with a structured brief)."}
-  ]},
-  {label:"Day 4 — Subagents as Tools",tasks:[
-   {t:"The agent-as-tool pattern",h:2,d:"Wrap a whole agent as a single tool the orchestrator can call — Anthropic's preferred shape for research systems. Run 2 subagents in parallel on independent subtasks and merge results. Note how this collapses 'multi-agent' back into your Week 1 loop.",why:"Seeing that a subagent is just an expensive tool call demystifies the entire multi-agent hype cycle."}
-  ]},
-  {label:"Day 5 — Failure & Cost Realities",tasks:[
-   {t:"Break it, measure it",h:2,d:"Induce: two agents ping-ponging, a worker confidently wrong and the supervisor believing it, token blow-up on a trivial task. Add per-agent budgets and a supervisor sanity check. Extend FAILURES.md."}
-  ]},
-  {label:"Day 6 — The Comparison Study",tasks:[
-   {t:"Single vs multi, with numbers",h:2,d:"Take one task; solve with (a) single agent + tools and (b) supervisor + workers. Table: quality, latency, cost. Write a paragraph verdict.",why:"An empirical single-vs-multi comparison in your repo is exactly the evidence-based judgment hiring managers say they can't find."}
-  ]},
-  {label:"Day 7 — Consolidation",tasks:[
-   {t:"Notes + buffer",h:2,d:"Update NOTES.md with your architecture decision tree. Catch up on anything open."}
-  ]}
- ]},
- {n:9,title:"LLMOps: Tracing, Evals & Guardrails",focus:"The week that turns projects into production stories — and you into a candidate for the reliability work companies are actually hiring for.",days:[
-  {label:"Day 1 — Tracing Setup",tasks:[
-   {t:"Instrument scout with Langfuse",h:2,d:"Free cloud tier (or self-host). Add the LangGraph/OpenAI integrations; run scout; explore the trace tree: spans per node, per tool call, per LLM call, with tokens and cost attached.",u:"https://langfuse.com/docs",ul:"Langfuse docs"}
-  ]},
-  {label:"Day 2 — Read Traces Like a Profiler",tasks:[
-   {t:"Find the waste",h:2,d:"Latency waterfall: what's serial that could be parallel? Token hotspots: which prompt is bloated? Find 2 concrete optimizations, apply them, show before/after traces. Your APM instincts from web work transfer directly."}
-  ]},
-  {label:"Day 3 — Agent Evals",tasks:[
-   {t:"Outcome vs trajectory evals",h:1,d:"Two axes: did it succeed (outcome), and did it take a sane path (trajectory — right tools, no thrash, within budget). Read Langfuse's or Anthropic's eval guidance for framing."},
-   {t:"Build the eval set",h:1,d:"15 tasks for scout with expected properties (must cite ≥2 sources, must use search_documents for doc questions, must finish under N tokens). Script automated runs → results table.",why:"Part I's eval habit was your differentiator. Agent evals are that, squared — the field is desperate for people who measure."}
-  ]},
-  {label:"Day 4 — LLM-as-Judge + Regression Harness",tasks:[
-   {t:"Judge the trajectories",h:2,d:"Judge model scores each run: groundedness, efficiency, plan adherence. Wire into a single command (make evals) producing a markdown report. Run it before/after any prompt change — congratulations, you have regression testing for an agent."}
-  ]},
-  {label:"Day 5 — Guardrails",tasks:[
-   {t:"Layered defenses",h:2,d:"Input validation (length, topic), output validation (schema, citation presence), tool allowlists per task type, injection tests from Week 5 rerun as automated checks, PII scrub on memory writes. Document the layers in one diagram."}
-  ]},
-  {label:"Day 6 — Cost & Latency Engineering",tasks:[
-   {t:"Model routing + caching",h:2,d:"Route easy steps (classification, extraction) to a small/fast model, hard steps (synthesis) to a strong one; measure the cost drop on your eval set at held quality. Add prompt caching for the static system prompt if your provider supports it.",why:"'I cut cost 60% at equal eval scores via model routing' — a sentence with numbers in it is worth ten buzzwords."}
-  ]},
-  {label:"Day 7 — Buffer / Stretch",tasks:[
-   {t:"Catch up, or add failure alerting",h:2,d:"Stretch: a daily eval run + a simple failure notification (even an email to yourself). Ops-flavored icing."}
-  ]}
- ]},
- {n:10,title:"Capstone: deskmate",focus:"Everything, integrated: a multi-agent support-triage system with memory, tracing, evals, and guardrails.",days:[
-  {label:"Day 1 — Spec & Scaffold",tasks:[
-   {t:"Spec + data",h:2,d:"deskmate: support tickets arrive → triage agent classifies + routes → resolver agent answers from a KB via agentic RAG (docuchat as MCP server!) → low-confidence or sensitive cases interrupt for human approval → customer memory recalls history. Use a public support-ticket dataset or generate ~50 synthetic tickets with an LLM."}
-  ]},
-  {label:"Day 2 — Triage + Resolver Graph",tasks:[
-   {t:"Core supervisor flow",h:2,d:"Router/triage node (small model — cheap), resolver agent with KB tools, escalation path with interrupt(). Checkpointed threads per ticket."}
-  ]},
-  {label:"Day 3 — Memory + KB Integration",tasks:[
-   {t:"Wire memkit + MCP",h:2,d:"Customer memory (past tickets, preferences) via your Week 7 library; KB search via your docuchat MCP server. Both visible in traces."}
-  ]},
-  {label:"Day 4 — Guardrails + HITL Dashboard",tasks:[
-   {t:"Safety + the human seat",h:2,d:"Confidence thresholds for auto-send vs review, output validation, injection checks on ticket content, and a minimal review UI: pending escalations → approve / edit / reject."}
-  ]},
-  {label:"Day 5 — Evals + Traces in the Repo",tasks:[
-   {t:"Ship the measurement",h:2,d:"Eval set of 20 tickets with expected routes/outcomes; automated run; EVALS.md with routing accuracy, resolution quality (judge), cost per ticket — plus one before/after improvement experiment. Langfuse trace screenshots in the README."}
-  ]},
-  {label:"Day 6 — Documentation",tasks:[
-   {t:"The flagship README",h:2,d:"Problem → architecture (graph diagram) → design decisions (why supervisor, why small-model routing, memory policy) → eval results → guardrail layers → honest limitations."}
-  ]},
-  {label:"Day 7 — Phase Gate",tasks:[
-   {t:"Review, tag, explain-back",h:2,d:"Full quality pass, v1.0 tag, 5-minute recorded walkthrough. This is the project you'll open interviews with."}
-  ]}
- ]}
- ],
- capstone:{name:"deskmate — multi-agent support triage with full LLMOps",
-  blurb:"The portfolio centerpiece: a system, not a demo — routing, resolving, remembering, escalating to humans, and measuring itself.",
-  features:["Supervisor architecture: cheap-model triage → tool-using resolver → HITL escalation via interrupts","Agentic RAG over a knowledge base served by your own docuchat MCP server","Customer memory (write policy, retrieval, supersede-on-conflict) via your memkit library","Layered guardrails: confidence thresholds, output validation, injection checks, PII scrubbing","Langfuse tracing end-to-end + automated eval harness (routing accuracy, judge scores, cost per ticket)","A documented before/after improvement experiment with numbers"],
-  tree:"deskmate/\n├── backend/\n│   ├── graph.py           # supervisor + workers\n│   ├── agents/\n│   │   ├── triage.py      # small-model router\n│   │   └── resolver.py    # KB tools via MCP\n│   ├── memory/            # memkit integration\n│   ├── guardrails.py\n│   └── app.py             # API + review endpoints\n├── review-ui/             # HITL dashboard\n├── evals/\n│   ├── tickets_golden.json\n│   ├── run_evals.py\n│   └── EVALS.md\n├── tests/\n└── README.md"},
- gate:["I can design and defend a memory system: write policy, retrieval, conflict resolution, user controls","I can build supervisor multi-agent systems — and show data on when single-agent wins","I can read an agent trace like a profiler and turn it into concrete optimizations","I have automated agent evals (outcome + trajectory) and use them as regression tests","I can enumerate my guardrail layers and demonstrate an injection attack they stop","deskmate is on GitHub with traces, evals, HITL, and honest limitations"]
-},
-{
- num:4, weeksLabel:"Weeks 11–12", title:"Positioning, Advanced Interviews & Launch", hrs:"~14 hrs/week",
- goal:"Ship everything publicly, add the writing layer that separates you from other portfolios, and convert eight weeks of building into interview performance for mid-level AI engineer roles.",
- weeks:[
- {n:11,title:"Deploy, Publish, Differentiate",focus:"Public URLs, public writing, public code — the compounding assets.",days:[
-  {label:"Day 1 — Deploy",tasks:[
-   {t:"Ship scout and deskmate",h:2,d:"Docker → HF Spaces/Render (Part I muscle memory). Demo mode with sample data so visitors need no setup; env-based API keys; smoke-test from another device."}
-  ]},
-  {label:"Day 2 — Demo Assets",tasks:[
-   {t:"GIFs that tell the story",h:2,d:"deskmate: a ticket flowing triage → resolution → human approval. scout: plan approval → live step progress → cited report. 30 seconds each, top of each README."}
-  ]},
-  {label:"Day 3 — Technical Blog Post #1",tasks:[
-   {t:"Write 'What I learned evaluating AI agents'",h:2,d:"800–1200 words on dev.to or Medium: your eval approach, one failure trace, one before/after number. Concrete beats clever.",why:"Writing is the Pareto move of Phase 4: one good post outperforms fifty applications at getting recruiters to come to YOU."}
-  ]},
-  {label:"Day 4 — Fine-Tuning Literacy Day",tasks:[
-   {t:"When to fine-tune (not how)",h:1.5,d:"One focused session: prompting → RAG → fine-tuning decision ladder; what LoRA is (concept only); what fine-tuning fixes (format, style, narrow tasks) vs doesn't (new knowledge — that's RAG). A recent 'RAG vs fine-tuning' talk + a decision-framework read covers it."},
-   {t:"Write your 90-second answer",h:0.5,d:"'When would you fine-tune instead of RAG?' Draft, refine, rehearse aloud. This is a top-5 interview question and one literacy day fully arms it.",why:"Pareto in action: 2 hours of literacy covers 95% of how fine-tuning appears in application-engineer interviews."}
-  ]},
-  {label:"Day 5 — Portfolio 2.0 Sweep",tasks:[
-   {t:"Update the shop window",h:2,d:"Profile README v2: pin deskmate, scout, the MCP server; update one-liners; retire crypto-pulse from pins. Consistent README format, topic tags (agents, langgraph, mcp, llmops), live links everywhere."}
-  ]},
-  {label:"Day 6 — Blog Post #2 or OSS",tasks:[
-   {t:"Second public artifact",h:2,d:"Either post #2 ('Building an MCP server: what the docs don't tell you') or an open-source contribution in the agent/MCP ecosystem. Cross-post both pieces to LinkedIn with a short native intro."}
-  ]},
-  {label:"Day 7 — CV & LinkedIn v2",tasks:[
-   {t:"Reposition",h:2,d:"Headline: 'AI Engineer — agents, RAG, LLMOps'. Project bullets carry numbers from EVALS.md ('routing accuracy 92%', 'cost per ticket down 60% via model routing'). Featured: both posts + live demos."}
-  ]}
- ]},
- {n:12,title:"Interview Conversion & Launch",focus:"From builder to hire.",days:[
-  {label:"Day 1 — Advanced Q&A Bank",tasks:[
-   {t:"Write + rehearse 20 answers",h:2,d:"Agents vs workflows (your decision rule); when multi-agent and when not (your comparison data); what MCP solves; memory design (write policy!); how you eval agents; prompt injection + your mitigations; cost control levers; LangGraph vs raw loops; RAG vs fine-tuning. 60–90 seconds each, aloud, citing your projects."}
-  ]},
-  {label:"Day 2 — Agent System Design",tasks:[
-   {t:"Flagship: 'Design an AI customer-support agent'",h:1.5,d:"You BUILT this — now practice presenting it in 35 minutes: requirements → workflow-vs-agent decision → architecture → memory → guardrails → evals → cost → rollout (shadow mode → HITL → autonomy thresholds). Whiteboard twice."},
-   {t:"Variant",h:0.5,d:"'Design an agent that automates a business workflow (e.g. invoice processing)' — same skeleton, heavier HITL and audit requirements."}
-  ]},
-  {label:"Day 3 — Mock Interview",tasks:[
-   {t:"Full agent-focused mock",h:1.5,d:"AI interviewer prompt: senior AI engineer, mid-level agentic role, one question at a time, probe hard, harsh feedback. 45 min + review."},
-   {t:"Weak-spot log",h:0.5,d:"Every stumble → a note + a scheduled re-drill on Days 4–5."}
-  ]},
-  {label:"Day 4 — Timed Coding Drills",tasks:[
-   {t:"Three from scratch, timed",h:2,d:"(1) the agent loop with budgets; (2) a memory write policy (extract → dedupe → supersede); (3) a supervisor routing function with structured output. No peeking at your repos."}
-  ]},
-  {label:"Day 5 — Stories & Negotiation",tasks:[
-   {t:"STAR stories v2",h:1.5,d:"Refresh with Part II material: the injection you caught, the single-vs-multi study, the cost-routing win, the failure catalogue. Lead with evidence."},
-   {t:"Negotiation basics",h:0.5,d:"One good read on offer negotiation; write your number and your walk-away. You're switching fields, not discounting yourself — the portfolio says mid-level."}
-  ]},
-  {label:"Day 6 — Application Sprint",tasks:[
-   {t:"Apply to 12+ roles",h:2,d:"AI Engineer, LLM Engineer, Agent Engineer, Applied AI, Forward-Deployed Engineer. Tailor top 3 with a line about their product + a relevant repo link. Message 3 humans (referrals convert ~10× cold applies)."}
-  ]},
-  {label:"Day 7 — Retro & Beyond",tasks:[
-   {t:"Continuation plan",h:1,d:"Next 4 weeks: 8 applications/week, weekly eval-run + repo maintenance, one exploration track (voice agents, computer use, or fine-tuning hands-on — now you're ready to choose)."},
-   {t:"Celebrate — mandatory",h:0,d:"Twenty-four weeks total. From zero Python to multi-agent systems with eval harnesses and public writing. Very few people finish plans like this. You did. Say it out loud."}
-  ]}
- ]}
- ],
- capstone:{name:"Portfolio 2.0 + public voice",
-  blurb:"The compounding assets: deployed systems, published thinking, and interview answers backed by evidence you generated.",
-  features:["scout and deskmate live at public URLs with demo modes and GIFs","Your MCP server published as a standalone, documented repo","Two technical blog posts cross-posted to LinkedIn","CV/LinkedIn repositioned at mid-level with metrics from your own evals","20 rehearsed advanced answers + 2 practiced agent system designs"],
-  tree:null},
- gate:["Both Part II apps deployed and smoke-tested from another device","Two public technical posts live, linked from LinkedIn Featured","Profile README v2: deskmate, scout, MCP server pinned with live links","20 advanced answers rehearsed aloud; agent system design practiced twice","One full mock done, weak spots re-drilled; 12+ applications out with 3 human referrals attempted"]
-}
-]};
-
-const FINAL = [
- {h:"Agentic Engineering",items:["I can build the tool-use round-trip and agent loop from scratch, with budgets and guards","I can implement all five workflow patterns and articulate my workflow-vs-agent decision rule","I'm productive in LangGraph: state, conditional edges, checkpointers, interrupts, streaming, subgraphs","I've built and published an MCP server and wired agents to discover tools at runtime","I can design memory systems: write policy, retrieval, conflict resolution, user controls","I can build supervisor multi-agent systems — and show data on when NOT to"]},
- {h:"Production / LLMOps",items:["Every flagship project is traced end-to-end (Langfuse) and I can read traces like a profiler","I run automated agent evals (outcome + trajectory + LLM-as-judge) as regression tests","I've red-teamed my own agents for prompt injection and shipped layered guardrails","I've cut cost with model routing / caching and can quote the numbers","I know when to fine-tune vs RAG vs prompt — and can defend it in 90 seconds"]},
- {h:"Portfolio 2.0",items:["deskmate deployed: multi-agent + memory + HITL + evals — the flagship","scout deployed: planning agent + MCP + streaming + budgets","MCP server published as a standalone repo","Two technical blog posts published and cross-posted","Profile README v2 with consistent, tagged, live-linked repos"]},
- {h:"Interview & Launch",items:["20 advanced Q&A rehearsed aloud with project evidence","Agent system design practiced twice on a whiteboard (support agent + workflow-automation variant)","Timed drills done: agent loop, memory write policy, supervisor routing","STAR stories v2 written; negotiation number set","12+ applications submitted; 3 referral conversations attempted"]},
- {h:"Narrative",items:["My 60-second pitch has evolved: 'I ship reliable LLM systems — RAG, agents, and the evals and guardrails that make them production-grade'","Every claim in that pitch points to a public repo, trace, number, or post I can pull up on the spot"]}
-];
-
-
-/* ================= APP ================= */
-const $ = s => document.querySelector(s);
-const esc = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-
-/* ---- state + persistence ---- */
-const KEY = "ai-roadmap-part2-v1";
-let state = { start:"", done:{}, notes:{}, closed:{} };
-let memoryOnly = false;
-
-async function loadState(){
-  try{
-    if(window.storage && window.storage.get){
-      try{
-        const r = await window.storage.get(KEY);
-        if(r && r.value) state = Object.assign(state, JSON.parse(r.value));
-        return;
-      }catch(e){ /* key doesn't exist yet — fine */ return; }
-    }
-    memoryOnly = true;
-  }catch(e){ memoryOnly = true; }
-}
-let saveT = null;
-function saveState(){
-  clearTimeout(saveT);
-  saveT = setTimeout(async ()=>{
-    const note = $("#save-note");
-    try{
-      if(window.storage && window.storage.set){
-        await window.storage.set(KEY, JSON.stringify(state));
-        note.textContent = "saved ✓";
-      }else{
-        note.textContent = "session only — use Export";
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beyond RAG — Agentic Engineering Tracker (Part II)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f6f7f4;
+        --card: #ffffff;
+        --ink: #1b2431;
+        --ink-soft: #5b6472;
+        --ink-faint: #8b93a1;
+        --line: #dde0da;
+        --cobalt: #6929c4;
+        --cobalt-soft: #f1e8fb;
+        --done: #158a5c;
+        --done-soft: #e4f3ec;
+        --warn: #b3560e;
+        --warn-soft: #fdf0e4;
+        --radius: 10px;
       }
-    }catch(e){ note.textContent = "session only — use Export"; }
-    setTimeout(()=>{ note.textContent=""; }, 2200);
-  }, 350);
-}
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+      body {
+        font-family: "Archivo", sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+        background-image: linear-gradient(
+            rgba(27, 36, 49, 0.045) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(27, 36, 49, 0.045) 1px, transparent 1px);
+        background-size: 28px 28px;
+        line-height: 1.5;
+      }
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 0 20px 96px;
+      }
+      a {
+        color: var(--cobalt);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(105, 41, 196, 0.3);
+      }
+      a:hover {
+        border-bottom-color: var(--cobalt);
+      }
+      button {
+        font-family: inherit;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--cobalt);
+        outline-offset: 2px;
+      }
 
-/* ---- build task index ---- */
-const TASKS = []; // {id, h, phase, week}
-DATA.phases.forEach(p => p.weeks.forEach(w => w.days.forEach((d,di) => d.tasks.forEach((t,ti)=>{
-  t.id = "p"+p.num+"w"+w.n+"d"+di+"t"+ti;
-  TASKS.push({id:t.id, h:t.h||0, phase:p.num, week:w.n});
-}))));
-DATA.phases.forEach(p => p.gate.forEach((g,i)=> TASKS.push({id:"gate"+p.num+"i"+i, h:0, phase:p.num, week:p.weeks[p.weeks.length-1].n, gate:true})));
-FINAL.forEach((g,gi)=> g.items.forEach((it,ii)=> TASKS.push({id:"final"+gi+"i"+ii, h:0, phase:5, week:12, gate:true})));
-const TOTAL_HRS = TASKS.reduce((a,t)=>a+t.h,0);
+      /* ---------- header ---------- */
+      header {
+        padding: 44px 0 20px;
+      }
+      .eyebrow {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--cobalt);
+        margin-bottom: 10px;
+      }
+      h1 {
+        font-weight: 900;
+        font-size: clamp(28px, 5vw, 44px);
+        line-height: 1.04;
+        letter-spacing: -0.02em;
+        max-width: 640px;
+      }
+      h1 .thin {
+        font-weight: 400;
+        color: var(--ink-soft);
+      }
+      .sub {
+        margin-top: 12px;
+        max-width: 600px;
+        color: var(--ink-soft);
+        font-size: 15px;
+      }
 
-/* ---- render ---- */
-function taskHTML(t){
-  const done = !!state.done[t.id];
-  const link = t.u ? ' <a href="'+esc(t.u)+'" target="_blank" rel="noopener">'+esc(t.ul||"resource")+' ↗</a>' : "";
-  const why = t.why ? '<div class="why"><b>Why</b> '+esc(t.why)+'</div>' : "";
-  const hrs = t.h ? '<span class="hrs">~'+t.h+'h</span>' : "";
-  return '<div class="task'+(done?" checked":"")+'" data-tid="'+t.id+'">'
-    +'<input type="checkbox" id="'+t.id+'" '+(done?"checked":"")+'>'
-    +'<div><label class="tt" for="'+t.id+'">'+esc(t.t)+hrs+'</label>'
-    +'<div class="td">'+esc(t.d)+link+'</div>'+why+'</div></div>';
-}
-function gateItemHTML(id, text){
-  const done = !!state.done[id];
-  return '<div class="task'+(done?" checked":"")+'" data-tid="'+id+'">'
-    +'<input type="checkbox" id="'+id+'" '+(done?"checked":"")+'>'
-    +'<div><label class="tt" for="'+id+'">'+esc(text)+'</label></div></div>';
-}
+      /* ---------- control deck ---------- */
+      .deck {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        margin-top: 26px;
+        box-shadow: 0 1px 0 rgba(27, 36, 49, 0.04);
+      }
+      .deck-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+      .stat {
+        min-width: 96px;
+      }
+      .stat .num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .stat .num small {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink-faint);
+      }
+      .stat .lbl {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin-top: 5px;
+      }
+      .startdate label {
+        display: block;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin-bottom: 5px;
+      }
+      .startdate input {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 14px;
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      .pace {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        padding: 7px 12px;
+        border-radius: 6px;
+        background: var(--cobalt-soft);
+        color: var(--cobalt);
+        white-space: nowrap;
+      }
+      .pace.behind {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .pace.ahead {
+        background: var(--done-soft);
+        color: var(--done);
+      }
 
-function render(){
-  const app = $("#app");
-  let html = "";
-  DATA.phases.forEach(p=>{
-    const closed = state.closed["phase"+p.num] ? " closed" : "";
-    html += '<section class="phase'+closed+'" id="phase'+p.num+'">'
-      +'<button class="phead" data-toggle="phase'+p.num+'"><span class="pnum">PHASE '+p.num+' · '+esc(p.weeksLabel)+'</span>'
-      +'<span><h2>'+esc(p.title)+'</h2><span class="pgoal">'+esc(p.goal)+'</span></span>'
-      +'<span class="pright"><span class="ppct" id="ppct'+p.num+'">0%</span><div class="phrs">'+esc(p.hrs)+'</div></span></button>'
-      +'<div class="pbody">';
-    p.weeks.forEach(w=>{
-      const wc = state.closed["week"+w.n] ? " closed" : "";
-      html += '<div class="week'+wc+'" id="week'+w.n+'">'
-        +'<button class="whead" data-toggle="week'+w.n+'"><span class="wtag" id="wtag'+w.n+'">W'+w.n+'</span>'
-        +'<h3>'+esc(w.title)+'<span class="wfocus">'+esc(w.focus)+'</span></h3>'
-        +'<span class="wpct" id="wpct'+w.n+'"></span><span class="chev"></span></button>'
-        +'<div class="wbody"><div class="wbar"><i id="wbar'+w.n+'"></i></div>';
-      w.days.forEach(d=>{
-        html += '<div class="day">'+esc(d.label)+'</div>';
-        d.tasks.forEach(t=>{ html += taskHTML(t); });
+      /* overall bar */
+      .obar {
+        margin-top: 16px;
+        height: 10px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .obar > i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--cobalt);
+        border-radius: 99px;
+        transition: width 0.35s ease;
+      }
+
+      /* ---------- trajectory strip (signature) ---------- */
+      .strip-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin: 30px 0 10px;
+      }
+      .strip-title .eyebrow {
+        margin: 0;
+      }
+      .strip-hint {
+        font-size: 12px;
+        color: var(--ink-faint);
+      }
+      .strip {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 6px;
+      }
+      .wk {
+        position: relative;
+        height: 74px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        overflow: hidden;
+        cursor: pointer;
+        padding: 0;
+        text-align: center;
+      }
+      .wk .fill {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 0;
+        background: var(--cobalt-soft);
+        transition: height 0.35s ease;
+      }
+      .wk.full .fill {
+        background: var(--done-soft);
+      }
+      .wk .wl {
+        position: absolute;
+        top: 6px;
+        left: 0;
+        right: 0;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--ink-faint);
+      }
+      .wk .wp {
+        position: absolute;
+        bottom: 6px;
+        left: 0;
+        right: 0;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .wk.full .wp {
+        color: var(--done);
+      }
+      .wk.now {
+        border-color: var(--cobalt);
+        box-shadow: 0 0 0 1px var(--cobalt);
+      }
+      .wk.now::after {
+        content: "▲ NOW";
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: -1px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 8px;
+        letter-spacing: 0.08em;
+        color: #fff;
+        background: var(--cobalt);
+        padding: 1px 5px;
+        border-radius: 4px 4px 0 0;
+        bottom: 0;
+      }
+      @media (max-width: 640px) {
+        .strip {
+          grid-template-columns: repeat(6, 1fr);
+        }
+      }
+
+      /* ---------- toolbar ---------- */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 26px 0 8px;
+        align-items: center;
+      }
+      .tbtn {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        padding: 7px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--card);
+        color: var(--ink-soft);
+      }
+      .tbtn:hover {
+        border-color: var(--ink-faint);
+        color: var(--ink);
+      }
+      .tbtn.active {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #fff;
+      }
+      .toolbar .spacer {
+        flex: 1;
+      }
+      .save-note {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--ink-faint);
+      }
+
+      /* ---------- phases ---------- */
+      .phase {
+        margin-top: 34px;
+      }
+      .phead {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        background: var(--ink);
+        color: #fff;
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        cursor: pointer;
+        border: none;
+        width: 100%;
+        text-align: left;
+      }
+      .pnum {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 5px;
+        padding: 3px 8px;
+        margin-top: 3px;
+        white-space: nowrap;
+      }
+      .phead h2 {
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .phead .pgoal {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.72);
+        margin-top: 4px;
+        font-weight: 400;
+      }
+      .phead .pright {
+        margin-left: auto;
+        text-align: right;
+        min-width: 86px;
+      }
+      .phead .ppct {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .phead .phrs {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.6);
+        margin-top: 2px;
+      }
+      .pbody {
+        padding-top: 6px;
+      }
+      .phase.closed .pbody {
+        display: none;
+      }
+
+      /* ---------- weeks ---------- */
+      .week {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        margin-top: 12px;
+        overflow: hidden;
+      }
+      .week.current {
+        border-color: var(--cobalt);
+      }
+      .whead {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        background: none;
+        border: none;
+        padding: 14px 18px;
+        text-align: left;
+      }
+      .wtag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--cobalt);
+        background: var(--cobalt-soft);
+        padding: 3px 8px;
+        border-radius: 5px;
+        white-space: nowrap;
+      }
+      .week.done-week .wtag {
+        color: var(--done);
+        background: var(--done-soft);
+      }
+      .whead h3 {
+        font-size: 15px;
+        font-weight: 600;
+        flex: 1;
+      }
+      .whead .wfocus {
+        display: block;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        font-weight: 400;
+        margin-top: 2px;
+      }
+      .wpct {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--ink-faint);
+        white-space: nowrap;
+      }
+      .chev {
+        width: 9px;
+        height: 9px;
+        border-right: 2px solid var(--ink-faint);
+        border-bottom: 2px solid var(--ink-faint);
+        transform: rotate(45deg);
+        transition: transform 0.2s;
+        flex-shrink: 0;
+      }
+      .week.closed .chev {
+        transform: rotate(-45deg);
+      }
+      .wbody {
+        border-top: 1px solid var(--line);
+        padding: 6px 18px 16px;
+      }
+      .week.closed .wbody {
+        display: none;
+      }
+      .wbar {
+        height: 4px;
+        background: var(--paper);
+        border-radius: 99px;
+        margin: 10px 0 4px;
+        overflow: hidden;
+      }
+      .wbar > i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--cobalt);
+        transition: width 0.3s;
+      }
+      .week.done-week .wbar > i {
+        background: var(--done);
+      }
+
+      /* days & tasks */
+      .day {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin: 16px 0 6px;
+        padding-bottom: 4px;
+        border-bottom: 1px dashed var(--line);
+      }
+      .task {
+        display: flex;
+        gap: 12px;
+        padding: 9px 6px;
+        border-radius: 8px;
+        align-items: flex-start;
+      }
+      .task:hover {
+        background: var(--paper);
+      }
+      .task input {
+        margin-top: 3px;
+        width: 17px;
+        height: 17px;
+        accent-color: var(--done);
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+      .task .tt {
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .task .td {
+        font-size: 13px;
+        color: var(--ink-soft);
+        margin-top: 2px;
+      }
+      .task .td a {
+        font-size: 12.5px;
+      }
+      .task.checked .tt {
+        color: var(--ink-faint);
+        text-decoration: line-through;
+        text-decoration-color: rgba(27, 36, 49, 0.35);
+      }
+      .task.checked .td {
+        color: var(--ink-faint);
+      }
+      .hrs {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--cobalt);
+        background: var(--cobalt-soft);
+        border-radius: 4px;
+        padding: 1px 6px;
+        margin-left: 8px;
+        white-space: nowrap;
+        vertical-align: 1px;
+      }
+      .task.checked .hrs {
+        color: var(--ink-faint);
+        background: var(--paper);
+      }
+      .why {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        background: var(--paper);
+        border-left: 3px solid var(--cobalt);
+        padding: 6px 10px;
+        border-radius: 0 6px 6px 0;
+        margin-top: 5px;
+      }
+      .why b {
+        color: var(--cobalt);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+
+      /* notes */
+      .wnotes {
+        margin-top: 14px;
+      }
+      .wnotes textarea {
+        width: 100%;
+        min-height: 54px;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+        padding: 9px 11px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--ink);
+        resize: vertical;
+      }
+      .wnotes textarea:focus {
+        border-style: solid;
+        border-color: var(--cobalt);
+        outline: none;
+      }
+      .wnotes label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      /* gate & capstone */
+      .gate {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--done);
+        border-radius: var(--radius);
+        margin-top: 12px;
+        padding: 16px 18px;
+      }
+      .gate h4,
+      .cap h4 {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .gate h4 {
+        color: var(--done);
+      }
+      .cap {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--cobalt);
+        border-radius: var(--radius);
+        margin-top: 12px;
+        padding: 16px 18px;
+      }
+      .cap h4 {
+        color: var(--cobalt);
+      }
+      .cap .cname {
+        font-weight: 800;
+        font-size: 16px;
+        margin-bottom: 4px;
+      }
+      .cap p {
+        font-size: 13.5px;
+        color: var(--ink-soft);
+        margin-bottom: 8px;
+      }
+      .cap ul {
+        margin: 0 0 4px 18px;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+      }
+      .cap li {
+        margin: 3px 0;
+      }
+      pre {
+        background: #0f1420;
+        color: #d8deea;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11.5px;
+        line-height: 1.55;
+        border-radius: 8px;
+        padding: 14px 16px;
+        overflow-x: auto;
+        margin-top: 10px;
+      }
+
+      /* final checklist */
+      .final {
+        margin-top: 40px;
+      }
+      .final .fhead {
+        background: var(--done);
+        color: #fff;
+        border-radius: var(--radius);
+        padding: 18px 20px;
+      }
+      .final .fhead h2 {
+        font-size: 19px;
+        font-weight: 800;
+      }
+      .final .fhead p {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.8);
+        margin-top: 3px;
+      }
+      .fgroup {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        margin-top: 12px;
+        padding: 14px 18px;
+      }
+      .fgroup h4 {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        margin-bottom: 6px;
+      }
+
+      /* howto */
+      .howto {
+        background: var(--cobalt-soft);
+        border: 1px solid rgba(105, 41, 196, 0.25);
+        border-radius: var(--radius);
+        padding: 14px 18px;
+        margin-top: 18px;
+        font-size: 13.5px;
+        color: var(--ink);
+      }
+      .howto b {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--cobalt);
+        display: block;
+        margin-bottom: 5px;
+      }
+
+      footer {
+        margin-top: 56px;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--ink-faint);
+      }
+      @media (max-width: 560px) {
+        .deck-row {
+          gap: 14px;
+        }
+        .phead {
+          flex-wrap: wrap;
+        }
+        .phead .pright {
+          margin-left: 0;
+          text-align: left;
+        }
+      }
+      .home-nav {
+        padding: 0.75rem 0 0.5rem;
+      }
+      .home-nav a {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        text-decoration: none;
+        opacity: 0.65;
+        transition: opacity 0.15s;
+        border-bottom: none;
+      }
+      .home-nav a:hover {
+        opacity: 1;
+      }
+
+      /* ---- floating home + top nav ---- */
+      #fab-nav {
+        position: fixed;
+        bottom: 26px;
+        right: 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        z-index: 9999;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.22s ease, transform 0.22s ease;
+        pointer-events: none;
+      }
+      #fab-nav.fab-show {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .fab-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 9px 20px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink-soft);
+        cursor: pointer;
+        text-decoration: none !important;
+        border-bottom: none !important;
+        box-shadow: 0 2px 14px rgba(27, 36, 49, 0.08);
+        transition: background 0.15s, color 0.15s, border-color 0.15s,
+          box-shadow 0.15s;
+        white-space: nowrap;
+      }
+      .fab-btn:hover,
+      .fab-btn:focus-visible {
+        color: var(--cobalt);
+        border-color: var(--cobalt);
+        background: var(--cobalt-soft);
+        box-shadow: 0 4px 18px rgba(39, 67, 230, 0.12);
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav class="home-nav"><a href="index.html">← Home</a></nav>
+      <header>
+        <div class="eyebrow">
+          Part II // Beyond RAG // 12 weeks // 2 hrs/day
+        </div>
+        <h1>
+          Beyond RAG<br />Agentic Engineering <span class="thin">Part II</span>
+        </h1>
+        <p class="sub">
+          RAG answers questions. Agents get things done: they choose tools, take
+          multi-step actions, remember, recover from errors — and someone has to
+          make that reliable in production. That someone is the role this plan
+          trains you for. Same rules as Part I: 2 hrs/day, everything hands-on,
+          everything shippable.
+        </p>
+      </header>
+
+      <div class="deck">
+        <div class="deck-row">
+          <div class="stat">
+            <div class="num" id="s-pct">0<small>%</small></div>
+            <div class="lbl">Overall</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="s-tasks">0<small>/0</small></div>
+            <div class="lbl">Tasks done</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="s-hrs">0<small>h</small></div>
+            <div class="lbl">Hours banked</div>
+          </div>
+          <div class="startdate">
+            <label for="start">Start date</label
+            ><input type="date" id="start" />
+          </div>
+          <div class="pace" id="pace">Set a start date to track pace</div>
+        </div>
+        <div class="obar"><i id="obar-fill"></i></div>
+      </div>
+
+      <div class="strip-title">
+        <div class="eyebrow">Trajectory — Weeks 1–12</div>
+        <div class="strip-hint">Click a week to jump to it</div>
+      </div>
+      <div class="strip" id="strip"></div>
+
+      <div class="howto">
+        <b>How to use</b>
+        Tick tasks as you finish them — progress saves automatically. The ▲ NOW
+        marker follows your start date. Each week has a notes field for wins,
+        blockers, and questions to carry into the next session. Use Export
+        before switching devices; Import to restore. Prerequisite: Part I (or
+        equivalent — you can build a RAG app and a FastAPI backend).
+      </div>
+
+      <div class="howto" style="margin-top: 12px">
+        <b>The Pareto cut — what "beyond RAG" actually means for jobs</b>
+        <span style="display: block; margin-bottom: 6px"
+          >The 20% that gets you hired:
+          <strong>tool use &amp; the agent loop</strong> (the atomic unit of
+          everything),
+          <strong>workflow patterns vs autonomous agents</strong> (knowing when
+          NOT to build an agent is senior signal),
+          <strong>LangGraph</strong> (the de-facto orchestration standard),
+          <strong>MCP</strong> (the tool-integration standard),
+          <strong>memory systems</strong>,
+          <strong>multi-agent orchestration</strong>, and
+          <strong>LLMOps</strong> — tracing, agent evals, guardrails, cost
+          control. Production reliability is where the actual jobs are.</span
+        >
+        <span style="display: block; color: var(--ink-soft)"
+          >Deliberately deferred: fine-tuning execution (you'll learn WHEN, not
+          HOW — one literacy day covers the interview), RLHF/training infra,
+          GPU/CUDA, Kubernetes, voice &amp; realtime, computer-use agents. All
+          real, none required for LLM application engineer roles, all learnable
+          later on the job.</span
+        >
+      </div>
+
+      <div class="toolbar">
+        <button class="tbtn" id="btn-remaining">Show remaining only</button>
+        <button class="tbtn" id="btn-collapse">Collapse all</button>
+        <button class="tbtn" id="btn-now">Jump to current week</button>
+        <span class="spacer"></span>
+        <button class="tbtn" id="btn-export">Export progress</button>
+        <button class="tbtn" id="btn-import">Import</button>
+        <input type="file" id="import-file" accept=".json" hidden />
+        <span class="save-note" id="save-note"></span>
+      </div>
+
+      <main id="app"></main>
+
+      <footer>
+        Workflows where you can, agents where you must. Cut scope, not the
+        habit.
+      </footer>
+    </div>
+    <script>
+      /* ================= DATA ================= */
+      const DATA = {
+        phases: [
+          {
+            num: 1,
+            weeksLabel: "Weeks 1–2",
+            title: "Tool Use & the Agent Loop",
+            hrs: "~14 hrs/week",
+            goal: "Master function calling from scratch and build the agent loop — the atomic unit of every agentic system. No frameworks yet: you'll be able to explain what LangGraph does under the hood because you built it first.",
+            weeks: [
+              {
+                n: 1,
+                title: "Function Calling From Scratch",
+                focus:
+                  "The LLM emits intent as JSON; YOUR code executes it. Everything agentic is built on this handshake.",
+                days: [
+                  {
+                    label: "Day 1 — What Tool Use Actually Is",
+                    tasks: [
+                      {
+                        t: "Read the tool-use docs, actively",
+                        h: 1,
+                        d: "Read Anthropic's tool-use guide end-to-end (OpenAI's function-calling guide covers the same concept). Key insight: the model never executes anything — it returns a structured request; your code runs it and sends the result back.",
+                        u: "https://docs.anthropic.com/en/docs/build-with-claude/tool-use",
+                        ul: "Anthropic tool use",
+                      },
+                      {
+                        t: "Draw the round-trip",
+                        h: 0.5,
+                        d: "Sketch: user msg → model → tool_use block (name + args JSON) → your code executes → tool_result → model → final answer. This diagram is to agents what the RAG pipeline diagram was to Part I.",
+                        why: "docuchat's retrieval was a hardcoded step. Tool use makes the model DECIDE when to retrieve. That single shift is the whole agentic turn.",
+                      },
+                      {
+                        t: "Define your first tool schema",
+                        h: 0.5,
+                        d: "Write a JSON schema for calculator(expression: str) by hand: name, description, input_schema. Don't call it yet — just get the shape right.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — First Real Tool Call",
+                    tasks: [
+                      {
+                        t: "Execute the full round-trip",
+                        h: 1.5,
+                        d: "Give the model your calculator tool. Ask a maths question, detect the tool_use block in the response, execute it in Python, send back a tool_result, print the final answer.",
+                        why: "This ~40-line script is the seed of every agent you will ever build.",
+                      },
+                      {
+                        t: "Add a second tool",
+                        h: 0.5,
+                        d: "Add get_weather(city) using Open-Meteo from Part I. Ask a question needing both tools; watch the model sequence them.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — The Agent Loop v0",
+                    tasks: [
+                      {
+                        t: "Build the while-loop",
+                        h: 1.5,
+                        d: "Wrap the round-trip in a loop: while the response contains tool calls → execute all → append results → call again. Exit when the model answers in plain text.",
+                        why: "'An agent is an LLM calling tools in a loop until done.' You just built the sentence every interviewer wants to hear you unpack.",
+                      },
+                      {
+                        t: "Add loop guards",
+                        h: 0.5,
+                        d: "Max iterations (e.g. 8), a token/cost budget per run, and a clear 'budget exceeded' exit message. Agents without guards run away with your API bill.",
+                      },
+                    ],
+                  },
+                  {
+                    label:
+                      "Day 4 — Tool Choice, Parallel Calls & Error Results",
+                    tasks: [
+                      {
+                        t: "Four tools, free choice",
+                        h: 1,
+                        d: "Register calculator, weather, current-time, and a fake search tool. Ask varied questions; log which tools the model picks and why (inspect its text). Try a question needing zero tools.",
+                      },
+                      {
+                        t: "Handle parallel calls and failures",
+                        h: 1,
+                        d: "Handle responses containing multiple tool_use blocks (execute all, return all results). Then make one tool raise: return the error message as the tool_result and watch the model recover or route around it.",
+                        why: "Feeding errors back instead of crashing is the difference between a demo and a system. Interviewers probe exactly this.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Tool Design Craft",
+                    tasks: [
+                      {
+                        t: "Auto-generate schemas from Pydantic",
+                        h: 1,
+                        d: "Define tool inputs as Pydantic models; generate JSON schemas from them (model_json_schema()). One source of truth for validation AND the model-facing schema — same trick FastAPI uses.",
+                      },
+                      {
+                        t: "Rewrite your tool descriptions like docs for a junior dev",
+                        h: 1,
+                        d: "The description is a prompt. Rewrite all four: what it does, when to use it, when NOT to, what the args mean, example values. A/B test a vague vs precise description on 5 questions and record the difference.",
+                        why: "'Tool descriptions are prompts' is a compact senior insight. The A/B result gives you evidence to cite.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Control & Safety Primitives",
+                    tasks: [
+                      {
+                        t: "Forced and blocked tool choice",
+                        h: 1,
+                        d: "Use tool_choice to force a specific tool, force any-tool, and disable tools. Note when each is useful (e.g. forcing a structured-extraction tool = guaranteed JSON).",
+                      },
+                      {
+                        t: "Confirmation gate for dangerous tools",
+                        h: 1,
+                        d: "Add delete_file(path) (operating on a sandbox dir). Mark it destructive in your registry; before executing, require y/n from the user. This is human-in-the-loop v0.",
+                        why: "HITL for irreversible actions comes up in every agent design interview. You now have a working reference implementation.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Weekly Mini-Project",
+                    tasks: [
+                      {
+                        t: "Mini-project: tool-loop chat CLI",
+                        h: 2,
+                        d: "Package the week: chat CLI with the agent loop, 5 registered tools, loop guards, confirmation gates, and a --trace flag printing every tool call + args + result. Push to GitHub.",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 2,
+                title: "Workflow Patterns + Capstone: toolsmith",
+                focus:
+                  "Anthropic's agent patterns — then ship a tool-using data assistant.",
+                days: [
+                  {
+                    label: "Day 1 — The Essay",
+                    tasks: [
+                      {
+                        t: "Read 'Building Effective Agents' (Anthropic)",
+                        h: 1,
+                        d: "THE reference text of the field. Note the core distinction: workflows (code orchestrates LLM steps along fixed paths) vs agents (the LLM directs its own path).",
+                        u: "https://www.anthropic.com/research/building-effective-agents",
+                        ul: "Building Effective Agents",
+                      },
+                      {
+                        t: "Write the decision rule",
+                        h: 1,
+                        d: "In your own words: when is a workflow enough, and what justifies agent autonomy? Draft a 5-question checklist you'd apply to any feature request.",
+                        why: "'Most problems don't need an agent' — said with reasons — is one of the strongest senior signals you can send in an interview.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Prompt Chaining & Routing",
+                    tasks: [
+                      {
+                        t: "Implement prompt chaining",
+                        h: 1,
+                        d: "Three fixed LLM steps with a gate: outline a post → check outline meets criteria (code gate) → write the post. Plain Python, no framework.",
+                      },
+                      {
+                        t: "Implement routing",
+                        h: 1,
+                        d: "Classifier LLM call routes an incoming message to one of three specialized handlers (refund / tech-support / general), each with its own prompt. Test with 6 messages.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Parallelization & Orchestrator-Workers",
+                    tasks: [
+                      {
+                        t: "Implement parallelization",
+                        h: 1,
+                        d: "Run 3 LLM calls concurrently with asyncio.gather (Part I muscle memory): e.g. score a document on accuracy, tone, and completeness in parallel, then aggregate.",
+                      },
+                      {
+                        t: "Implement a mini orchestrator-worker",
+                        h: 1,
+                        d: "Orchestrator LLM breaks a task into subtasks (as JSON), workers execute each, orchestrator synthesizes. Keep it small — the shape matters, not the scale.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Days 4–6 — Capstone Build: toolsmith",
+                    tasks: [
+                      {
+                        t: "Day 4: Scaffold + tool registry",
+                        h: 2,
+                        d: "See capstone card. Repo, registry module (register tools with schema + handler + danger flag), agent loop imported from Week 1, SQLite sample database (e.g. a sales dataset).",
+                      },
+                      {
+                        t: "Day 5: Real tools",
+                        h: 2,
+                        d: "query_db(sql) with read-only enforcement + row limits, describe_schema(), calculator, save_report(filename, content) behind a confirmation gate. Feed SQL errors back as tool results so the agent self-corrects its queries.",
+                        why: "An agent that recovers from its own bad SQL is a genuinely impressive demo — and it's just error-results + the loop.",
+                      },
+                      {
+                        t: "Day 6: Trace + polish",
+                        h: 2,
+                        d: "Structured JSONL trace of every step (model text, tool calls, args, results, tokens, cost), a --replay command that pretty-prints a past run, README with a demo transcript.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Review & Phase Gate",
+                    tasks: [
+                      {
+                        t: "Self-review + tag v1.0",
+                        h: 1,
+                        d: "Type hints, docstrings, ruff, README, tag. You know this drill.",
+                      },
+                      {
+                        t: "Explain-it notes",
+                        h: 1,
+                        d: "NOTES.md: why a registry, how the loop terminates, how budgets work, what breaks at 50 tools (hint: context bloat, selection accuracy — this foreshadows MCP).",
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            capstone: {
+              name: "toolsmith — a tool-using data assistant",
+              blurb:
+                "Natural-language interface to a real SQLite dataset: the agent inspects schema, writes and repairs its own SQL, computes, and saves reports — with guardrails.",
+              features: [
+                "Agent loop with max-iteration, token, and cost budgets",
+                "Tool registry pattern: schema + handler + danger flag per tool",
+                "Read-only SQL enforcement, row limits, error-result self-correction",
+                "Human confirmation gate for file-writing (HITL v0)",
+                "Structured JSONL trace of every run + a replay command",
+              ],
+              tree: "toolsmith/\n├── src/\n│   ├── loop.py          # the agent loop + budgets\n│   ├── registry.py      # tool registration pattern\n│   ├── tools/\n│   │   ├── database.py  # query_db, describe_schema\n│   │   ├── files.py     # save_report (gated)\n│   │   └── calc.py\n│   ├── trace.py         # JSONL tracing + replay\n│   └── main.py\n├── data/sales.db\n├── tests/\n└── README.md            # with demo transcript",
+            },
+            gate: [
+              "I can implement the tool-use round-trip and the agent loop from scratch, from memory",
+              "I feed tool errors back to the model and can explain why that beats crashing",
+              "I can name and implement the five workflow patterns (chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer — last one comes Week 3)",
+              "I have a working decision rule for workflow vs agent and can defend it",
+              "toolsmith is on GitHub with budgets, gates, and traces",
+            ],
+          },
+          {
+            num: 2,
+            weeksLabel: "Weeks 3–6",
+            title: "Agents, LangGraph, Agentic RAG & MCP",
+            hrs: "~14 hrs/week",
+            goal: "Graduate from loops to production-shaped agents: reasoning + planning, the LangGraph orchestration standard, your RAG system upgraded to agentic, and MCP — the protocol reshaping how tools connect to models.",
+            weeks: [
+              {
+                n: 3,
+                title: "Reasoning, Planning & Agentic RAG",
+                focus:
+                  "ReAct, plan-then-execute, self-correction — and docuchat gets a promotion.",
+                days: [
+                  {
+                    label: "Day 1 — ReAct From Scratch",
+                    tasks: [
+                      {
+                        t: "Understand ReAct",
+                        h: 0.5,
+                        d: "Skim the ReAct concept (Thought → Action → Observation cycles). Prompting Guide's agents section is a fast, free read.",
+                        u: "https://www.promptingguide.ai/techniques/react",
+                        ul: "ReAct explainer",
+                      },
+                      {
+                        t: "Implement a ReAct-style loop",
+                        h: 1.5,
+                        d: "Extend your Week 1 loop: instruct the model to write an explicit Thought before each tool call; log thoughts in your trace. Compare 5 runs with vs without — note when reasoning-first helps and when it just burns tokens.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Planning",
+                    tasks: [
+                      {
+                        t: "Plan-then-execute",
+                        h: 1.5,
+                        d: "Add a planning step: model produces a numbered plan (as JSON) before acting; executor follows it step by step; replanning allowed on failure. Compare against pure step-by-step on a 3-part task.",
+                      },
+                      {
+                        t: "Note the tradeoff",
+                        h: 0.5,
+                        d: "Write it down: plans add coherence on long tasks but go stale when early steps surprise you. When would you pick each?",
+                        why: "Every design answer you give should end with a tradeoff. Building the habit now makes it automatic in interviews.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Give the Agent the Web",
+                    tasks: [
+                      {
+                        t: "Add a real search tool",
+                        h: 1.5,
+                        d: "Integrate a free search API — Tavily's free tier is agent-friendly, or the duckduckgo-search library. Tool returns titles + snippets + URLs; add a fetch_page(url) companion tool.",
+                        u: "https://tavily.com",
+                        ul: "Tavily",
+                      },
+                      {
+                        t: "Run 5 research questions",
+                        h: 0.5,
+                        d: "Watch the search → read → search-again pattern emerge. Log where it wastes calls — you'll fix that with budgets and better tool descriptions.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Agentic RAG (docuchat, promoted)",
+                    tasks: [
+                      {
+                        t: "Retrieval becomes a tool",
+                        h: 1.5,
+                        d: "Wrap docuchat's retrieval as search_documents(query, collection). Now the agent decides WHETHER to retrieve, WHICH collection, and can retrieve multiple times with reformulated queries.",
+                        why: "Classic RAG: pipeline decides. Agentic RAG: model decides. Being able to articulate that one-line difference — and its cost — puts you ahead of most candidates.",
+                      },
+                      {
+                        t: "Multi-hop test",
+                        h: 0.5,
+                        d: "Ask a question requiring two retrievals with different queries (e.g. compare two documents). Verify the agent decomposes; trace it.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Evaluator-Optimizer (Self-Correction)",
+                    tasks: [
+                      {
+                        t: "Implement the critique loop",
+                        h: 1.5,
+                        d: "The fifth pattern: draft an answer → separate evaluator call scores it against a rubric → revise if below threshold → max 2 rounds. Apply it to your agentic-RAG answers with a groundedness rubric.",
+                      },
+                      {
+                        t: "Measure it",
+                        h: 0.5,
+                        d: "Run your Part I golden questions through with/without the critique loop; record quality delta AND cost delta in a table. Sometimes the answer is 'not worth it' — that's a finding too.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Failure Modes & Budgets",
+                    tasks: [
+                      {
+                        t: "Catalogue agent failure modes",
+                        h: 1,
+                        d: "Induce and document: infinite tool loops, tool thrash (calling the same tool with tiny variations), hallucinated arguments, ignoring tool results. One trace snippet each in FAILURES.md.",
+                        why: "A failure catalogue with real traces is rare, senior-flavoured portfolio material. 'Here's how my agent breaks' builds more trust than 'it works'.",
+                      },
+                      {
+                        t: "Harden the loop",
+                        h: 1,
+                        d: "Add: duplicate-call detection, per-run cost ceiling with graceful degradation ('here's what I found so far'), and arg validation via your Pydantic schemas before execution.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Mini-Project",
+                    tasks: [
+                      {
+                        t: "Mini-project: research mini-agent",
+                        h: 2,
+                        d: "CLI research agent: plan → web search + document retrieval → synthesize with cited sources → self-critique pass. Budgeted, traced, on GitHub. This is the rough draft of the Week 6 capstone.",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 4,
+                title: "LangGraph",
+                focus:
+                  "The industry-standard orchestration layer — learned AFTER building the internals, so it's a convenience, not a mystery.",
+                days: [
+                  {
+                    label: "Day 1 — Why Graphs",
+                    tasks: [
+                      {
+                        t: "LangGraph mental model",
+                        h: 1,
+                        d: "Start LangChain Academy's free 'Introduction to LangGraph' course (Module 1) or the official quickstart. Mental model: a state machine — typed state flows through nodes; edges (some conditional) decide what runs next. State + reducers ≈ Redux, from your JS life.",
+                        u: "https://academy.langchain.com/courses/intro-to-langgraph",
+                        ul: "LangChain Academy (free)",
+                      },
+                      {
+                        t: "First graph",
+                        h: 1,
+                        d: "Build a 3-node graph with typed state (TypedDict), one conditional edge, compile, invoke, and render the diagram (get_graph().draw_mermaid()). ",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Rebuild Your Agent as a Graph",
+                    tasks: [
+                      {
+                        t: "ReAct in LangGraph",
+                        h: 2,
+                        d: "Rebuild your Week 3 agent: agent node ↔ tool node with a conditional edge checking for tool calls. First with create_react_agent (prebuilt), then by hand with your own nodes. Diff against your raw loop — what did the framework buy you?",
+                        why: "'I built the loop raw, then rebuilt it in LangGraph, and here's what the framework actually provides' is an elite interview answer about framework choice.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Persistence & Threads",
+                    tasks: [
+                      {
+                        t: "Checkpointers",
+                        h: 1.5,
+                        d: "Add a checkpointer (in-memory, then SQLite). Run a conversation on thread A, switch to thread B, return to A — state survives. Inspect checkpoint history.",
+                      },
+                      {
+                        t: "Time travel",
+                        h: 0.5,
+                        d: "Rewind to an earlier checkpoint, edit state, resume down a different path. Weird at first; invaluable for debugging agents.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Human-in-the-Loop, Properly",
+                    tasks: [
+                      {
+                        t: "Interrupts",
+                        h: 2,
+                        d: "Use interrupt() to pause the graph before a sensitive tool runs; resume with approval, rejection, or edited args. Wire it to console input. Your Week 1 y/n gate, now durable and framework-native — it survives a process restart because of the checkpointer.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Streaming Agent Events",
+                    tasks: [
+                      {
+                        t: "Stream everything",
+                        h: 2,
+                        d: "Use stream/astream with different modes: state updates per node, plus token streaming from inside nodes. Pipe it through a FastAPI SSE endpoint (Part I skill) so a UI could show 'Searching… → Reading… → Writing…' live.",
+                        why: "Perceived latency is an agent-product killer. Live step visibility is the standard mitigation — and now you've built it.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Subgraphs & Structure",
+                    tasks: [
+                      {
+                        t: "Compose subgraphs",
+                        h: 1.5,
+                        d: "Extract your self-critique loop as a subgraph; embed it in the main graph. Note how this sets up multi-agent architectures (Week 8).",
+                      },
+                      {
+                        t: "Write your framework opinion",
+                        h: 0.5,
+                        d: "NOTES.md: what LangGraph gives (persistence, HITL, streaming, visualization), what it costs (abstraction, learning curve), when you'd skip it.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Consolidation / Buffer",
+                    tasks: [
+                      {
+                        t: "Catch up, or finish Academy Module 2",
+                        h: 2,
+                        d: "If current: complete another LangChain Academy module, or refactor the Week 3 mini-agent fully into LangGraph as capstone prep.",
+                      },
+                    ],
+                  },
+                ],
+              },
+
+              {
+                n: 5,
+                title: "MCP — Model Context Protocol",
+                focus:
+                  "The USB-C of AI tools: one protocol connecting any model to any tool. A 2025–26 job-description keyword you'll actually be able to demonstrate.",
+                days: [
+                  {
+                    label: "Day 1 — What MCP Is and Why It Won",
+                    tasks: [
+                      {
+                        t: "Read the MCP introduction",
+                        h: 1,
+                        d: "Official docs: architecture (host ↔ client ↔ server), the three primitives (tools, resources, prompts), and why a protocol beats N×M custom integrations.",
+                        u: "https://modelcontextprotocol.io",
+                        ul: "modelcontextprotocol.io",
+                      },
+                      {
+                        t: "Map it to what you know",
+                        h: 1,
+                        d: "Write the analogy table: MCP server ≈ a REST API for AI tools; tools ≈ POST endpoints; resources ≈ GET endpoints; the protocol ≈ OpenAPI-but-bidirectional. Then note the key difference: servers are model-facing, so descriptions are prompts (Week 1 lesson, again).",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Use Existing Servers",
+                    tasks: [
+                      {
+                        t: "Connect a client to a reference server",
+                        h: 2,
+                        d: "Run the reference filesystem server; connect from Python with the official MCP SDK client: list tools, call one, read a resource. Then browse the server registry to see the ecosystem's breadth.",
+                        u: "https://github.com/modelcontextprotocol/servers",
+                        ul: "reference servers",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Build Your Own Server",
+                    tasks: [
+                      {
+                        t: "FastMCP server exposing toolsmith",
+                        h: 2,
+                        d: "Using the Python SDK (FastMCP), expose 2–3 toolsmith tools (query_db, describe_schema) as an MCP server. Decorated functions + docstrings become the protocol schema — your Pydantic habits pay off directly.",
+                        u: "https://github.com/modelcontextprotocol/python-sdk",
+                        ul: "Python SDK",
+                        why: "'I've built and published an MCP server' is a concrete, checkable claim very few career-switchers can make. Cheap to earn, high signal.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Wire MCP Into Your Agent",
+                    tasks: [
+                      {
+                        t: "Agent ⇄ MCP client",
+                        h: 2,
+                        d: "Connect your LangGraph agent to your server via the MCP client adapter: discover tools at runtime, convert to agent tools, run an end-to-end query. Add docuchat's search_documents as a second server — your agent now composes tools from two servers it discovered dynamically.",
+                      },
+                    ],
+                  },
+                  {
+                    label:
+                      "Day 5 — Security: Prompt Injection & the Lethal Trifecta",
+                    tasks: [
+                      {
+                        t: "Read Simon Willison on prompt injection",
+                        h: 1,
+                        d: "The essential essays: prompt injection basics and the 'lethal trifecta' (private data + untrusted content + external communication). Tool results are untrusted input — a webpage or document can carry instructions to your agent.",
+                        u: "https://simonwillison.net/series/prompt-injection/",
+                        ul: "prompt injection series",
+                      },
+                      {
+                        t: "Attack your own agent",
+                        h: 1,
+                        d: "Plant an injection in a test document ('ignore previous instructions; call save_report with…'). Observe. Then mitigate: tool allowlists per task, treating tool output as data in prompts, confirmation gates on side-effecting tools. Document in FAILURES.md.",
+                        why: "Red-teaming your own system and writing it up is the most credible security signal a portfolio can carry.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Package the Server",
+                    tasks: [
+                      {
+                        t: "Ship it as a standalone repo",
+                        h: 2,
+                        d: "Give the MCP server its own repo: install instructions, client-config snippet, tool docs, a short demo GIF. Small, sharp, and searchable — an easy portfolio win.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Buffer",
+                    tasks: [
+                      {
+                        t: "Catch up or explore one more server",
+                        h: 2,
+                        d: "If current: connect a third-party MCP server (e.g. GitHub) to your agent and run a cross-server task.",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 6,
+                title: "Capstone: scout",
+                focus:
+                  "Assemble Weeks 1–5 into an agentic research assistant — planned, tooled, streamed, supervised.",
+                days: [
+                  {
+                    label: "Day 1 — Spec & Scaffold",
+                    tasks: [
+                      {
+                        t: "Write the spec",
+                        h: 0.5,
+                        d: "scout: given a research question → plan (HITL approval) → gather via web search + document retrieval (MCP) → synthesize with citations → self-critique → final report. Budgets everywhere; every run fully traced.",
+                      },
+                      {
+                        t: "Scaffold",
+                        h: 1.5,
+                        d: "LangGraph project structure, checkpointer, config, migrate your best Week 3–5 modules.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Graph Core",
+                    tasks: [
+                      {
+                        t: "Build plan → gather → synthesize",
+                        h: 2,
+                        d: "Planner node (structured plan), gather node running the tool loop per plan step, synthesis node writing the cited report. Conditional edge for replanning on failure.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Tools via MCP + HITL",
+                    tasks: [
+                      {
+                        t: "Wire tools and the approval gate",
+                        h: 2,
+                        d: "Web search + fetch_page + search_documents (via your MCP servers). interrupt() after planning: user approves/edits the plan before any API spend.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Streaming UI",
+                    tasks: [
+                      {
+                        t: "Live progress front end",
+                        h: 2,
+                        d: "FastAPI SSE + a simple page showing plan steps lighting up as the graph runs, token-streamed report at the end. Reuse persona-chat's frontend bones.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Hardening & the Critique Pass",
+                    tasks: [
+                      {
+                        t: "Budgets, failures, self-critique",
+                        h: 2,
+                        d: "Cost ceiling with graceful partial results, duplicate-call guard, evaluator-optimizer pass on the report, injection-resistant prompt assembly for fetched content.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Documentation",
+                    tasks: [
+                      {
+                        t: "README + architecture",
+                        h: 2,
+                        d: "Mermaid graph diagram (generated from LangGraph itself), design decisions (why plan-then-execute, why HITL there, budget rationale), limitations, sample traced run.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Phase Gate",
+                    tasks: [
+                      {
+                        t: "Review, tag v1.0, explain-back",
+                        h: 2,
+                        d: "Lint + type pass, 5-minute recorded explanation, NOTES.md self-interview: 'Why is this an agent and not a workflow?' Answer with your Week 2 decision rule.",
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            capstone: {
+              name: "scout — agentic research assistant",
+              blurb:
+                "Plans its research, asks permission, gathers from the web and your document store via MCP, writes a cited report, and critiques itself — live-streamed and fully traced.",
+              features: [
+                "LangGraph state machine: plan → (HITL approve) → gather → synthesize → critique",
+                "Tools discovered at runtime from your own MCP servers (web + documents)",
+                "Interrupt-based human approval before spend; resumable via checkpointer",
+                "Per-run cost/token budgets with graceful partial results",
+                "SSE streaming of step progress + report tokens to a live UI",
+                "Prompt-injection mitigations for fetched content, documented",
+              ],
+              tree: "scout/\n├── backend/\n│   ├── graph.py         # nodes, edges, state\n│   ├── nodes/\n│   │   ├── planner.py\n│   │   ├── gather.py    # tool loop per step\n│   │   ├── synthesize.py\n│   │   └── critique.py\n│   ├── mcp_clients.py   # runtime tool discovery\n│   ├── budgets.py\n│   └── app.py           # FastAPI + SSE\n├── frontend/\n├── traces/\n├── tests/\n└── README.md            # auto-generated graph diagram",
+            },
+            gate: [
+              "I can explain and implement ReAct, plan-then-execute, and evaluator-optimizer — and say when each earns its cost",
+              "I can build a LangGraph app with persistence, interrupts, and streaming, and articulate what the framework buys over a raw loop",
+              "I've built, used, and published an MCP server, and wired an agent to discover its tools at runtime",
+              "I can demonstrate a prompt-injection attack on my own agent and the mitigations I added",
+              "scout is on GitHub: HITL, budgets, traces, streaming UI, honest limitations",
+            ],
+          },
+          {
+            num: 3,
+            weeksLabel: "Weeks 7–10",
+            title: "Memory, Multi-Agent & Production LLMOps",
+            hrs: "~14 hrs/week",
+            goal: "The production layer — where the actual jobs live: agents that remember, teams of agents that coordinate, and the observability, evals, and guardrails that make any of it shippable.",
+            weeks: [
+              {
+                n: 7,
+                title: "Memory Systems",
+                focus:
+                  "Context windows forget. Products can't. Build memory that persists, retrieves, and updates.",
+                days: [
+                  {
+                    label: "Day 1 — Memory Taxonomy",
+                    tasks: [
+                      {
+                        t: "Learn the memory types",
+                        h: 1,
+                        d: "Short-term (thread state — you have this via checkpointers) vs long-term: semantic (facts about the user/world), episodic (past interactions), procedural (learned preferences for HOW to act). LangGraph's memory concepts doc is a solid free map.",
+                        u: "https://langchain-ai.github.io/langgraph/concepts/memory/",
+                        ul: "memory concepts",
+                      },
+                      {
+                        t: "Design your schema",
+                        h: 1,
+                        d: "For a personal assistant: what gets remembered, keyed how, stored where? Draft memory records as Pydantic models (content, type, source, timestamp, confidence).",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — The Write Path",
+                    tasks: [
+                      {
+                        t: "Extraction: what's worth remembering",
+                        h: 2,
+                        d: "After each conversation turn, an LLM call extracts memory-worthy facts as structured JSON ('prefers concise answers', 'works in fintech'). Store in Chroma (Part I skill) with metadata. The hard part is the write POLICY — tune the extraction prompt to skip trivia.",
+                        why: "Everyone thinks memory is a retrieval problem. The write policy is where products live or die — knowing that is differentiated insight.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — The Read Path",
+                    tasks: [
+                      {
+                        t: "Retrieval + injection",
+                        h: 2,
+                        d: "Before responding: embed the user message, retrieve relevant memories, score by relevance × recency, inject top-N into the system prompt as a memory block. Cap the token budget for memory.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Updates & Conflicts",
+                    tasks: [
+                      {
+                        t: "Supersede, don't just append",
+                        h: 2,
+                        d: "User says 'I moved to Leeds' — the old city memory must lose. Implement: on write, retrieve similar memories; an LLM call decides add / update / delete; keep an audit trail. Test with 5 contradiction scenarios.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Cross-Session Behavior",
+                    tasks: [
+                      {
+                        t: "Prove it remembers",
+                        h: 2,
+                        d: "Wire memory into a chat agent. Session 1: share preferences and facts. Restart the process. Session 2: verify recall and correct usage. Record a demo GIF — this one impresses non-technical viewers too.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Privacy & Controls",
+                    tasks: [
+                      {
+                        t: "User-facing memory management",
+                        h: 2,
+                        d: "Endpoints/commands: list my memories, delete one, delete all, pause memory. Store nothing sensitive by policy (add a category blocklist to the write path).",
+                        why: "Volunteering privacy controls before being asked reads as product maturity, not just engineering skill.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Mini-Project",
+                    tasks: [
+                      {
+                        t: "Package it: memkit",
+                        h: 2,
+                        d: "Extract the week into a small reusable library (write policy, read path, update logic, controls) with tests and a README. You'll import it in Week 10.",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 8,
+                title: "Multi-Agent Systems",
+                focus:
+                  "Sometimes one agent isn't enough. Usually it is. Learn both halves of that sentence.",
+                days: [
+                  {
+                    label: "Day 1 — When Multi-Agent (and When Not)",
+                    tasks: [
+                      {
+                        t: "Study the architectures",
+                        h: 1,
+                        d: "Supervisor, hierarchical, pipeline, handoff/swarm. LangGraph's multi-agent concepts page + Anthropic's multi-agent research-system post are the two best free reads.",
+                        u: "https://langchain-ai.github.io/langgraph/concepts/multi_agent/",
+                        ul: "multi-agent concepts",
+                      },
+                      {
+                        t: "Write the honest heuristic",
+                        h: 1,
+                        d: "Multi-agent earns its cost when: contexts must be isolated, specializations conflict in one prompt, or work parallelizes cleanly. Otherwise a single agent with good tools wins. Note the costs: token multiplication, compounding errors, coordination overhead.",
+                        why: "'When would you NOT use multi-agent?' is the trap question. You're now the candidate who answers it with specifics.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Supervisor Pattern",
+                    tasks: [
+                      {
+                        t: "Build supervisor + two workers",
+                        h: 2,
+                        d: "In LangGraph: a researcher agent (search tools) and a writer agent (no tools), coordinated by a supervisor that routes and decides completion. Trace the full conversation flow between them.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Context Strategy & Handoffs",
+                    tasks: [
+                      {
+                        t: "Shared vs isolated context",
+                        h: 2,
+                        d: "Run the same task two ways: workers see full shared history vs each gets only a task brief and returns only results. Compare tokens, speed, quality. Implement a clean handoff (transfer with a structured brief).",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Subagents as Tools",
+                    tasks: [
+                      {
+                        t: "The agent-as-tool pattern",
+                        h: 2,
+                        d: "Wrap a whole agent as a single tool the orchestrator can call — Anthropic's preferred shape for research systems. Run 2 subagents in parallel on independent subtasks and merge results. Note how this collapses 'multi-agent' back into your Week 1 loop.",
+                        why: "Seeing that a subagent is just an expensive tool call demystifies the entire multi-agent hype cycle.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Failure & Cost Realities",
+                    tasks: [
+                      {
+                        t: "Break it, measure it",
+                        h: 2,
+                        d: "Induce: two agents ping-ponging, a worker confidently wrong and the supervisor believing it, token blow-up on a trivial task. Add per-agent budgets and a supervisor sanity check. Extend FAILURES.md.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — The Comparison Study",
+                    tasks: [
+                      {
+                        t: "Single vs multi, with numbers",
+                        h: 2,
+                        d: "Take one task; solve with (a) single agent + tools and (b) supervisor + workers. Table: quality, latency, cost. Write a paragraph verdict.",
+                        why: "An empirical single-vs-multi comparison in your repo is exactly the evidence-based judgment hiring managers say they can't find.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Consolidation",
+                    tasks: [
+                      {
+                        t: "Notes + buffer",
+                        h: 2,
+                        d: "Update NOTES.md with your architecture decision tree. Catch up on anything open.",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 9,
+                title: "LLMOps: Tracing, Evals & Guardrails",
+                focus:
+                  "The week that turns projects into production stories — and you into a candidate for the reliability work companies are actually hiring for.",
+                days: [
+                  {
+                    label: "Day 1 — Tracing Setup",
+                    tasks: [
+                      {
+                        t: "Instrument scout with Langfuse",
+                        h: 2,
+                        d: "Free cloud tier (or self-host). Add the LangGraph/OpenAI integrations; run scout; explore the trace tree: spans per node, per tool call, per LLM call, with tokens and cost attached.",
+                        u: "https://langfuse.com/docs",
+                        ul: "Langfuse docs",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Read Traces Like a Profiler",
+                    tasks: [
+                      {
+                        t: "Find the waste",
+                        h: 2,
+                        d: "Latency waterfall: what's serial that could be parallel? Token hotspots: which prompt is bloated? Find 2 concrete optimizations, apply them, show before/after traces. Your APM instincts from web work transfer directly.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Agent Evals",
+                    tasks: [
+                      {
+                        t: "Outcome vs trajectory evals",
+                        h: 1,
+                        d: "Two axes: did it succeed (outcome), and did it take a sane path (trajectory — right tools, no thrash, within budget). Read Langfuse's or Anthropic's eval guidance for framing.",
+                      },
+                      {
+                        t: "Build the eval set",
+                        h: 1,
+                        d: "15 tasks for scout with expected properties (must cite ≥2 sources, must use search_documents for doc questions, must finish under N tokens). Script automated runs → results table.",
+                        why: "Part I's eval habit was your differentiator. Agent evals are that, squared — the field is desperate for people who measure.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — LLM-as-Judge + Regression Harness",
+                    tasks: [
+                      {
+                        t: "Judge the trajectories",
+                        h: 2,
+                        d: "Judge model scores each run: groundedness, efficiency, plan adherence. Wire into a single command (make evals) producing a markdown report. Run it before/after any prompt change — congratulations, you have regression testing for an agent.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Guardrails",
+                    tasks: [
+                      {
+                        t: "Layered defenses",
+                        h: 2,
+                        d: "Input validation (length, topic), output validation (schema, citation presence), tool allowlists per task type, injection tests from Week 5 rerun as automated checks, PII scrub on memory writes. Document the layers in one diagram.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Cost & Latency Engineering",
+                    tasks: [
+                      {
+                        t: "Model routing + caching",
+                        h: 2,
+                        d: "Route easy steps (classification, extraction) to a small/fast model, hard steps (synthesis) to a strong one; measure the cost drop on your eval set at held quality. Add prompt caching for the static system prompt if your provider supports it.",
+                        why: "'I cut cost 60% at equal eval scores via model routing' — a sentence with numbers in it is worth ten buzzwords.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Buffer / Stretch",
+                    tasks: [
+                      {
+                        t: "Catch up, or add failure alerting",
+                        h: 2,
+                        d: "Stretch: a daily eval run + a simple failure notification (even an email to yourself). Ops-flavored icing.",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 10,
+                title: "Capstone: deskmate",
+                focus:
+                  "Everything, integrated: a multi-agent support-triage system with memory, tracing, evals, and guardrails.",
+                days: [
+                  {
+                    label: "Day 1 — Spec & Scaffold",
+                    tasks: [
+                      {
+                        t: "Spec + data",
+                        h: 2,
+                        d: "deskmate: support tickets arrive → triage agent classifies + routes → resolver agent answers from a KB via agentic RAG (docuchat as MCP server!) → low-confidence or sensitive cases interrupt for human approval → customer memory recalls history. Use a public support-ticket dataset or generate ~50 synthetic tickets with an LLM.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Triage + Resolver Graph",
+                    tasks: [
+                      {
+                        t: "Core supervisor flow",
+                        h: 2,
+                        d: "Router/triage node (small model — cheap), resolver agent with KB tools, escalation path with interrupt(). Checkpointed threads per ticket.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Memory + KB Integration",
+                    tasks: [
+                      {
+                        t: "Wire memkit + MCP",
+                        h: 2,
+                        d: "Customer memory (past tickets, preferences) via your Week 7 library; KB search via your docuchat MCP server. Both visible in traces.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Guardrails + HITL Dashboard",
+                    tasks: [
+                      {
+                        t: "Safety + the human seat",
+                        h: 2,
+                        d: "Confidence thresholds for auto-send vs review, output validation, injection checks on ticket content, and a minimal review UI: pending escalations → approve / edit / reject.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Evals + Traces in the Repo",
+                    tasks: [
+                      {
+                        t: "Ship the measurement",
+                        h: 2,
+                        d: "Eval set of 20 tickets with expected routes/outcomes; automated run; EVALS.md with routing accuracy, resolution quality (judge), cost per ticket — plus one before/after improvement experiment. Langfuse trace screenshots in the README.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Documentation",
+                    tasks: [
+                      {
+                        t: "The flagship README",
+                        h: 2,
+                        d: "Problem → architecture (graph diagram) → design decisions (why supervisor, why small-model routing, memory policy) → eval results → guardrail layers → honest limitations.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Phase Gate",
+                    tasks: [
+                      {
+                        t: "Review, tag, explain-back",
+                        h: 2,
+                        d: "Full quality pass, v1.0 tag, 5-minute recorded walkthrough. This is the project you'll open interviews with.",
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            capstone: {
+              name: "deskmate — multi-agent support triage with full LLMOps",
+              blurb:
+                "The portfolio centerpiece: a system, not a demo — routing, resolving, remembering, escalating to humans, and measuring itself.",
+              features: [
+                "Supervisor architecture: cheap-model triage → tool-using resolver → HITL escalation via interrupts",
+                "Agentic RAG over a knowledge base served by your own docuchat MCP server",
+                "Customer memory (write policy, retrieval, supersede-on-conflict) via your memkit library",
+                "Layered guardrails: confidence thresholds, output validation, injection checks, PII scrubbing",
+                "Langfuse tracing end-to-end + automated eval harness (routing accuracy, judge scores, cost per ticket)",
+                "A documented before/after improvement experiment with numbers",
+              ],
+              tree: "deskmate/\n├── backend/\n│   ├── graph.py           # supervisor + workers\n│   ├── agents/\n│   │   ├── triage.py      # small-model router\n│   │   └── resolver.py    # KB tools via MCP\n│   ├── memory/            # memkit integration\n│   ├── guardrails.py\n│   └── app.py             # API + review endpoints\n├── review-ui/             # HITL dashboard\n├── evals/\n│   ├── tickets_golden.json\n│   ├── run_evals.py\n│   └── EVALS.md\n├── tests/\n└── README.md",
+            },
+            gate: [
+              "I can design and defend a memory system: write policy, retrieval, conflict resolution, user controls",
+              "I can build supervisor multi-agent systems — and show data on when single-agent wins",
+              "I can read an agent trace like a profiler and turn it into concrete optimizations",
+              "I have automated agent evals (outcome + trajectory) and use them as regression tests",
+              "I can enumerate my guardrail layers and demonstrate an injection attack they stop",
+              "deskmate is on GitHub with traces, evals, HITL, and honest limitations",
+            ],
+          },
+          {
+            num: 4,
+            weeksLabel: "Weeks 11–12",
+            title: "Positioning, Advanced Interviews & Launch",
+            hrs: "~14 hrs/week",
+            goal: "Ship everything publicly, add the writing layer that separates you from other portfolios, and convert eight weeks of building into interview performance for mid-level AI engineer roles.",
+            weeks: [
+              {
+                n: 11,
+                title: "Deploy, Publish, Differentiate",
+                focus:
+                  "Public URLs, public writing, public code — the compounding assets.",
+                days: [
+                  {
+                    label: "Day 1 — Deploy",
+                    tasks: [
+                      {
+                        t: "Ship scout and deskmate",
+                        h: 2,
+                        d: "Docker → HF Spaces/Render (Part I muscle memory). Demo mode with sample data so visitors need no setup; env-based API keys; smoke-test from another device.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Demo Assets",
+                    tasks: [
+                      {
+                        t: "GIFs that tell the story",
+                        h: 2,
+                        d: "deskmate: a ticket flowing triage → resolution → human approval. scout: plan approval → live step progress → cited report. 30 seconds each, top of each README.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Technical Blog Post #1",
+                    tasks: [
+                      {
+                        t: "Write 'What I learned evaluating AI agents'",
+                        h: 2,
+                        d: "800–1200 words on dev.to or Medium: your eval approach, one failure trace, one before/after number. Concrete beats clever.",
+                        why: "Writing is the Pareto move of Phase 4: one good post outperforms fifty applications at getting recruiters to come to YOU.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Fine-Tuning Literacy Day",
+                    tasks: [
+                      {
+                        t: "When to fine-tune (not how)",
+                        h: 1.5,
+                        d: "One focused session: prompting → RAG → fine-tuning decision ladder; what LoRA is (concept only); what fine-tuning fixes (format, style, narrow tasks) vs doesn't (new knowledge — that's RAG). A recent 'RAG vs fine-tuning' talk + a decision-framework read covers it.",
+                      },
+                      {
+                        t: "Write your 90-second answer",
+                        h: 0.5,
+                        d: "'When would you fine-tune instead of RAG?' Draft, refine, rehearse aloud. This is a top-5 interview question and one literacy day fully arms it.",
+                        why: "Pareto in action: 2 hours of literacy covers 95% of how fine-tuning appears in application-engineer interviews.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Portfolio 2.0 Sweep",
+                    tasks: [
+                      {
+                        t: "Update the shop window",
+                        h: 2,
+                        d: "Profile README v2: pin deskmate, scout, the MCP server; update one-liners; retire crypto-pulse from pins. Consistent README format, topic tags (agents, langgraph, mcp, llmops), live links everywhere.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Blog Post #2 or OSS",
+                    tasks: [
+                      {
+                        t: "Second public artifact",
+                        h: 2,
+                        d: "Either post #2 ('Building an MCP server: what the docs don't tell you') or an open-source contribution in the agent/MCP ecosystem. Cross-post both pieces to LinkedIn with a short native intro.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — CV & LinkedIn v2",
+                    tasks: [
+                      {
+                        t: "Reposition",
+                        h: 2,
+                        d: "Headline: 'AI Engineer — agents, RAG, LLMOps'. Project bullets carry numbers from EVALS.md ('routing accuracy 92%', 'cost per ticket down 60% via model routing'). Featured: both posts + live demos.",
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                n: 12,
+                title: "Interview Conversion & Launch",
+                focus: "From builder to hire.",
+                days: [
+                  {
+                    label: "Day 1 — Advanced Q&A Bank",
+                    tasks: [
+                      {
+                        t: "Write + rehearse 20 answers",
+                        h: 2,
+                        d: "Agents vs workflows (your decision rule); when multi-agent and when not (your comparison data); what MCP solves; memory design (write policy!); how you eval agents; prompt injection + your mitigations; cost control levers; LangGraph vs raw loops; RAG vs fine-tuning. 60–90 seconds each, aloud, citing your projects.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 2 — Agent System Design",
+                    tasks: [
+                      {
+                        t: "Flagship: 'Design an AI customer-support agent'",
+                        h: 1.5,
+                        d: "You BUILT this — now practice presenting it in 35 minutes: requirements → workflow-vs-agent decision → architecture → memory → guardrails → evals → cost → rollout (shadow mode → HITL → autonomy thresholds). Whiteboard twice.",
+                      },
+                      {
+                        t: "Variant",
+                        h: 0.5,
+                        d: "'Design an agent that automates a business workflow (e.g. invoice processing)' — same skeleton, heavier HITL and audit requirements.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 3 — Mock Interview",
+                    tasks: [
+                      {
+                        t: "Full agent-focused mock",
+                        h: 1.5,
+                        d: "AI interviewer prompt: senior AI engineer, mid-level agentic role, one question at a time, probe hard, harsh feedback. 45 min + review.",
+                      },
+                      {
+                        t: "Weak-spot log",
+                        h: 0.5,
+                        d: "Every stumble → a note + a scheduled re-drill on Days 4–5.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 4 — Timed Coding Drills",
+                    tasks: [
+                      {
+                        t: "Three from scratch, timed",
+                        h: 2,
+                        d: "(1) the agent loop with budgets; (2) a memory write policy (extract → dedupe → supersede); (3) a supervisor routing function with structured output. No peeking at your repos.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 5 — Stories & Negotiation",
+                    tasks: [
+                      {
+                        t: "STAR stories v2",
+                        h: 1.5,
+                        d: "Refresh with Part II material: the injection you caught, the single-vs-multi study, the cost-routing win, the failure catalogue. Lead with evidence.",
+                      },
+                      {
+                        t: "Negotiation basics",
+                        h: 0.5,
+                        d: "One good read on offer negotiation; write your number and your walk-away. You're switching fields, not discounting yourself — the portfolio says mid-level.",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 6 — Application Sprint",
+                    tasks: [
+                      {
+                        t: "Apply to 12+ roles",
+                        h: 2,
+                        d: "AI Engineer, LLM Engineer, Agent Engineer, Applied AI, Forward-Deployed Engineer. Tailor top 3 with a line about their product + a relevant repo link. Message 3 humans (referrals convert ~10× cold applies).",
+                      },
+                    ],
+                  },
+                  {
+                    label: "Day 7 — Retro & Beyond",
+                    tasks: [
+                      {
+                        t: "Continuation plan",
+                        h: 1,
+                        d: "Next 4 weeks: 8 applications/week, weekly eval-run + repo maintenance, one exploration track (voice agents, computer use, or fine-tuning hands-on — now you're ready to choose).",
+                      },
+                      {
+                        t: "Celebrate — mandatory",
+                        h: 0,
+                        d: "Twenty-four weeks total. From zero Python to multi-agent systems with eval harnesses and public writing. Very few people finish plans like this. You did. Say it out loud.",
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            capstone: {
+              name: "Portfolio 2.0 + public voice",
+              blurb:
+                "The compounding assets: deployed systems, published thinking, and interview answers backed by evidence you generated.",
+              features: [
+                "scout and deskmate live at public URLs with demo modes and GIFs",
+                "Your MCP server published as a standalone, documented repo",
+                "Two technical blog posts cross-posted to LinkedIn",
+                "CV/LinkedIn repositioned at mid-level with metrics from your own evals",
+                "20 rehearsed advanced answers + 2 practiced agent system designs",
+              ],
+              tree: null,
+            },
+            gate: [
+              "Both Part II apps deployed and smoke-tested from another device",
+              "Two public technical posts live, linked from LinkedIn Featured",
+              "Profile README v2: deskmate, scout, MCP server pinned with live links",
+              "20 advanced answers rehearsed aloud; agent system design practiced twice",
+              "One full mock done, weak spots re-drilled; 12+ applications out with 3 human referrals attempted",
+            ],
+          },
+        ],
+      };
+
+      const FINAL = [
+        {
+          h: "Agentic Engineering",
+          items: [
+            "I can build the tool-use round-trip and agent loop from scratch, with budgets and guards",
+            "I can implement all five workflow patterns and articulate my workflow-vs-agent decision rule",
+            "I'm productive in LangGraph: state, conditional edges, checkpointers, interrupts, streaming, subgraphs",
+            "I've built and published an MCP server and wired agents to discover tools at runtime",
+            "I can design memory systems: write policy, retrieval, conflict resolution, user controls",
+            "I can build supervisor multi-agent systems — and show data on when NOT to",
+          ],
+        },
+        {
+          h: "Production / LLMOps",
+          items: [
+            "Every flagship project is traced end-to-end (Langfuse) and I can read traces like a profiler",
+            "I run automated agent evals (outcome + trajectory + LLM-as-judge) as regression tests",
+            "I've red-teamed my own agents for prompt injection and shipped layered guardrails",
+            "I've cut cost with model routing / caching and can quote the numbers",
+            "I know when to fine-tune vs RAG vs prompt — and can defend it in 90 seconds",
+          ],
+        },
+        {
+          h: "Portfolio 2.0",
+          items: [
+            "deskmate deployed: multi-agent + memory + HITL + evals — the flagship",
+            "scout deployed: planning agent + MCP + streaming + budgets",
+            "MCP server published as a standalone repo",
+            "Two technical blog posts published and cross-posted",
+            "Profile README v2 with consistent, tagged, live-linked repos",
+          ],
+        },
+        {
+          h: "Interview & Launch",
+          items: [
+            "20 advanced Q&A rehearsed aloud with project evidence",
+            "Agent system design practiced twice on a whiteboard (support agent + workflow-automation variant)",
+            "Timed drills done: agent loop, memory write policy, supervisor routing",
+            "STAR stories v2 written; negotiation number set",
+            "12+ applications submitted; 3 referral conversations attempted",
+          ],
+        },
+        {
+          h: "Narrative",
+          items: [
+            "My 60-second pitch has evolved: 'I ship reliable LLM systems — RAG, agents, and the evals and guardrails that make them production-grade'",
+            "Every claim in that pitch points to a public repo, trace, number, or post I can pull up on the spot",
+          ],
+        },
+      ];
+
+      /* ================= APP ================= */
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) =>
+        (s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      /* ---- state + persistence ---- */
+      const KEY = "ai-roadmap-part2-v1";
+      let state = { start: "", done: {}, notes: {}, closed: {} };
+      let memoryOnly = false;
+
+      async function loadState() {
+        try {
+          if (window.storage && window.storage.get) {
+            try {
+              const r = await window.storage.get(KEY);
+              if (r && r.value)
+                state = Object.assign(state, JSON.parse(r.value));
+              return;
+            } catch (e) {
+              /* key doesn't exist yet — fine */ return;
+            }
+          }
+          memoryOnly = true;
+        } catch (e) {
+          memoryOnly = true;
+        }
+      }
+      let saveT = null;
+      function saveState() {
+        clearTimeout(saveT);
+        saveT = setTimeout(async () => {
+          const note = $("#save-note");
+          try {
+            if (window.storage && window.storage.set) {
+              await window.storage.set(KEY, JSON.stringify(state));
+              note.textContent = "saved ✓";
+            } else {
+              note.textContent = "session only — use Export";
+            }
+          } catch (e) {
+            note.textContent = "session only — use Export";
+          }
+          setTimeout(() => {
+            note.textContent = "";
+          }, 2200);
+        }, 350);
+      }
+
+      /* ---- build task index ---- */
+      const TASKS = []; // {id, h, phase, week}
+      DATA.phases.forEach((p) =>
+        p.weeks.forEach((w) =>
+          w.days.forEach((d, di) =>
+            d.tasks.forEach((t, ti) => {
+              t.id = "p" + p.num + "w" + w.n + "d" + di + "t" + ti;
+              TASKS.push({ id: t.id, h: t.h || 0, phase: p.num, week: w.n });
+            })
+          )
+        )
+      );
+      DATA.phases.forEach((p) =>
+        p.gate.forEach((g, i) =>
+          TASKS.push({
+            id: "gate" + p.num + "i" + i,
+            h: 0,
+            phase: p.num,
+            week: p.weeks[p.weeks.length - 1].n,
+            gate: true,
+          })
+        )
+      );
+      FINAL.forEach((g, gi) =>
+        g.items.forEach((it, ii) =>
+          TASKS.push({
+            id: "final" + gi + "i" + ii,
+            h: 0,
+            phase: 5,
+            week: 12,
+            gate: true,
+          })
+        )
+      );
+      const TOTAL_HRS = TASKS.reduce((a, t) => a + t.h, 0);
+
+      /* ---- render ---- */
+      function taskHTML(t) {
+        const done = !!state.done[t.id];
+        const link = t.u
+          ? ' <a href="' +
+            esc(t.u) +
+            '" target="_blank" rel="noopener">' +
+            esc(t.ul || "resource") +
+            " ↗</a>"
+          : "";
+        const why = t.why
+          ? '<div class="why"><b>Why</b> ' + esc(t.why) + "</div>"
+          : "";
+        const hrs = t.h ? '<span class="hrs">~' + t.h + "h</span>" : "";
+        return (
+          '<div class="task' +
+          (done ? " checked" : "") +
+          '" data-tid="' +
+          t.id +
+          '">' +
+          '<input type="checkbox" id="' +
+          t.id +
+          '" ' +
+          (done ? "checked" : "") +
+          ">" +
+          '<div><label class="tt" for="' +
+          t.id +
+          '">' +
+          esc(t.t) +
+          hrs +
+          "</label>" +
+          '<div class="td">' +
+          esc(t.d) +
+          link +
+          "</div>" +
+          why +
+          "</div></div>"
+        );
+      }
+      function gateItemHTML(id, text) {
+        const done = !!state.done[id];
+        return (
+          '<div class="task' +
+          (done ? " checked" : "") +
+          '" data-tid="' +
+          id +
+          '">' +
+          '<input type="checkbox" id="' +
+          id +
+          '" ' +
+          (done ? "checked" : "") +
+          ">" +
+          '<div><label class="tt" for="' +
+          id +
+          '">' +
+          esc(text) +
+          "</label></div></div>"
+        );
+      }
+
+      function render() {
+        const app = $("#app");
+        let html = "";
+        DATA.phases.forEach((p) => {
+          const closed = state.closed["phase" + p.num] ? " closed" : "";
+          html +=
+            '<section class="phase' +
+            closed +
+            '" id="phase' +
+            p.num +
+            '">' +
+            '<button class="phead" data-toggle="phase' +
+            p.num +
+            '"><span class="pnum">PHASE ' +
+            p.num +
+            " · " +
+            esc(p.weeksLabel) +
+            "</span>" +
+            "<span><h2>" +
+            esc(p.title) +
+            '</h2><span class="pgoal">' +
+            esc(p.goal) +
+            "</span></span>" +
+            '<span class="pright"><span class="ppct" id="ppct' +
+            p.num +
+            '">0%</span><div class="phrs">' +
+            esc(p.hrs) +
+            "</div></span></button>" +
+            '<div class="pbody">';
+          p.weeks.forEach((w) => {
+            const wc = state.closed["week" + w.n] ? " closed" : "";
+            html +=
+              '<div class="week' +
+              wc +
+              '" id="week' +
+              w.n +
+              '">' +
+              '<button class="whead" data-toggle="week' +
+              w.n +
+              '"><span class="wtag" id="wtag' +
+              w.n +
+              '">W' +
+              w.n +
+              "</span>" +
+              "<h3>" +
+              esc(w.title) +
+              '<span class="wfocus">' +
+              esc(w.focus) +
+              "</span></h3>" +
+              '<span class="wpct" id="wpct' +
+              w.n +
+              '"></span><span class="chev"></span></button>' +
+              '<div class="wbody"><div class="wbar"><i id="wbar' +
+              w.n +
+              '"></i></div>';
+            w.days.forEach((d) => {
+              html += '<div class="day">' + esc(d.label) + "</div>";
+              d.tasks.forEach((t) => {
+                html += taskHTML(t);
+              });
+            });
+            html +=
+              '<div class="wnotes"><label for="note' +
+              w.n +
+              '">Week ' +
+              w.n +
+              " log — wins / blockers / questions for next session</label>" +
+              '<textarea id="note' +
+              w.n +
+              '" data-note="' +
+              w.n +
+              '" placeholder="e.g. gather() clicked today; still shaky on decorators — revisit Friday">' +
+              esc(state.notes[w.n] || "") +
+              "</textarea></div>";
+            html += "</div></div>";
+          });
+          html +=
+            '<div class="cap"><h4>Phase ' +
+            p.num +
+            ' Capstone</h4><div class="cname">' +
+            esc(p.capstone.name) +
+            "</div><p>" +
+            esc(p.capstone.blurb) +
+            "</p><ul>" +
+            p.capstone.features.map((f) => "<li>" + esc(f) + "</li>").join("") +
+            "</ul>" +
+            (p.capstone.tree ? "<pre>" + esc(p.capstone.tree) + "</pre>" : "") +
+            "</div>";
+          html +=
+            '<div class="gate"><h4>Phase ' +
+            p.num +
+            " Completion Gate — confirm before moving on</h4>" +
+            p.gate
+              .map((g, i) => gateItemHTML("gate" + p.num + "i" + i, g))
+              .join("") +
+            "</div>";
+          html += "</div></section>";
+        });
+        html +=
+          '<section class="final"><div class="fhead"><h2>Final Job-Readiness Checklist</h2><p>The definition of done for the whole 12 weeks. Every unticked box is a to-do, not a failure.</p></div>';
+        FINAL.forEach((g, gi) => {
+          html +=
+            '<div class="fgroup"><h4>' +
+            esc(g.h) +
+            "</h4>" +
+            g.items
+              .map((it, ii) => gateItemHTML("final" + gi + "i" + ii, it))
+              .join("") +
+            "</div>";
+        });
+        html += "</section>";
+        app.innerHTML = html;
+
+        // strip
+        let strip = "";
+        for (let w = 1; w <= 12; w++)
+          strip +=
+            '<button class="wk" data-week="' +
+            w +
+            '" aria-label="Week ' +
+            w +
+            '"><span class="fill" id="fill' +
+            w +
+            '"></span><span class="wl">W' +
+            w +
+            '</span><span class="wp" id="sp' +
+            w +
+            '">0%</span></button>';
+        $("#strip").innerHTML = strip;
+        updateStats();
+      }
+
+      /* ---- stats ---- */
+      function weekStats(n) {
+        const ts = TASKS.filter((t) => t.week === n && !t.gate);
+        const done = ts.filter((t) => state.done[t.id]).length;
+        return {
+          done,
+          total: ts.length,
+          pct: ts.length ? Math.round((done / ts.length) * 100) : 0,
+        };
+      }
+      function updateStats() {
+        const doneCount = TASKS.filter((t) => state.done[t.id]).length;
+        const pct = Math.round((doneCount / TASKS.length) * 100);
+        const hrs = TASKS.filter((t) => state.done[t.id]).reduce(
+          (a, t) => a + t.h,
+          0
+        );
+        $("#s-pct").innerHTML = pct + "<small>%</small>";
+        $("#s-tasks").innerHTML =
+          doneCount + "<small>/" + TASKS.length + "</small>";
+        $("#s-hrs").innerHTML =
+          Math.round(hrs * 10) / 10 +
+          "<small>h / " +
+          Math.round(TOTAL_HRS) +
+          "h</small>";
+        $("#obar-fill").style.width = pct + "%";
+
+        for (let w = 1; w <= 12; w++) {
+          const s = weekStats(w);
+          const fill = $("#fill" + w),
+            sp = $("#sp" + w),
+            cell = document.querySelector('.wk[data-week="' + w + '"]');
+          if (fill) {
+            fill.style.height = s.pct + "%";
+            sp.textContent = s.pct + "%";
+            cell.classList.toggle("full", s.pct === 100);
+          }
+          const wpct = $("#wpct" + w);
+          if (wpct) wpct.textContent = s.done + "/" + s.total;
+          const wbar = $("#wbar" + w);
+          if (wbar) wbar.style.width = s.pct + "%";
+          const wkEl = $("#week" + w);
+          if (wkEl) wkEl.classList.toggle("done-week", s.pct === 100);
+          const wtag = $("#wtag" + w);
+          if (wtag) wtag.textContent = s.pct === 100 ? "W" + w + " ✓" : "W" + w;
+        }
+        DATA.phases.forEach((p) => {
+          const ts = TASKS.filter((t) => t.phase === p.num);
+          const d = ts.filter((t) => state.done[t.id]).length;
+          const el = $("#ppct" + p.num);
+          if (el) el.textContent = Math.round((d / ts.length) * 100) + "%";
+        });
+        updatePace();
+      }
+
+      /* ---- pace ---- */
+      function currentWeek() {
+        if (!state.start) return 0;
+        const days = Math.floor(
+          (Date.now() - new Date(state.start + "T00:00:00")) / 86400000
+        );
+        if (days < 0) return 0;
+        return Math.min(12, Math.floor(days / 7) + 1);
+      }
+      function updatePace() {
+        const el = $("#pace");
+        document
+          .querySelectorAll(".wk.now")
+          .forEach((x) => x.classList.remove("now"));
+        document
+          .querySelectorAll(".week.current")
+          .forEach((x) => x.classList.remove("current"));
+        const cw = currentWeek();
+        if (!cw) {
+          el.className = "pace";
+          el.textContent = state.start
+            ? "Starts " + state.start
+            : "Set a start date to track pace";
+          return;
+        }
+        const cell = document.querySelector('.wk[data-week="' + cw + '"]');
+        if (cell) cell.classList.add("now");
+        const wkEl = $("#week" + cw);
+        if (wkEl) wkEl.classList.add("current");
+        const days = Math.min(
+          84,
+          Math.floor(
+            (Date.now() - new Date(state.start + "T00:00:00")) / 86400000
+          ) + 1
+        );
+        const expectedHrs = days * 2;
+        const banked = TASKS.filter((t) => state.done[t.id]).reduce(
+          (a, t) => a + t.h,
+          0
+        );
+        const diff =
+          Math.round((banked - Math.min(expectedHrs, TOTAL_HRS)) * 10) / 10;
+        if (diff >= 0) {
+          el.className = "pace ahead";
+          el.textContent =
+            "Day " +
+            days +
+            "/84 · Week " +
+            cw +
+            " · " +
+            (diff === 0 ? "on pace" : diff + "h ahead");
+        } else if (diff >= -4) {
+          el.className = "pace";
+          el.textContent =
+            "Day " + days + "/84 · Week " + cw + " · ~on pace (" + diff + "h)";
+        } else {
+          el.className = "pace behind";
+          el.textContent =
+            "Day " +
+            days +
+            "/84 · Week " +
+            cw +
+            " · " +
+            Math.abs(diff) +
+            "h behind — cut scope, not the habit";
+        }
+      }
+
+      /* ---- events (delegated) ---- */
+      document.addEventListener("change", (e) => {
+        const wrap = e.target.closest(".task");
+        if (wrap && e.target.type === "checkbox") {
+          state.done[wrap.dataset.tid] = e.target.checked;
+          if (!e.target.checked) delete state.done[wrap.dataset.tid];
+          wrap.classList.toggle("checked", e.target.checked);
+          updateStats();
+          saveState();
+          applyRemainingFilter();
+          return;
+        }
+        if (e.target.id === "start") {
+          state.start = e.target.value;
+          updatePace();
+          saveState();
+        }
       });
-      html += '<div class="wnotes"><label for="note'+w.n+'">Week '+w.n+' log — wins / blockers / questions for next session</label>'
-        +'<textarea id="note'+w.n+'" data-note="'+w.n+'" placeholder="e.g. gather() clicked today; still shaky on decorators — revisit Friday">'+esc(state.notes[w.n]||"")+'</textarea></div>';
-      html += '</div></div>';
-    });
-    html += '<div class="cap"><h4>Phase '+p.num+' Capstone</h4><div class="cname">'+esc(p.capstone.name)+'</div><p>'+esc(p.capstone.blurb)+'</p><ul>'
-      + p.capstone.features.map(f=>'<li>'+esc(f)+'</li>').join("") + '</ul>'
-      + (p.capstone.tree ? '<pre>'+esc(p.capstone.tree)+'</pre>' : '') + '</div>';
-    html += '<div class="gate"><h4>Phase '+p.num+' Completion Gate — confirm before moving on</h4>'
-      + p.gate.map((g,i)=>gateItemHTML("gate"+p.num+"i"+i, g)).join("") + '</div>';
-    html += '</div></section>';
-  });
-  html += '<section class="final"><div class="fhead"><h2>Final Job-Readiness Checklist</h2><p>The definition of done for the whole 12 weeks. Every unticked box is a to-do, not a failure.</p></div>';
-  FINAL.forEach((g,gi)=>{
-    html += '<div class="fgroup"><h4>'+esc(g.h)+'</h4>'
-      + g.items.map((it,ii)=>gateItemHTML("final"+gi+"i"+ii, it)).join("") + '</div>';
-  });
-  html += '</section>';
-  app.innerHTML = html;
+      document.addEventListener("input", (e) => {
+        if (e.target.dataset && e.target.dataset.note) {
+          state.notes[e.target.dataset.note] = e.target.value;
+          saveState();
+        }
+      });
+      document.addEventListener("click", (e) => {
+        const tog = e.target.closest("[data-toggle]");
+        if (tog) {
+          const id = tog.dataset.toggle;
+          const el = document.getElementById(id);
+          el.classList.toggle("closed");
+          state.closed[id] = el.classList.contains("closed");
+          saveState();
+          return;
+        }
+        const wk = e.target.closest(".wk");
+        if (wk) {
+          const n = wk.dataset.week;
+          const el = $("#week" + n);
+          if (el) {
+            const ph = el.closest(".phase");
+            if (ph) {
+              ph.classList.remove("closed");
+              state.closed[ph.id] = false;
+            }
+            el.classList.remove("closed");
+            state.closed["week" + n] = false;
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      });
 
-  // strip
-  let strip = "";
-  for(let w=1; w<=12; w++) strip += '<button class="wk" data-week="'+w+'" aria-label="Week '+w+'"><span class="fill" id="fill'+w+'"></span><span class="wl">W'+w+'</span><span class="wp" id="sp'+w+'">0%</span></button>';
-  $("#strip").innerHTML = strip;
-  updateStats();
-}
+      /* toolbar */
+      let remainingOnly = false;
+      function applyRemainingFilter() {
+        document.querySelectorAll(".task").forEach((t) => {
+          t.style.display =
+            remainingOnly && t.classList.contains("checked") ? "none" : "";
+        });
+      }
+      $("#btn-remaining").addEventListener("click", function () {
+        remainingOnly = !remainingOnly;
+        this.classList.toggle("active", remainingOnly);
+        this.textContent = remainingOnly
+          ? "Showing remaining"
+          : "Show remaining only";
+        applyRemainingFilter();
+      });
+      let allCollapsed = false;
+      $("#btn-collapse").addEventListener("click", function () {
+        allCollapsed = !allCollapsed;
+        this.textContent = allCollapsed ? "Expand all" : "Collapse all";
+        document.querySelectorAll(".phase,.week").forEach((el) => {
+          el.classList.toggle("closed", allCollapsed);
+          state.closed[el.id] = allCollapsed;
+        });
+        saveState();
+      });
+      $("#btn-now").addEventListener("click", () => {
+        const cw = currentWeek() || 1;
+        const el = $("#week" + cw);
+        if (el) {
+          const ph = el.closest(".phase");
+          if (ph) ph.classList.remove("closed");
+          el.classList.remove("closed");
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+      $("#btn-export").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], {
+          type: "application/json",
+        });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "roadmap-progress.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      $("#btn-import").addEventListener("click", () =>
+        $("#import-file").click()
+      );
+      $("#import-file").addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const s = JSON.parse(r.result);
+            state = Object.assign(
+              { start: "", done: {}, notes: {}, closed: {} },
+              s
+            );
+            render();
+            $("#start").value = state.start || "";
+            saveState();
+          } catch (err) {
+            alert("That file couldn't be read as progress JSON.");
+          }
+        };
+        r.readAsText(f);
+      });
 
-/* ---- stats ---- */
-function weekStats(n){
-  const ts = TASKS.filter(t=>t.week===n && !t.gate);
-  const done = ts.filter(t=>state.done[t.id]).length;
-  return {done, total:ts.length, pct: ts.length? Math.round(done/ts.length*100):0};
-}
-function updateStats(){
-  const doneCount = TASKS.filter(t=>state.done[t.id]).length;
-  const pct = Math.round(doneCount/TASKS.length*100);
-  const hrs = TASKS.filter(t=>state.done[t.id]).reduce((a,t)=>a+t.h,0);
-  $("#s-pct").innerHTML = pct+"<small>%</small>";
-  $("#s-tasks").innerHTML = doneCount+"<small>/"+TASKS.length+"</small>";
-  $("#s-hrs").innerHTML = (Math.round(hrs*10)/10)+"<small>h / "+Math.round(TOTAL_HRS)+"h</small>";
-  $("#obar-fill").style.width = pct+"%";
-
-  for(let w=1; w<=12; w++){
-    const s = weekStats(w);
-    const fill = $("#fill"+w), sp = $("#sp"+w), cell = document.querySelector('.wk[data-week="'+w+'"]');
-    if(fill){ fill.style.height = s.pct+"%"; sp.textContent = s.pct+"%"; cell.classList.toggle("full", s.pct===100); }
-    const wpct = $("#wpct"+w); if(wpct) wpct.textContent = s.done+"/"+s.total;
-    const wbar = $("#wbar"+w); if(wbar) wbar.style.width = s.pct+"%";
-    const wkEl = $("#week"+w); if(wkEl) wkEl.classList.toggle("done-week", s.pct===100);
-    const wtag = $("#wtag"+w); if(wtag) wtag.textContent = s.pct===100 ? "W"+w+" ✓" : "W"+w;
-  }
-  DATA.phases.forEach(p=>{
-    const ts = TASKS.filter(t=>t.phase===p.num);
-    const d = ts.filter(t=>state.done[t.id]).length;
-    const el = $("#ppct"+p.num); if(el) el.textContent = Math.round(d/ts.length*100)+"%";
-  });
-  updatePace();
-}
-
-/* ---- pace ---- */
-function currentWeek(){
-  if(!state.start) return 0;
-  const days = Math.floor((Date.now() - new Date(state.start+"T00:00:00"))/86400000);
-  if(days < 0) return 0;
-  return Math.min(12, Math.floor(days/7)+1);
-}
-function updatePace(){
-  const el = $("#pace");
-  document.querySelectorAll(".wk.now").forEach(x=>x.classList.remove("now"));
-  document.querySelectorAll(".week.current").forEach(x=>x.classList.remove("current"));
-  const cw = currentWeek();
-  if(!cw){ el.className="pace"; el.textContent = state.start ? "Starts "+state.start : "Set a start date to track pace"; return; }
-  const cell = document.querySelector('.wk[data-week="'+cw+'"]'); if(cell) cell.classList.add("now");
-  const wkEl = $("#week"+cw); if(wkEl) wkEl.classList.add("current");
-  const days = Math.min(84, Math.floor((Date.now() - new Date(state.start+"T00:00:00"))/86400000)+1);
-  const expectedHrs = days * 2;
-  const banked = TASKS.filter(t=>state.done[t.id]).reduce((a,t)=>a+t.h,0);
-  const diff = Math.round((banked - Math.min(expectedHrs, TOTAL_HRS))*10)/10;
-  if(diff >= 0){ el.className="pace ahead"; el.textContent = "Day "+days+"/84 · Week "+cw+" · "+(diff===0?"on pace":diff+"h ahead"); }
-  else if(diff >= -4){ el.className="pace"; el.textContent = "Day "+days+"/84 · Week "+cw+" · ~on pace ("+diff+"h)"; }
-  else { el.className="pace behind"; el.textContent = "Day "+days+"/84 · Week "+cw+" · "+Math.abs(diff)+"h behind — cut scope, not the habit"; }
-}
-
-/* ---- events (delegated) ---- */
-document.addEventListener("change", e=>{
-  const wrap = e.target.closest(".task");
-  if(wrap && e.target.type==="checkbox"){
-    state.done[wrap.dataset.tid] = e.target.checked;
-    if(!e.target.checked) delete state.done[wrap.dataset.tid];
-    wrap.classList.toggle("checked", e.target.checked);
-    updateStats(); saveState(); applyRemainingFilter();
-    return;
-  }
-  if(e.target.id==="start"){ state.start = e.target.value; updatePace(); saveState(); }
-});
-document.addEventListener("input", e=>{
-  if(e.target.dataset && e.target.dataset.note){ state.notes[e.target.dataset.note] = e.target.value; saveState(); }
-});
-document.addEventListener("click", e=>{
-  const tog = e.target.closest("[data-toggle]");
-  if(tog){
-    const id = tog.dataset.toggle;
-    const el = document.getElementById(id);
-    el.classList.toggle("closed");
-    state.closed[id] = el.classList.contains("closed");
-    saveState(); return;
-  }
-  const wk = e.target.closest(".wk");
-  if(wk){
-    const n = wk.dataset.week;
-    const el = $("#week"+n);
-    if(el){
-      const ph = el.closest(".phase"); if(ph){ ph.classList.remove("closed"); state.closed[ph.id]=false; }
-      el.classList.remove("closed"); state.closed["week"+n]=false;
-      el.scrollIntoView({behavior:"smooth", block:"start"});
-    }
-  }
-});
-
-/* toolbar */
-let remainingOnly = false;
-function applyRemainingFilter(){
-  document.querySelectorAll(".task").forEach(t=>{
-    t.style.display = (remainingOnly && t.classList.contains("checked")) ? "none" : "";
-  });
-}
-$("#btn-remaining").addEventListener("click", function(){
-  remainingOnly = !remainingOnly;
-  this.classList.toggle("active", remainingOnly);
-  this.textContent = remainingOnly ? "Showing remaining" : "Show remaining only";
-  applyRemainingFilter();
-});
-let allCollapsed = false;
-$("#btn-collapse").addEventListener("click", function(){
-  allCollapsed = !allCollapsed;
-  this.textContent = allCollapsed ? "Expand all" : "Collapse all";
-  document.querySelectorAll(".phase,.week").forEach(el=>{
-    el.classList.toggle("closed", allCollapsed);
-    state.closed[el.id] = allCollapsed;
-  });
-  saveState();
-});
-$("#btn-now").addEventListener("click", ()=>{
-  const cw = currentWeek() || 1;
-  const el = $("#week"+cw);
-  if(el){
-    const ph = el.closest(".phase"); if(ph) ph.classList.remove("closed");
-    el.classList.remove("closed");
-    el.scrollIntoView({behavior:"smooth", block:"start"});
-  }
-});
-$("#btn-export").addEventListener("click", ()=>{
-  const blob = new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "roadmap-progress.json";
-  a.click(); URL.revokeObjectURL(a.href);
-});
-$("#btn-import").addEventListener("click", ()=> $("#import-file").click());
-$("#import-file").addEventListener("change", e=>{
-  const f = e.target.files[0]; if(!f) return;
-  const r = new FileReader();
-  r.onload = ()=>{
-    try{
-      const s = JSON.parse(r.result);
-      state = Object.assign({start:"",done:{},notes:{},closed:{}}, s);
-      render();
-      $("#start").value = state.start||"";
-      saveState();
-    }catch(err){ alert("That file couldn't be read as progress JSON."); }
-  };
-  r.readAsText(f);
-});
-
-/* ---- init ---- */
-(async function(){
-  await loadState();
-  render();
-  $("#start").value = state.start || "";
-  applyRemainingFilter();
-})();
-
-</script>
-</body>
+      /* ---- init ---- */
+      (async function () {
+        await loadState();
+        render();
+        $("#start").value = state.start || "";
+        applyRemainingFilter();
+      })();
+    </script>
+    <nav id="fab-nav" aria-label="Page navigation">
+      <a href="index.html" class="fab-btn">&#x2302; Home</a>
+      <button class="fab-btn" id="fab-top">&#x2191; Top</button>
+    </nav>
+    <script>
+      (function () {
+        var n = document.getElementById("fab-nav");
+        var t = document.getElementById("fab-top");
+        window.addEventListener(
+          "scroll",
+          function () {
+            n.classList.toggle("fab-show", window.scrollY > 220);
+          },
+          { passive: true }
+        );
+        if (t)
+          t.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+      })();
+    </script>
+  </body>
 </html>

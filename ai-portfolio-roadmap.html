@@ -56,17 +56,62 @@
         padding: 0 0 0.5rem;
       }
       .home-nav a {
-        font-size: 13px;
+        font-size: 12.5px;
         color: var(--text-2);
         text-decoration: none;
-        padding: 6px 10px;
-        border-radius: 6px;
-        transition: background 0.15s, color 0.15s;
-        display: inline-block;
+        opacity: 0.65;
+        transition: opacity 0.15s;
       }
       .home-nav a:hover {
-        background: var(--surface-2);
+        opacity: 1;
+      }
+
+      /* ---- floating home + top nav ---- */
+      #fab-nav {
+        position: fixed;
+        bottom: 26px;
+        right: 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        z-index: 9999;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.22s ease, transform 0.22s ease;
+        pointer-events: none;
+      }
+      #fab-nav.fab-show {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .fab-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 9px 20px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-2);
+        cursor: pointer;
+        text-decoration: none !important;
+        box-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
+        transition: background 0.15s, color 0.15s, border-color 0.15s,
+          box-shadow 0.15s;
+        white-space: nowrap;
+      }
+      .fab-btn:hover,
+      .fab-btn:focus-visible {
         color: var(--accent);
+        border-color: var(--accent);
+        background: var(--accent-bg);
+        box-shadow: 0 4px 18px rgba(83, 74, 183, 0.12);
+        outline: none;
       }
 
       /* Hero */
@@ -2849,6 +2894,27 @@
           }
         });
       });
+    </script>
+    <nav id="fab-nav" aria-label="Page navigation">
+      <a href="index.html" class="fab-btn">&#x2302; Home</a>
+      <button class="fab-btn" id="fab-top">&#x2191; Top</button>
+    </nav>
+    <script>
+      (function () {
+        var n = document.getElementById("fab-nav");
+        var t = document.getElementById("fab-top");
+        window.addEventListener(
+          "scroll",
+          function () {
+            n.classList.toggle("fab-show", window.scrollY > 220);
+          },
+          { passive: true }
+        );
+        if (t)
+          t.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+      })();
     </script>
   </body>
 </html>
