@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Concepts — Feynman Recap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF8F1;
+    --card:#FFFFFF;
+    --ink:#2B2A26;
+    --ink-soft:#5C5A52;
+    --line:#E7E1D4;
+    --green:#2F7D4E;
+    --green-deep:#1F5C38;
+    --green-tint:#EAF3ED;
+    --amber:#B07A2A;
+    --amber-tint:#F7EEDD;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Figtree',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.6;
+    font-size:16px;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px}
+
+  /* ---------- header ---------- */
+  header{padding:56px 0 28px;border-bottom:1px solid var(--line)}
+  .eyebrow{
+    font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--green);margin-bottom:14px;
+  }
+  h1{
+    font-family:'Fraunces',serif;font-weight:700;font-size:clamp(30px,5vw,44px);
+    line-height:1.12;letter-spacing:-.01em;
+  }
+  h1 em{font-style:italic;color:var(--green-deep)}
+  .lede{margin-top:14px;max-width:640px;color:var(--ink-soft);font-size:17px}
+  .feynman-note{
+    margin-top:22px;background:var(--green-tint);border:1px solid #CBE0D2;
+    border-radius:var(--radius);padding:16px 18px;font-size:15px;max-width:680px;
+  }
+  .feynman-note strong{color:var(--green-deep)}
+
+  /* ---------- controls ---------- */
+  .controls{
+    position:sticky;top:0;z-index:10;background:var(--paper);
+    padding:14px 0;border-bottom:1px solid var(--line);
+  }
+  .controls-inner{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .search{
+    flex:1;min-width:200px;padding:9px 14px;border:1px solid var(--line);
+    border-radius:999px;font-family:inherit;font-size:14px;background:var(--card);
+    color:var(--ink);outline:none;
+  }
+  .search:focus{border-color:var(--green)}
+  .toggle{
+    display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;
+    border:1px solid var(--green);background:var(--card);color:var(--green-deep);
+    font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;
+  }
+  .toggle[aria-pressed="true"]{background:var(--green);color:#fff}
+  .toggle:focus-visible{outline:3px solid #9CC7AB;outline-offset:2px}
+  nav.toc{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  nav.toc a{
+    font-size:13px;font-weight:600;color:var(--ink-soft);text-decoration:none;
+    padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+  }
+  nav.toc a:hover{color:var(--green-deep);border-color:var(--green)}
+
+  /* ---------- sections ---------- */
+  section{padding:40px 0 8px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+  .sec-num{
+    font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--green);
+  }
+  h2{font-family:'Fraunces',serif;font-weight:600;font-size:26px;letter-spacing:-.01em}
+  .sec-sub{color:var(--ink-soft);font-size:15px;margin-bottom:22px;max-width:640px}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;margin-bottom:14px;
+  }
+  .card-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  h3{font-family:'Fraunces',serif;font-weight:600;font-size:19px}
+  .chip{
+    font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    padding:3px 9px;border-radius:999px;
+  }
+  .chip.new{background:var(--amber-tint);color:var(--amber)}
+  .chip.yours{background:var(--green-tint);color:var(--green-deep)}
+  .simple{
+    margin-top:12px;font-size:16.5px;font-weight:500;
+    border-left:3px solid var(--green);padding-left:14px;
+  }
+  .deeper{margin-top:12px;color:var(--ink-soft);font-size:15px}
+  .anchor,.edge{margin-top:10px;font-size:14px;padding:10px 14px;border-radius:10px}
+  .anchor{background:var(--green-tint)}
+  .anchor b{color:var(--green-deep)}
+  .edge{background:#F6F3EA}
+  .edge b{color:var(--amber)}
+
+  /* ---------- recall mode ---------- */
+  body.recall .card .simple,
+  body.recall .card .deeper,
+  body.recall .card .anchor,
+  body.recall .card .edge{display:none}
+  body.recall .card.revealed .simple,
+  body.recall .card.revealed .deeper,
+  body.recall .card.revealed .anchor,
+  body.recall .card.revealed .edge{display:block}
+  .recall-prompt{display:none;margin-top:12px;align-items:center;gap:12px}
+  body.recall .card:not(.revealed) .recall-prompt{display:flex;flex-wrap:wrap}
+  .recall-prompt span{font-size:14px;color:var(--ink-soft);font-style:italic}
+  .reveal-btn{
+    padding:6px 14px;border-radius:999px;border:1px solid var(--green);
+    background:transparent;color:var(--green-deep);font-family:inherit;
+    font-size:13px;font-weight:600;cursor:pointer;
+  }
+  .reveal-btn:hover{background:var(--green-tint)}
+
+  .callout{
+    background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);
+    border-radius:var(--radius);padding:18px 20px;margin:6px 0 20px;font-size:15px;
+    color:var(--ink-soft);
+  }
+  .callout b{color:var(--ink)}
+
+  footer{padding:40px 0 60px;color:var(--ink-soft);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
+  .hidden{display:none!important}
+  @media (prefers-reduced-motion:no-preference){
+    .card{transition:border-color .15s ease}
+    .card:hover{border-color:#CFC7B4}
+  }
+
+  /* ---------- home link ---------- */
+  .home-nav{padding:14px 0 2px}
+  .home-nav a{
+    font-size:13px;color:var(--ink-soft);text-decoration:none;
+    opacity:.7;transition:opacity .15s;
+  }
+  .home-nav a:hover{opacity:1;color:var(--green-deep)}
+
+  /* ---------- floating home + top nav ---------- */
+  #fab-nav{
+    position:fixed;bottom:26px;right:22px;display:flex;flex-direction:column;
+    align-items:flex-end;gap:8px;z-index:9999;opacity:0;transform:translateY(10px);
+    transition:opacity .22s ease,transform .22s ease;pointer-events:none;
+  }
+  #fab-nav.fab-show{opacity:1;transform:translateY(0);pointer-events:auto}
+  .fab-btn{
+    display:inline-flex;align-items:center;gap:5px;font-family:inherit;
+    font-size:12.5px;font-weight:600;padding:9px 20px;border-radius:999px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
+    cursor:pointer;text-decoration:none;
+    box-shadow:0 2px 14px rgba(21,35,21,.08);
+    transition:background .15s,color .15s,border-color .15s,box-shadow .15s;white-space:nowrap;
+  }
+  .fab-btn:hover,.fab-btn:focus-visible{
+    color:var(--green-deep);border-color:var(--green);background:var(--green-tint);
+    box-shadow:0 4px 18px rgba(47,125,78,.12);outline:none;
+  }
+</style>
+</head>
+<body>
+
+<nav class="home-nav"><div class="wrap"><a href="index.html">← Home</a></div></nav>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">AI Engineering · Core Vocabulary</div>
+    <h1>If you can't explain it simply,<br><em>you don't know it yet.</em></h1>
+    <p class="lede">Your 21 handwritten topics plus 22 additions a senior AI engineer should be able to explain, each one distilled Feynman-style: one plain sentence first, depth second, anchored to .NET and SQL where it helps.</p>
+    <div class="feynman-note">
+      <strong>How to use this (the Feynman loop):</strong> turn on <strong>Recall mode</strong>, read only the term, and explain it out loud as if to a junior developer. Then reveal the card and compare. Anywhere your explanation went vague or you reached for jargon — that's the gap. Re-study that card, then try again tomorrow.
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrap">
+    <div class="controls-inner">
+      <input class="search" id="search" type="search" placeholder="Search concepts… (e.g. attention, LoRA, evals)" aria-label="Search concepts">
+      <button class="toggle" id="recallToggle" aria-pressed="false">🎓 Recall mode</button>
+    </div>
+    <nav class="toc">
+      <a href="#s1">1 · Foundations</a>
+      <a href="#s2">2 · Steering the model</a>
+      <a href="#s3">3 · RAG &amp; retrieval</a>
+      <a href="#s4">4 · Agents &amp; tools</a>
+      <a href="#s5">5 · Training &amp; shrinking</a>
+      <a href="#s6">6 · ML/DL essentials</a>
+      <a href="#s7">7 · Production</a>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- ============ SECTION 1 ============ -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Foundations — how LLMs actually work</h2></div>
+  <p class="sec-sub">The pipeline from raw text to a generated answer. Everything else in this page builds on these nine ideas.</p>
+
+  <div class="card" data-terms="llm large language model next token prediction">
+    <div class="card-top"><h3>Large Language Model (LLM)</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">A giant autocomplete: given the text so far, it predicts the most likely next token, over and over, until an answer emerges.</p>
+    <p class="deeper">There's no database of facts and no reasoning engine inside — just billions of numeric weights that encode statistical patterns learned from vast text. "Intelligence" emerges because predicting text well at scale forces the model to internalise grammar, facts, and reasoning patterns.</p>
+    <div class="anchor"><b>.NET anchor:</b> think of it as a pure function <code>string → nextTokenProbabilities</code> — stateless, deterministic weights, no side effects. Everything it "knows" per request must arrive in the input.</div>
+    <div class="edge"><b>Interview edge:</b> saying "it predicts the next token" and then explaining why that still produces reasoning-like behaviour is what separates a practitioner from someone who read a headline.</div>
+  </div>
+
+  <div class="card" data-terms="tokenization tokens bpe subword">
+    <div class="card-top"><h3>Tokenization</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Chopping text into the small chunks (tokens) the model actually reads — usually word-fragments, not whole words.</p>
+    <p class="deeper">Models can't read strings; they read integer IDs. A tokenizer (typically BPE — byte-pair encoding) maps text to a fixed vocabulary of ~50–200k subword pieces. Roughly 1 token ≈ 4 characters ≈ ¾ of an English word. Tokens are the billing unit, the context-window unit, and the latency unit.</p>
+    <div class="anchor"><b>SQL anchor:</b> like the parser that lexes your query into keywords and identifiers before the engine sees it — the model never touches your raw string.</div>
+    <div class="edge"><b>Interview edge:</b> tokenization explains real bugs: why models miscount letters in "strawberry", why non-English text costs more, and why token limits ≠ character limits.</div>
+  </div>
+
+  <div class="card" data-terms="vectors embeddings semantic meaning">
+    <div class="card-top"><h3>Vectors &amp; Embeddings</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Turning meaning into a list of numbers, so that texts with similar meaning end up numerically close together.</p>
+    <p class="deeper">An embedding model maps text to a point in high-dimensional space (often 768–3072 floats). "Invoice overdue" and "payment not received" land near each other even though they share no words. This is the foundation of semantic search and therefore RAG.</p>
+    <div class="anchor"><b>.NET anchor:</b> like <code>GetHashCode()</code>, but with the opposite goal — instead of spreading similar inputs apart, it deliberately places similar meanings close together.</div>
+    <div class="edge"><b>Interview edge:</b> know that embedding models are separate, smaller models than the chat LLM — and that mixing embedding models between indexing and querying silently breaks retrieval.</div>
+  </div>
+
+  <div class="card" data-terms="attention mechanism self-attention query key value">
+    <div class="card-top"><h3>Attention Mechanism</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">For every token, the model scores how relevant every other token is, and blends in the important ones.</p>
+    <p class="deeper">In "The invoice the client disputed was cancelled", attention lets "cancelled" look back and weight "invoice" heavily. Each token emits a query, and matches against every other token's key to produce relevance scores, then pulls in their values proportionally. This runs in parallel across many "heads", each learning a different kind of relationship.</p>
+    <div class="anchor"><b>SQL anchor:</b> a self-JOIN with a relevance score — every token joined against every other token, weighted by how much they matter to each other. That "every-against-every" is also why cost grows quadratically with input length.</div>
+    <div class="edge"><b>Interview edge:</b> "Attention is why transformers beat RNNs" — no distant-word forgetting, and it's fully parallelisable on GPUs.</div>
+  </div>
+
+  <div class="card" data-terms="transformer architecture layers feed forward">
+    <div class="card-top"><h3>Transformer Architecture</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">The blueprint: a stack of dozens of identical layers, each doing attention (gather context) then a feed-forward step (process it).</p>
+    <p class="deeper">From the 2017 paper "Attention Is All You Need". Tokens → embeddings → N repeated blocks of (attention + feed-forward network) → probability distribution over the next token. Modern LLMs are decoder-only transformers: they only ever predict what comes next.</p>
+    <div class="anchor"><b>.NET anchor:</b> like ASP.NET middleware — a request (the token stream) passes through a fixed pipeline of layers, each enriching the representation before handing it on.</div>
+    <div class="edge"><b>Interview edge:</b> you don't need the maths — you need "decoder-only, stacked attention + FFN layers, parallel training" and why that scaled where RNNs couldn't.</div>
+  </div>
+
+  <div class="card" data-terms="self-supervised learning pretraining next word prediction">
+    <div class="card-top"><h3>Self-Supervised Learning (pre-training)</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">The model teaches itself: hide the next word of real text, guess it, check the answer that was already there. No humans labelling anything.</p>
+    <p class="deeper">This is why LLMs could scale — the internet itself is the training set, and the "labels" are free (the next word is right there in the text). Contrast with supervised learning, where humans must label every example. Note: the term is <b>self-supervised</b>, not "self-improvised" — worth fixing in your notes before an interviewer hears it.</p>
+    <div class="anchor"><b>SQL anchor:</b> like validating a forecasting model against historical rows you already have — the data grades itself, no manual marking needed.</div>
+    <div class="edge"><b>Interview edge:</b> the standard pipeline story: self-supervised pre-training → supervised fine-tuning (instruction following) → RLHF (alignment). Tell it in that order.</div>
+  </div>
+
+  <div class="card" data-terms="context window working memory tokens limit">
+    <div class="card-top"><h3>Context Window</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">The model's working memory: the maximum number of tokens it can consider at once — and it remembers nothing outside it.</p>
+    <p class="deeper">Models are stateless between calls. "Chat memory" is an illusion: the application re-sends the whole conversation every turn. Long contexts also degrade — models attend best to the start and end of the window ("lost in the middle").</p>
+    <div class="anchor"><b>.NET anchor:</b> a stateless REST API. There is no session — every request must carry its full state, and your job as the engineer is deciding what goes in it.</div>
+    <div class="edge"><b>Interview edge:</b> "bigger context ≠ better answers" — retrieval of the right 2k tokens usually beats stuffing 200k tokens in. This tees up RAG perfectly.</div>
+  </div>
+
+  <div class="card" data-terms="inference sampling temperature top-p decoding">
+    <div class="card-top"><h3>Inference &amp; Sampling (temperature, top-p)</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">The model outputs probabilities, not words — sampling settings decide how adventurously you pick from them.</p>
+    <p class="deeper">Temperature 0 ≈ always take the top token (near-deterministic, good for extraction and code). Higher temperature flattens the distribution (more variety, good for brainstorming). Top-p restricts choices to the smallest set covering p% of probability mass.</p>
+    <div class="anchor"><b>SQL anchor:</b> temperature 0 is <code>ORDER BY probability DESC LIMIT 1</code>; higher temperature is a weighted random pick from the top rows.</div>
+    <div class="edge"><b>Interview edge:</b> even temperature 0 isn't perfectly deterministic in production (GPU non-determinism, batching) — knowing that signals real deployment experience.</div>
+  </div>
+
+  <div class="card" data-terms="hallucination confabulation grounding factuality">
+    <div class="card-top"><h3>Hallucination</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">The model states something false with total confidence — because it's built to produce plausible text, not verified truth.</p>
+    <p class="deeper">It's not a bug to patch; it's inherent to next-token prediction. Mitigations are architectural: ground answers in retrieved documents (RAG), require citations, constrain outputs to schemas, add verification steps, and eval continuously.</p>
+    <div class="anchor"><b>.NET anchor:</b> a method that never throws — it always returns <i>something</i> type-correct and plausible, even when it should have returned an error. Your system design has to add the missing "throw".</div>
+    <div class="edge"><b>Interview edge:</b> for your finance narrative this is gold: "in domains where wrong answers cost real money, I design assuming hallucination, not hoping against it."</div>
+  </div>
+</section>
+
+<!-- ============ SECTION 2 ============ -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Steering the model</h2></div>
+  <p class="sec-sub">Getting better behaviour without touching the weights — the cheapest levers, always tried first.</p>
+
+  <div class="card" data-terms="prompt engineering system prompt instructions">
+    <div class="card-top"><h3>Prompt Engineering</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Writing the instructions so precisely that the model can't misunderstand the job — a spec, not a wish.</p>
+    <p class="deeper">Core moves: give a role, state the task, show the input format, define the output format, add constraints and edge-case handling, and separate instructions from data with clear delimiters. System prompts set standing behaviour; user prompts carry the task.</p>
+    <div class="anchor"><b>.NET anchor:</b> writing a good prompt is writing a good interface contract — vague contracts produce vague implementations, every time.</div>
+    <div class="edge"><b>Interview edge:</b> mention prompts as versioned, tested artifacts (stored, diffed, evaluated) — treating prompts like code is a senior signal.</div>
+  </div>
+
+  <div class="card" data-terms="few shot prompting examples in context learning">
+    <div class="card-top"><h3>Few-Shot Prompting</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Instead of describing what you want, show 2–5 worked examples in the prompt — the model imitates the pattern.</p>
+    <p class="deeper">Called "in-context learning": no weights change, the model just conditions on the examples. Zero-shot = no examples; few-shot = a handful. Especially powerful for format compliance and classification with fuzzy boundaries.</p>
+    <div class="anchor"><b>.NET anchor:</b> like showing unit tests instead of writing a spec — <code>Given X, expect Y</code> three times often beats a paragraph of prose.</div>
+    <div class="edge"><b>Interview edge:</b> examples dominate instructions when they conflict — a common production bug is a stale example silently overriding an updated instruction.</div>
+  </div>
+
+  <div class="card" data-terms="chain of thought cot reasoning step by step">
+    <div class="card-top"><h3>Chain of Thought (CoT)</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Ask the model to show its working before answering — accuracy jumps because each step conditions the next.</p>
+    <p class="deeper">Since the model generates one token at a time, writing intermediate steps literally gives it more compute per problem. "Think step by step" is the classic trigger. CoT is the prompt-level ancestor of reasoning models, which bake this in via training.</p>
+    <div class="anchor"><b>SQL anchor:</b> like breaking a monster query into CTEs — each intermediate result makes the next step easier and the failure point visible.</div>
+    <div class="edge"><b>Interview edge:</b> know the trade-off: CoT costs tokens and latency, and the written reasoning is not always the model's true "reason" — treat it as useful scaffolding, not testimony.</div>
+  </div>
+
+  <div class="card" data-terms="context engineering memory retrieval assembly window management">
+    <div class="card-top"><h3>Context Engineering</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Deciding everything that enters the context window — instructions, retrieved documents, conversation history, tool results, memory — and in what order.</p>
+    <p class="deeper">The superset of prompt engineering. In agents and RAG systems, the prompt is assembled programmatically at runtime: what to retrieve, what to summarise, what to drop, what to cache. Most quality problems in LLM apps are context problems, not model problems.</p>
+    <div class="anchor"><b>.NET anchor:</b> dependency injection for the model's brain — you compose exactly the services (facts, tools, history) each request needs, nothing more.</div>
+    <div class="edge"><b>Interview edge:</b> the 2025-era framing interviewers like: "prompt engineering is writing one message; context engineering is designing the information architecture of every call."</div>
+  </div>
+
+  <div class="card" data-terms="structured outputs function calling tool use json schema">
+    <div class="card-top"><h3>Structured Outputs &amp; Function Calling</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Making the model return machine-readable JSON matching your schema — or emit "call this function with these arguments" instead of prose.</p>
+    <p class="deeper">You describe your functions (name, parameters, types); the model decides when to invoke one and with what arguments; your code executes it and feeds the result back. This is the mechanism underneath every agent framework and MCP.</p>
+    <div class="anchor"><b>.NET anchor:</b> you hand the model an interface definition; it returns which method to call and the deserialisable arguments — your code stays the executor, the model is just the router.</div>
+    <div class="edge"><b>Interview edge:</b> stress that the model never runs anything — it only emits intent. Validation, authorisation, and execution stay in your code. That boundary is a security question in disguise.</div>
+  </div>
+</section>
+
+<!-- ============ SECTION 3 ============ -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2>RAG &amp; retrieval</h2></div>
+  <p class="sec-sub">Grounding the model in your data — the pattern behind FinDocIQ and most enterprise LLM systems.</p>
+
+  <div class="card" data-terms="rag retrieval augmented generation grounding">
+    <div class="card-top"><h3>Retrieval-Augmented Generation (RAG)</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Look the facts up first, then answer: fetch relevant documents, paste them into the prompt, and instruct the model to answer only from them.</p>
+    <p class="deeper">Pipeline: ingest → chunk → embed → store in a vector DB. At query time: embed the question → find nearest chunks → assemble prompt → generate with citations. Solves stale knowledge, private data, and (partially) hallucination — without any training.</p>
+    <div class="anchor"><b>SQL anchor:</b> instead of asking the model from memory, you give it a WHERE clause over your documents — answers become queryable and auditable rather than recalled.</div>
+    <div class="edge"><b>Interview edge:</b> have the "why RAG over fine-tuning" answer ready: RAG for knowledge (updatable, citable, per-user permissions), fine-tuning for behaviour (tone, format, skill). Most failures are retrieval failures, so evaluate retrieval separately from generation.</div>
+  </div>
+
+  <div class="card" data-terms="vector database ann hnsw chroma qdrant pinecone index">
+    <div class="card-top"><h3>Vector Database</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">A database whose index answers "find me the most similar meanings" instead of "find me the exact match".</p>
+    <p class="deeper">Stores embeddings plus metadata and does approximate nearest-neighbour (ANN) search — algorithms like HNSW trade a sliver of accuracy for enormous speed, because comparing a query against millions of vectors exactly is too slow. Examples: Qdrant, Chroma, pgvector, Azure AI Search.</p>
+    <div class="anchor"><b>SQL anchor:</b> a B-tree index accelerates <code>WHERE id = 42</code>; an HNSW index accelerates <code>ORDER BY similarity DESC LIMIT 5</code>. Same idea — pre-built structure to avoid a full scan.</div>
+    <div class="edge"><b>Interview edge:</b> senior answer: "I only reach for a dedicated vector DB when scale demands it — pgvector or Azure AI Search inside infrastructure I already run often wins on ops cost." Metadata filtering (e.g. per-tenant) is usually the real selection criterion.</div>
+  </div>
+
+  <div class="card" data-terms="chunking splitting documents overlap chunk size">
+    <div class="card-top"><h3>Chunking</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Splitting documents into retrieval-sized pieces — small enough to be precise, large enough to keep their meaning.</p>
+    <p class="deeper">Too big: chunks match many queries vaguely and waste context. Too small: sentences lose their surroundings. Common baseline: a few hundred tokens with overlap, split on natural structure (headings, paragraphs). Tables are the classic hard case — naive splitting destroys them, which is exactly the problem FinDocIQ's table-aware approach addresses.</p>
+    <div class="anchor"><b>SQL anchor:</b> like choosing row granularity in a schema — normalise too far and every question needs ten JOINs; too little and every row answers nothing precisely.</div>
+    <div class="edge"><b>Interview edge:</b> "chunking strategy affected my retrieval quality more than my choice of embedding model" is a battle-tested line — and it happens to be true.</div>
+  </div>
+
+  <div class="card" data-terms="similarity cosine semantic search hybrid bm25 keyword">
+    <div class="card-top"><h3>Similarity Search &amp; Hybrid Search</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Cosine similarity measures how close two meanings point; hybrid search combines that with old-fashioned keyword matching to get the best of both.</p>
+    <p class="deeper">Semantic search finds "payment not received" for "overdue invoice", but fumbles exact identifiers — product codes, statute numbers, "IFRS 16". Keyword search (BM25) nails those but misses paraphrases. Production systems usually run both and merge results.</p>
+    <div class="anchor"><b>SQL anchor:</b> semantic search is a fuzzy <code>LIKE</code> on meaning; BM25 is full-text search. Hybrid is a UNION of both, re-scored.</div>
+    <div class="edge"><b>Interview edge:</b> in finance documents full of exact codes and defined terms, pure vector search underperforms — recommending hybrid unprompted shows domain judgement.</div>
+  </div>
+
+  <div class="card" data-terms="reranking cross encoder retrieval precision">
+    <div class="card-top"><h3>Reranking</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Retrieve broadly and cheaply first (top 50), then use a smarter, slower model to re-order and keep only the truly relevant few.</p>
+    <p class="deeper">The fast retriever embeds query and documents separately, so it's approximate. A reranker (cross-encoder) reads the query and each candidate <i>together</i> and scores genuine relevance — far more accurate, far too slow to run over everything. Two-stage funnel: recall first, precision second.</p>
+    <div class="anchor"><b>SQL anchor:</b> a coarse index seek to grab candidate rows, then a precise ORDER BY on the small result set — never sort the whole table.</div>
+    <div class="edge"><b>Interview edge:</b> reranking is usually the single cheapest quality win in a mediocre RAG pipeline — a great "how would you improve this system?" answer.</div>
+  </div>
+</section>
+
+<!-- ============ SECTION 4 ============ -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Agents &amp; tools</h2></div>
+  <p class="sec-sub">LLMs that act, not just answer — the pattern behind ReconAgent.</p>
+
+  <div class="card" data-terms="ai agents loop autonomy tools planning">
+    <div class="card-top"><h3>AI Agents</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">An LLM in a loop with tools: it decides the next step, acts, observes the result, and repeats until the goal is done.</p>
+    <p class="deeper">A workflow is a fixed pipeline you designed; an agent chooses its own path at runtime. That flexibility buys power and costs predictability — so real systems bound agents with step limits, allowed tools, and human approval gates for consequential actions.</p>
+    <div class="anchor"><b>.NET anchor:</b> a <code>while(!done)</code> loop where the model writes the next line of the program each iteration — and your job is the loop's guardrails, not its brain.</div>
+    <div class="edge"><b>Interview edge:</b> quote the industry rule of thumb: "use the simplest thing that works — a single prompt beats a chain beats an agent, unless the task truly needs runtime decisions." Restraint reads as seniority.</div>
+  </div>
+
+  <div class="card" data-terms="react loop reason act observe agentic pattern">
+    <div class="card-top"><h3>The ReAct Loop (Reason → Act → Observe)</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">The standard agent heartbeat: think about what to do, call a tool, read the result, think again.</p>
+    <p class="deeper">Each cycle appends its reasoning and tool results to the context, so the agent accumulates evidence as it works. This is what LangGraph's <code>create_agent</code> gives you out of the box; graphs add branching, parallelism, and checkpoints on top.</p>
+    <div class="anchor"><b>SQL anchor:</b> like an execution plan that re-plans after each operator based on actual row counts — adaptive, step by step, rather than fixed up front.</div>
+    <div class="edge"><b>Interview edge:</b> name the failure modes — loops that never terminate, error results treated as facts, context bloat over many steps — and the mitigations (max iterations, tool result validation, summarisation).</div>
+  </div>
+
+  <div class="card" data-terms="mcp model context protocol tools servers integration">
+    <div class="card-top"><h3>Model Context Protocol (MCP)</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">An open standard for plugging tools and data sources into any AI app — build the connector once, every MCP-capable client can use it.</p>
+    <p class="deeper">Before MCP, every app × every tool needed custom glue. An MCP server exposes tools, resources, and prompts over a standard protocol; clients (Claude, IDEs, your own agents) discover and call them uniformly. Open-sourced by Anthropic, now broadly adopted.</p>
+    <div class="anchor"><b>.NET anchor:</b> it's an interface contract for tools — like every payment provider implementing <code>IPaymentGateway</code>, so clients code against the abstraction, never the vendor.</div>
+    <div class="edge"><b>Interview edge:</b> contrast with plain function calling: function calling is the model's ability to request a call; MCP standardises how tools are packaged, discovered, and shared across applications.</div>
+  </div>
+
+  <div class="card" data-terms="guardrails validation safety output checks pii injection">
+    <div class="card-top"><h3>Guardrails</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Validation layers around the model: check what goes in (injection, PII) and what comes out (schema, policy, toxicity) — never trust either blindly.</p>
+    <p class="deeper">Prompt injection is the signature threat: instructions hidden in retrieved documents or user input that hijack the model ("ignore previous instructions…"). Defences: separate instructions from data, validate outputs against schemas, allowlist tools, require human approval for consequential actions.</p>
+    <div class="anchor"><b>.NET anchor:</b> the same instinct as SQL-injection defence — but there's no perfect parameterised query for prompts, so you layer mitigations instead of trusting one.</div>
+    <div class="edge"><b>Interview edge:</b> for finance roles, lead with this unprompted. "The model's output is untrusted user input to the rest of my system" is a sentence worth memorising.</div>
+  </div>
+</section>
+
+<!-- ============ SECTION 5 ============ -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Training, tuning &amp; shrinking models</h2></div>
+  <p class="sec-sub">Changing the weights — when prompting isn't enough — and making models small enough to afford.</p>
+
+  <div class="card" data-terms="fine tuning sft supervised behaviour">
+    <div class="card-top"><h3>Fine-Tuning</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Continuing a model's training on your own examples so the new behaviour becomes its default — no longer needing to be asked for in every prompt.</p>
+    <p class="deeper">Give it thousands of input→output pairs and the weights shift toward that pattern. Great for: tone, format, domain style, classification. Poor for: injecting facts (they go stale, can't be cited, can't respect permissions — that's RAG's job).</p>
+    <div class="anchor"><b>.NET anchor:</b> prompting is passing configuration per request; fine-tuning is changing <code>appsettings</code> defaults and redeploying — the behaviour is baked in.</div>
+    <div class="edge"><b>Interview edge:</b> the decision framework beats the definition: try prompting → few-shot → RAG → fine-tune, in that order, because each step up costs more and iterates slower.</div>
+  </div>
+
+  <div class="card" data-terms="lora peft parameter efficient adapters">
+    <div class="card-top"><h3>LoRA &amp; PEFT</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Fine-tune tiny add-on matrices instead of the whole model — under 1% of the parameters, most of the benefit.</p>
+    <p class="deeper">Full fine-tuning of a 70B model needs a GPU cluster. LoRA (Low-Rank Adaptation) freezes the original weights and trains small "adapter" layers alongside them. PEFT is the umbrella term for such parameter-efficient methods. You can swap adapters per customer on one shared base model.</p>
+    <div class="anchor"><b>.NET anchor:</b> shipping a small patch/diff instead of rebuilding and redeploying the entire application — the core binary stays untouched.</div>
+    <div class="edge"><b>Interview edge:</b> "In practice fine-tuning almost always means LoRA" — saying that unprompted shows you've actually looked at how it's done, not just what it's called.</div>
+  </div>
+
+  <div class="card" data-terms="reinforcement learning reward policy trial error">
+    <div class="card-top"><h3>Reinforcement Learning (RL)</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Learning by trial and reward: the model tries things, gets a score, and adjusts to earn higher scores — nobody shows it the "correct" answer.</p>
+    <p class="deeper">Contrast with supervised learning (imitate labelled examples). RL only needs a grader, not an answer key — which is why it powers both RLHF (grader = human preference) and reasoning models (grader = did the maths/code actually check out).</p>
+    <div class="anchor"><b>.NET anchor:</b> supervised learning is copying a reference implementation; RL is optimising against a benchmark suite — you keep whatever changes make the score go up.</div>
+    <div class="edge"><b>Interview edge:</b> know "reward hacking": models exploit graders in unintended ways (verbose answers, flattering tone). Any metric you optimise hard enough gets gamed.</div>
+  </div>
+
+  <div class="card" data-terms="rlhf human feedback alignment preference">
+    <div class="card-top"><h3>RLHF (RL from Human Feedback)</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Humans rank pairs of model answers; a reward model learns those preferences; RL then trains the LLM to produce answers humans would prefer.</p>
+    <p class="deeper">This is the step that turned raw text-predictors into helpful assistants — pre-training gives capability, RLHF gives behaviour (helpful, harmless, follows instructions). Newer variants like DPO reach similar results with less machinery.</p>
+    <div class="anchor"><b>.NET anchor:</b> like training a code-review bot on thousands of "approved vs rejected" PR pairs until it internalises the team's taste — no one wrote the style guide down.</div>
+    <div class="edge"><b>Interview edge:</b> one-line pipeline answer: "pre-training → supervised fine-tuning → RLHF" and what each stage contributes. Interviewers ask this constantly.</div>
+  </div>
+
+  <div class="card" data-terms="reasoning models lrm test time compute thinking">
+    <div class="card-top"><h3>Reasoning Models (LRMs)</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Models trained (via RL) to think before answering — spending extra "thinking tokens" at inference time to work through hard problems.</p>
+    <p class="deeper">Chain-of-thought was a prompting trick; reasoning models bake it in, rewarded during training for reasoning that reaches verifiably correct answers (maths, code). The big shift: "test-time compute" — you can now buy accuracy with inference budget, not just bigger models. Examples: OpenAI o-series, DeepSeek-R1, Claude extended thinking.</p>
+    <div class="anchor"><b>SQL anchor:</b> a standard model is a cached plan — instant, sometimes wrong for odd queries; a reasoning model lets the optimiser deliberate longer when the query is genuinely hard.</div>
+    <div class="edge"><b>Interview edge:</b> reasoning models are slower and dearer — routing hard tasks to a reasoner and easy ones to a fast model is a cost-architecture answer that lands well.</div>
+  </div>
+
+  <div class="card" data-terms="multimodal vision audio image models">
+    <div class="card-top"><h3>Multi-Modal Models</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Models that handle more than text — images, audio, video — by mapping everything into the same token/embedding space.</p>
+    <p class="deeper">An image encoder turns pictures into token-like representations the transformer processes alongside words. Practical payoff for you: sending a PDF page image of a financial table to a vision model often beats fragile OCR-then-parse pipelines.</p>
+    <div class="anchor"><b>.NET anchor:</b> like serialising different types into one common message format so a single pipeline can process them all.</div>
+    <div class="edge"><b>Interview edge:</b> concrete beats abstract: "for table-heavy annual reports I evaluated vision-model extraction against OCR pipelines" is a portfolio-backed answer.</div>
+  </div>
+
+  <div class="card" data-terms="small language models slm edge phi">
+    <div class="card-top"><h3>Small Language Models (SLMs)</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Compact models (roughly 1–10B parameters) that trade breadth for speed, cost, and the ability to run on your own hardware.</p>
+    <p class="deeper">A well-chosen SLM fine-tuned for one narrow task (classification, extraction, routing) often matches a frontier model on that task at a fraction of the cost — and can run on-premises where data can't leave. Examples: Phi, Gemma, Llama small variants.</p>
+    <div class="anchor"><b>.NET anchor:</b> the minimal-API microservice next to the enterprise monolith — do one job, cheaply, close to the data.</div>
+    <div class="edge"><b>Interview edge:</b> "model routing" — cheap model for easy requests, frontier model for hard ones — is one of the highest-impact cost levers in production LLM systems.</div>
+  </div>
+
+  <div class="card" data-terms="distillation teacher student compression">
+    <div class="card-top"><h3>Distillation</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">A big "teacher" model generates high-quality outputs; a small "student" model is trained to imitate them — inheriting much of the skill in a fraction of the size.</p>
+    <p class="deeper">This is how strong small models are made: capability is expensive to discover (giant teacher) but cheaper to transfer. Practical form you might use: generate a fine-tuning dataset with a frontier model, train an SLM on it.</p>
+    <div class="anchor"><b>.NET anchor:</b> a senior engineer producing worked solutions and code reviews that a junior learns from — the junior never sees the senior's whole experience, just its outputs.</div>
+    <div class="edge"><b>Interview edge:</b> distillation vs quantization in one line: distillation trains a <i>new smaller</i> model; quantization <i>compresses the same</i> model. Interviewers love this contrast.</div>
+  </div>
+
+  <div class="card" data-terms="quantization int8 int4 bits precision compression">
+    <div class="card-top"><h3>Quantization</h3><span class="chip yours">Your list</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Storing each weight in fewer bits (32→16→8→4) — the model shrinks 2–8×, runs faster, and loses only a little accuracy.</p>
+    <p class="deeper">Weights are just numbers; most of their precision is redundant. 4-bit quantization is why a 70B model fits on a single consumer GPU. The trade-off degrades gracefully at 8-bit and noticeably below 4-bit for complex tasks.</p>
+    <div class="anchor"><b>.NET anchor:</b> the <code>decimal</code> → <code>double</code> → <code>float</code> trade you already know — smaller and faster, with precision you must prove you didn't need.</div>
+    <div class="edge"><b>Interview edge:</b> tie it to memory maths: a 7B model at fp16 ≈ 14 GB, at 4-bit ≈ 3.5 GB. Being able to do that arithmetic aloud is a strong signal.</div>
+  </div>
+</section>
+
+<!-- ============ SECTION 6 ============ -->
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2>ML &amp; deep learning essentials</h2></div>
+  <p class="sec-sub">Your question answered: what an <b>AI engineer</b> (vs an ML researcher) actually needs from classical ML.</p>
+
+  <div class="callout">
+    <b>How much ML do you really need?</b> For AI engineering roles: conceptual fluency, not derivations. You will not be asked to implement backpropagation — you will be asked things like "what's the difference between training and inference?", "what is overfitting and how would you spot it in a fine-tune?", or "why is deep learning different from classical ML?". The seven cards below cover ~90% of what comes up. If a job description says "ML Engineer" and mentions scikit-learn, pandas, feature engineering, or model training pipelines, that's a different role with deeper requirements — for your target (LLM/GenAI engineering on Azure), this level is right.
+  </div>
+
+  <div class="card" data-terms="machine learning vs deep learning neural network hierarchy">
+    <div class="card-top"><h3>ML vs Deep Learning vs Neural Networks vs LLMs</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Nested circles: ML = learning patterns from data instead of hand-writing rules; neural networks = one ML technique; deep learning = neural nets with many layers; LLMs = deep learning applied to language via transformers.</p>
+    <p class="deeper">Classical ML (regression, decision trees, gradient boosting) needs humans to engineer the input features and still wins on small, structured, tabular data. Deep learning learns its own features from raw data (text, images) but needs scale. Knowing which circle a problem belongs in is itself a senior skill.</p>
+    <div class="anchor"><b>SQL anchor:</b> for churn prediction from a clean SQL table, gradient boosting beats an LLM on cost, speed, and explainability — "not every problem needs a transformer" is a great interview sentence.</div>
+    <div class="edge"><b>Interview edge:</b> draw the nesting in one breath: AI ⊃ ML ⊃ neural networks ⊃ deep learning ⊃ transformers ⊃ LLMs.</div>
+  </div>
+
+  <div class="card" data-terms="neural network neurons weights layers activation">
+    <div class="card-top"><h3>Neural Networks (the 60-second version)</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Layers of tiny units, each computing a weighted sum of its inputs and passing it through a simple non-linear function — stack enough of them and they can approximate almost any input→output mapping.</p>
+    <p class="deeper">The "knowledge" lives entirely in the weights (the multipliers). Training is just the search for weight values that make outputs match reality. The non-linearity (activation function) is what lets stacked layers model curves and interactions rather than only straight lines.</p>
+    <div class="anchor"><b>.NET anchor:</b> a pipeline of pure functions where every constant is a tunable parameter — training is an automated search over millions of those constants.</div>
+    <div class="edge"><b>Interview edge:</b> "an LLM's weights are frozen after training — nothing you type in a chat changes them" clears up a misconception interviewers sometimes probe for.</div>
+  </div>
+
+  <div class="card" data-terms="supervised unsupervised learning labels clustering">
+    <div class="card-top"><h3>Supervised vs Unsupervised Learning</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Supervised: learn from labelled examples (input → known answer). Unsupervised: find structure in unlabelled data (clusters, anomalies). Self-supervised: manufacture the labels from the data itself — the LLM trick.</p>
+    <p class="deeper">Supervised examples: spam detection, price prediction. Unsupervised: customer segmentation, anomaly detection (relevant to reconciliation!). The expensive ingredient in supervised learning is always the labels.</p>
+    <div class="anchor"><b>SQL anchor:</b> supervised is learning from a table with a filled-in answer column; unsupervised is GROUP BY on a table that has no answer column at all.</div>
+    <div class="edge"><b>Interview edge:</b> place fine-tuning correctly: it's supervised learning (your labelled input→output pairs) applied on top of a self-supervised base.</div>
+  </div>
+
+  <div class="card" data-terms="training inference build runtime">
+    <div class="card-top"><h3>Training vs Inference</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Training is building the model (weights change, costs millions, happens once); inference is using it (weights frozen, costs pennies, happens billions of times).</p>
+    <p class="deeper">As an AI engineer you live almost entirely on the inference side: latency, throughput, cost per call, caching, routing. Knowing the split also explains pricing — you rent someone's amortised training bill by the token.</p>
+    <div class="anchor"><b>.NET anchor:</b> compile time vs runtime. You don't recompile the CLR to run your app; you don't retrain GPT to answer a prompt.</div>
+    <div class="edge"><b>Interview edge:</b> "inference optimisation" is a keyword cluster worth owning: prompt caching, batching, streaming, quantization, model routing.</div>
+  </div>
+
+  <div class="card" data-terms="loss function gradient descent optimization">
+    <div class="card-top"><h3>Loss Functions &amp; Gradient Descent</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">The loss function scores how wrong the model is; gradient descent nudges every weight a tiny step in whichever direction reduces that score — millions of times.</p>
+    <p class="deeper">Picture standing on a foggy hillside trying to reach the valley: you can't see the bottom, but you can feel the slope under your feet and step downhill. The "learning rate" is your step size — too big and you overshoot, too small and you never arrive.</p>
+    <div class="anchor"><b>.NET anchor:</b> an optimisation loop minimising an error metric — like iteratively tuning a query plan until estimated cost stops dropping.</div>
+    <div class="edge"><b>Interview edge:</b> this is exactly the depth expected — "loss measures wrongness, gradient descent walks downhill on it". Nobody expects the calculus.</div>
+  </div>
+
+  <div class="card" data-terms="backpropagation blame assignment chain rule">
+    <div class="card-top"><h3>Backpropagation</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">The blame-assignment algorithm: after an error, it works backwards through the layers computing exactly how much each weight contributed — so each gets a proportionate correction.</p>
+    <p class="deeper">Without it you couldn't know which of billions of weights to adjust or by how much. It's the one algorithmic trick (from the 1980s) that makes training deep networks feasible at all.</p>
+    <div class="anchor"><b>.NET anchor:</b> a stack trace for wrongness — the error propagates backwards through the call stack, and every frame learns its share of the fault.</div>
+    <div class="edge"><b>Interview edge:</b> one sentence is genuinely enough: "backprop efficiently computes each weight's contribution to the error so gradient descent knows what to update."</div>
+  </div>
+
+  <div class="card" data-terms="overfitting generalization train test split">
+    <div class="card-top"><h3>Overfitting &amp; Train/Test Splits</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Overfitting is memorising the training data instead of learning the pattern — perfect on examples it's seen, useless on anything new. You catch it by testing on data the model never trained on.</p>
+    <p class="deeper">This survives fully into LLM work: a fine-tune that parrots training phrasing has overfit; and if your eval questions leaked into the training or few-shot examples, your benchmark is lying to you ("contamination").</p>
+    <div class="anchor"><b>.NET anchor:</b> hardcoding your app to pass the exact test suite — 100% green, broken in production. Same disease, same cure: held-out tests.</div>
+    <div class="edge"><b>Interview edge:</b> connect it forward: "the train/test discipline is exactly why I keep my eval set separate from my few-shot examples" — classical concept, modern application.</div>
+  </div>
+</section>
+
+<!-- ============ SECTION 7 ============ -->
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Production — the senior differentiator</h2></div>
+  <p class="sec-sub">Juniors know the concepts above. Seniors get asked about these four.</p>
+
+  <div class="card" data-terms="evals evaluation llm as judge testing benchmarks">
+    <div class="card-top"><h3>Evals &amp; LLM-as-Judge</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Unit tests for model behaviour: a fixed set of inputs with graded outputs, run on every change — because with LLMs, "it looked fine when I tried it" is not testing.</p>
+    <p class="deeper">Grading methods: exact match or schema checks where possible, and LLM-as-judge (a strong model scoring outputs against a rubric) where quality is fuzzy. For RAG, evaluate retrieval (did the right chunks come back?) separately from generation (was the answer faithful to them?).</p>
+    <div class="anchor"><b>.NET anchor:</b> your CI pipeline — no prompt change, model swap, or retrieval tweak ships without the eval suite passing. Same discipline, fuzzier assertions.</div>
+    <div class="edge"><b>Interview edge:</b> "how do you know your changes improved the system?" is the most common senior GenAI interview question. Evals <i>are</i> the answer.</div>
+  </div>
+
+  <div class="card" data-terms="observability tracing monitoring langsmith telemetry">
+    <div class="card-top"><h3>Observability &amp; Tracing</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Recording every step of every LLM call — prompts, retrieved chunks, tool calls, tokens, latency — so when an answer is wrong you can see exactly why.</p>
+    <p class="deeper">A RAG answer can fail at ingestion, chunking, retrieval, ranking, or generation; without traces you're guessing which. Tools: LangSmith, Langfuse, Application Insights with OpenTelemetry. Traces also feed your evals — yesterday's production failures become tomorrow's test cases.</p>
+    <div class="anchor"><b>.NET anchor:</b> structured logging + distributed tracing, which you've done for years — the span just happens to contain a prompt instead of a SQL query.</div>
+    <div class="edge"><b>Interview edge:</b> "non-determinism makes tracing more important than in classical systems, not less" — you can't reproduce a failure you didn't record.</div>
+  </div>
+
+  <div class="card" data-terms="cost latency caching streaming routing optimization">
+    <div class="card-top"><h3>Cost &amp; Latency Engineering</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Treating tokens like a cloud bill: cache what repeats, stream what's slow, route easy work to cheap models, and measure cost per request like any other SLO.</p>
+    <p class="deeper">The big levers: prompt caching (reuse the static system-prompt prefix at ~10% cost), streaming (perceived latency drops even when total time doesn't), model routing (SLM for easy, frontier for hard), and trimming context (every stuffed token is money and milliseconds).</p>
+    <div class="anchor"><b>SQL anchor:</b> the same instincts as query tuning — cache the hot path, avoid scanning what you don't need, and put the expensive engine only where it earns its keep.</div>
+    <div class="edge"><b>Interview edge:</b> quoting a real number — "we cut cost 60% with routing and prompt caching, quality flat on evals" — is the strongest sentence in a system-design round. Build one such number from your portfolio projects.</div>
+  </div>
+
+  <div class="card" data-terms="responsible ai pii compliance data privacy azure content safety">
+    <div class="card-top"><h3>Responsible AI: PII, Data &amp; Compliance</h3><span class="chip new">Added</span></div>
+    <div class="recall-prompt"><span>Explain it out loud first…</span><button class="reveal-btn">Reveal</button></div>
+    <p class="simple">Knowing where the data goes: what leaves your boundary in prompts, what the provider retains, what regulation requires — and designing so sensitive data never travels further than it must.</p>
+    <p class="deeper">Practical toolkit: PII detection/redaction before calls, tenant isolation in vector stores (retrieval must respect document permissions!), audit logs of prompts and outputs, Azure OpenAI's data-residency and no-training-on-your-data guarantees, content safety filters.</p>
+    <div class="anchor"><b>SQL anchor:</b> row-level security for RAG — a user's query must only ever retrieve chunks from documents they're authorised to read. Getting this wrong is a breach, not a bug.</div>
+    <div class="edge"><b>Interview edge:</b> for UK finance this may be the round that decides the offer. "Retrieval respects the same permissions as the source documents" is a sentence to deliver unprompted.</div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p><b>Suggested loop:</b> one section per morning block in Recall mode · re-attempt failed cards next evening · after a full pass, explain any five cards to the camera as a YouTube short — teaching is the final Feynman step.</p>
+</footer>
+
+</main>
+
+<nav id="fab-nav" aria-label="Page navigation">
+  <a href="index.html" class="fab-btn">&#x2302; Home</a>
+  <button class="fab-btn" id="fab-top">&#x2191; Top</button>
+</nav>
+
+<script>
+  // Floating home + top nav
+  (function(){
+    var n = document.getElementById('fab-nav');
+    var t = document.getElementById('fab-top');
+    window.addEventListener('scroll', function(){
+      n.classList.toggle('fab-show', window.scrollY > 220);
+    }, { passive:true });
+    if (t) t.addEventListener('click', function(){
+      window.scrollTo({ top:0, behavior:'smooth' });
+    });
+  })();
+
+  // Recall mode
+  const body = document.body;
+  const toggle = document.getElementById('recallToggle');
+  toggle.addEventListener('click', () => {
+    const on = body.classList.toggle('recall');
+    toggle.setAttribute('aria-pressed', on);
+    toggle.textContent = on ? '🎓 Recall mode: ON' : '🎓 Recall mode';
+    if (!on) document.querySelectorAll('.card.revealed').forEach(c => c.classList.remove('revealed'));
+  });
+  document.querySelectorAll('.reveal-btn').forEach(btn => {
+    btn.addEventListener('click', e => e.target.closest('.card').classList.add('revealed'));
+  });
+
+  // Search
+  const search = document.getElementById('search');
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    document.querySelectorAll('.card').forEach(card => {
+      const hay = (card.textContent + ' ' + (card.dataset.terms || '')).toLowerCase();
+      card.classList.toggle('hidden', q && !hay.includes(q));
+    });
+    document.querySelectorAll('section').forEach(sec => {
+      const anyVisible = sec.querySelector('.card:not(.hidden)');
+      sec.classList.toggle('hidden', q && !anyVisible);
+    });
+  });
+</script>
+</body>
+</html>
