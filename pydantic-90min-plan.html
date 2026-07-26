@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pydantic in 90 Minutes — Sheet 00</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A2540;
+    --bg-deep:#071B33;
+    --paper:#0F3057;
+    --paper-2:#123863;
+    --ink:#EAF2FA;
+    --ink-muted:#93AFC9;
+    --ink-faint:#5E7A96;
+    --accent:#E8A33D;
+    --accent-soft:#F3C583;
+    --good:#6FCF97;
+    --bad:#E8735B;
+    --line:rgba(234,242,250,0.14);
+    --line-strong:rgba(234,242,250,0.28);
+    --code-bg:#061626;
+    --radius:2px;
+    --display: 'Space Grotesk', 'Segoe UI', sans-serif;
+    --body: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+    --mono: 'IBM Plex Mono', 'Consolas', monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    margin:0;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--ink);
+    font-family: var(--body);
+    line-height:1.55;
+    font-size:16px;
+  }
+
+  a{ color: var(--accent-soft); }
+
+  ::selection{ background: var(--accent); color: var(--bg-deep); }
+
+  :focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .wrap{
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  /* ---------- HOME NAV ---------- */
+
+  .home-nav{ padding: 20px 0 0; }
+  .home-nav a{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-decoration: none;
+    opacity: 0.75;
+    transition: opacity 0.15s, color 0.15s;
+  }
+  .home-nav a:hover{ opacity: 1; color: var(--accent-soft); }
+
+  /* ---------- FLOATING HOME + TOP NAV ---------- */
+
+  #fab-nav{
+    position: fixed;
+    bottom: 26px;
+    right: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    pointer-events: none;
+  }
+  #fab-nav.fab-show{
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .fab-btn{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 9px 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
+    color: var(--ink-muted);
+    cursor: pointer;
+    text-decoration: none !important;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .fab-btn:hover, .fab-btn:focus-visible{
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--paper-2);
+    outline: none;
+  }
+
+  /* ---------- HERO / TITLE BLOCK ---------- */
+
+  header.hero{
+    padding: 56px 0 36px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .hero-grid{
+    display:grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 32px;
+    align-items:end;
+  }
+
+  .eyebrow{
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  h1{
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 5vw, 3.4rem);
+    line-height: 1.05;
+    margin: 0 0 18px;
+    letter-spacing: -0.01em;
+  }
+  h1 span{ color: var(--accent); }
+
+  .subtitle{
+    color: var(--ink-muted);
+    font-size: 1.05rem;
+    max-width: 46ch;
+    margin: 0;
+  }
+
+  .titleblock{
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+  .tb-row{
+    display:flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tb-row:last-child{ border-bottom:none; }
+  .tb-row span{ color: var(--ink-faint); text-transform:uppercase; letter-spacing:0.06em;}
+  .tb-row strong{ color: var(--ink); font-weight:500; text-align:right;}
+
+  /* ---------- TIMELINE ---------- */
+
+  .timeline-section{ padding: 30px 0 8px; }
+  .timeline-label{
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    display:flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    letter-spacing:0.05em;
+  }
+  .timeline{
+    display:flex;
+    height: 34px;
+    border: 1px solid var(--line-strong);
+    overflow:hidden;
+  }
+  .timeline a{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    border-right: 1px solid var(--bg);
+    text-decoration:none;
+    transition: background 0.15s ease;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    padding: 0 4px;
+  }
+  .timeline a:last-child{ border-right:none; }
+  .timeline a:hover, .timeline a:focus-visible{ background: var(--paper-2); color: var(--ink); }
+  .t1{ flex:11.1; background: rgba(232,163,61,0.14); }
+  .t2{ flex:22.2; background: rgba(232,163,61,0.22); }
+  .t3{ flex:22.2; background: rgba(111,207,151,0.16); }
+  .t4{ flex:16.7; background: rgba(111,207,151,0.24); }
+  .t5{ flex:16.7; background: rgba(232,115,91,0.18); }
+  .t6{ flex:11.1; background: rgba(234,242,250,0.10); }
+
+  /* ---------- SECTIONS ---------- */
+
+  section{ padding: 52px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type{ border-bottom:none; }
+
+  h2{
+    font-family: var(--display);
+    font-weight:600;
+    font-size: 1.5rem;
+    margin: 0 0 8px;
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+  }
+  h2 .num{
+    font-family: var(--mono);
+    color: var(--accent);
+    font-size:0.85rem;
+    font-weight:500;
+  }
+  .section-lede{ color: var(--ink-muted); margin: 0 0 28px; max-width: 62ch; }
+
+  /* ---------- WHY / ANALOGY MAPPING ---------- */
+
+  .mapping{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:1px;
+    background: var(--line-strong);
+    border: 1px solid var(--line-strong);
+    margin-top: 24px;
+  }
+  .mapping-head{
+    background: var(--paper-2);
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    padding: 8px 16px;
+  }
+  .mapping-row{
+    display:contents;
+  }
+  .mapping-cell{
+    background: var(--bg-deep);
+    padding: 14px 16px;
+    font-size: 0.92rem;
+  }
+  .mapping-cell.dotnet{ color: var(--ink-muted); }
+  .mapping-cell.pyd code{ color: var(--accent-soft); }
+
+  /* ---------- PARETO SLICE ---------- */
+
+  .slice-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:grid;
+    gap:1px;
+    background: var(--line-strong);
+    border:1px solid var(--line-strong);
+  }
+  .slice-list li{
+    background: var(--bg-deep);
+    padding: 16px 18px;
+    display:grid;
+    grid-template-columns: 28px 1fr;
+    gap:14px;
+    align-items:start;
+  }
+  .slice-list .n{
+    font-family:var(--mono);
+    color: var(--accent);
+    font-size:0.85rem;
+    padding-top:2px;
+  }
+  .slice-list strong{ display:block; font-family:var(--display); font-weight:600; margin-bottom:3px;}
+  .slice-list span{ color: var(--ink-muted); font-size:0.94rem; }
+
+  .skip-pile{
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-left: 3px solid var(--ink-faint);
+    background: rgba(234,242,250,0.03);
+    color: var(--ink-muted);
+    font-size: 0.92rem;
+  }
+  .skip-pile strong{ color: var(--ink); }
+
+  /* ---------- SHEETS (SCHEDULE) ---------- */
+
+  .sheets{ list-style:none; margin:0; padding:0; counter-reset: sheet; }
+  .sheet{
+    counter-increment: sheet;
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
+    margin-bottom: 22px;
+    scroll-margin-top: 20px;
+  }
+  .sheet-head{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sheet-tag{
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--bg-deep);
+    background: var(--accent);
+    padding: 3px 8px;
+    white-space:nowrap;
+  }
+  .sheet-head h3{
+    font-family: var(--display);
+    font-size: 1.08rem;
+    margin:0;
+    flex:1;
+  }
+  .sheet-time{
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink-faint);
+    white-space:nowrap;
+  }
+  .sheet-body{ padding: 20px; }
+  .sheet-body p{ margin:0 0 14px; color: var(--ink-muted); }
+  .sheet-body p:last-child{ margin-bottom:0; }
+
+  .anatomy{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:1px;
+    background: var(--line);
+    border:1px solid var(--line);
+    margin: 16px 0;
+    font-size: 0.88rem;
+  }
+  .anatomy div{ background: var(--bg-deep); padding: 12px 14px; }
+  .anatomy div b{
+    display:block;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color: var(--accent);
+    margin-bottom:6px;
+  }
+
+  pre{
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    padding: 16px 18px;
+    overflow-x:auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height:1.6;
+    margin: 4px 0 0;
+  }
+  code{ font-family: var(--mono); }
+  .cm{ color: var(--ink-faint); }
+  .kw{ color: var(--good); }
+  .str{ color: var(--accent-soft); }
+
+  label.done-toggle{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top: 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    cursor:pointer;
+    user-select:none;
+  }
+  label.done-toggle input{ accent-color: var(--accent); width:15px; height:15px; }
+
+  /* ---------- INTERVIEW ---------- */
+
+  .qgroup{ margin-bottom: 30px; }
+  .qgroup:last-child{ margin-bottom:0; }
+  .qgroup h3{
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform:uppercase;
+    color: var(--accent);
+    margin: 0 0 12px;
+  }
+  details{
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
+    margin-bottom: 8px;
+  }
+  details + details{ margin-top: -1px; }
+  summary{
+    padding: 14px 18px;
+    cursor:pointer;
+    font-weight:500;
+    list-style:none;
+    display:flex;
+    gap:12px;
+    align-items:baseline;
+  }
+  summary::-webkit-details-marker{ display:none; }
+  summary::before{
+    content: "+";
+    font-family: var(--mono);
+    color: var(--accent);
+    flex-shrink:0;
+  }
+  details[open] summary::before{ content: "–"; }
+  details[open] summary{ border-bottom: 1px solid var(--line); }
+  .answer{
+    padding: 4px 18px 18px 42px;
+    color: var(--ink-muted);
+    font-size: 0.94rem;
+  }
+  .answer code{ color: var(--accent-soft); }
+
+  /* ---------- FOOTER / PROGRESS ---------- */
+
+  footer{ padding: 40px 0 70px; }
+  .progress-row{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    margin-bottom: 22px;
+  }
+  .progress-bar{
+    flex:1;
+    height: 6px;
+    background: var(--paper-2);
+    border: 1px solid var(--line-strong);
+    position:relative;
+    overflow:hidden;
+  }
+  .progress-fill{
+    position:absolute; inset:0;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  footer p{ color: var(--ink-faint); font-size:0.88rem; max-width:60ch; }
+
+  @media (max-width: 760px){
+    .hero-grid{ grid-template-columns: 1fr; }
+    .mapping{ grid-template-columns: 1fr; }
+    .mapping-head:nth-child(2){ display:none; }
+    .anatomy{ grid-template-columns: 1fr; }
+    .timeline a{ font-size:9px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <nav class="home-nav"><a href="index.html">&larr; Home</a></nav>
+
+  <header class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Sheet 00 · Data Validation</div>
+        <h1>Pydantic <span>in 90 Minutes</span></h1>
+        <p class="subtitle">The slice of Pydantic v2 that carries most production AI-engineering work — models, validators, structured LLM output — worked through hands-on, start to finish.</p>
+      </div>
+      <div class="titleblock">
+        <div class="tb-row"><span>Prepared for</span><strong>AI engineering transition</strong></div>
+        <div class="tb-row"><span>Method</span><strong>Pareto 80 / 20</strong></div>
+        <div class="tb-row"><span>Duration</span><strong>90 min, hands-on</strong></div>
+        <div class="tb-row"><span>Source</span><strong>Pydantic v2 · latest docs</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="timeline-section">
+    <div class="timeline-label"><span>0 min</span><span>90 min</span></div>
+    <div class="timeline">
+      <a href="#sheet-01" class="t1">01 · 10m</a>
+      <a href="#sheet-02" class="t2">02 · 20m</a>
+      <a href="#sheet-03" class="t3">03 · 20m</a>
+      <a href="#sheet-04" class="t4">04 · 15m</a>
+      <a href="#sheet-05" class="t5">05 · 15m</a>
+      <a href="#sheet-06" class="t6">06 · 10m</a>
+    </div>
+  </div>
+
+  <section id="why">
+    <h2><span class="num">§1</span>Why this, why now</h2>
+    <p class="section-lede">Pydantic isn't a new thing to learn so much as a familiar job done differently. You already know the job from .NET — this maps it across.</p>
+
+    <div class="mapping">
+      <div class="mapping-head">.NET / C#</div>
+      <div class="mapping-head">Pydantic v2</div>
+
+      <div class="mapping-cell dotnet">A record or DTO with typed properties</div>
+      <div class="mapping-cell pyd"><code>class Invoice(BaseModel)</code> with typed attributes</div>
+
+      <div class="mapping-cell dotnet">Data Annotations (<code>[Required]</code>, <code>[StringLength]</code>)</div>
+      <div class="mapping-cell pyd"><code>Field(gt=0, max_length=..., pattern=...)</code></div>
+
+      <div class="mapping-cell dotnet">FluentValidation's custom <code>RuleFor</code> logic</div>
+      <div class="mapping-cell pyd"><code>@field_validator</code> / <code>@model_validator</code></div>
+
+      <div class="mapping-cell dotnet">JsonSerializer.Deserialize + a separate validate() call</div>
+      <div class="mapping-cell pyd">One step: <code>Invoice.model_validate(raw)</code> parses <em>and</em> validates</div>
+
+      <div class="mapping-cell dotnet">Validating an anonymous type without a full DTO class</div>
+      <div class="mapping-cell pyd"><code>TypeAdapter(SomeType)</code></div>
+    </div>
+
+    <p style="margin-top:22px; color:var(--ink-muted); max-width:62ch;">
+      The one mental shift worth making up front: Pydantic's "validation" doesn't mean "check that the input was correct" — it means <strong style="color:var(--ink);">guarantee that the resulting object matches the declared types</strong>, coercing along the way (a string <code>"12"</code> becomes the int <code>12</code>). That's a deliberate design choice, not a bug, and it's exactly why it's the standard layer between untrusted LLM/API output and your code.
+    </p>
+  </section>
+
+  <section id="slice">
+    <h2><span class="num">§2</span>The Pareto slice</h2>
+    <p class="section-lede">Six ideas cover almost everything you'll touch day-to-day. Everything else is long-tail — worth knowing exists, not worth learning today.</p>
+
+    <ul class="slice-list">
+      <li><span class="n">01</span><div><strong>BaseModel + type coercion</strong><span>Untrusted data in, a guaranteed-typed object out.</span></div></li>
+      <li><span class="n">02</span><div><strong>Field() constraints &amp; defaults</strong><span>Bounds, lengths, patterns, aliases — your Data-Annotations equivalent.</span></div></li>
+      <li><span class="n">03</span><div><strong>field_validator / model_validator</strong><span>Custom rules a type system alone can't express.</span></div></li>
+      <li><span class="n">04</span><div><strong>Nested models &amp; discriminated unions</strong><span>How real request/response and tool-call payloads are actually shaped.</span></div></li>
+      <li><span class="n">05</span><div><strong>model_dump() / model_dump_json()</strong><span>Turning validated objects back into plain data or JSON.</span></div></li>
+      <li><span class="n">06</span><div><strong>TypeAdapter</strong><span>Validating a list, dict, or bare type without writing a wrapper model — the shape most LLM structured output actually arrives in.</span></div></li>
+    </ul>
+
+    <div class="skip-pile">
+      <strong>Deliberately off the table today:</strong> generic models, <code>RootModel</code>, dataclass integration, <code>computed_field</code>, JSON-schema internals, strict-mode tuning, performance internals. All real, all skippable until something in front of you forces the issue.
+    </div>
+  </section>
+
+  <section id="schedule">
+    <h2><span class="num">§3</span>90-minute run sheet</h2>
+    <p class="section-lede">Four of the six blocks are hands-on. Type the code yourself rather than pasting it — the friction is where it sticks.</p>
+
+    <ol class="sheets">
+
+      <li class="sheet" id="sheet-01">
+        <div class="sheet-head">
+          <span class="sheet-tag">01</span>
+          <h3>Mental model, no code yet</h3>
+          <span class="sheet-time">0:00 – 0:10</span>
+        </div>
+        <div class="sheet-body">
+          <p>Read §1 and §2 above properly. Say out loud, in your own words, what "validation" means in Pydantic and why it's different from a dictionary definition of the word. If you can't yet, that's the one thing to fix before moving on — everything below depends on it.</p>
+        </div>
+      </li>
+
+      <li class="sheet" id="sheet-02">
+        <div class="sheet-head">
+          <span class="sheet-tag">02</span>
+          <h3>Exercise 1 — BaseModel &amp; Field</h3>
+          <span class="sheet-time">0:10 – 0:30</span>
+        </div>
+        <div class="sheet-body">
+          <div class="anatomy">
+            <div><b>Instruction</b>Build <code>LineItem</code> and <code>Invoice</code> models, validate the messy dict below, then print pretty JSON.</div>
+            <div><b>You're learning</b>Type coercion, <code>Field()</code> constraints, nested models, <code>model_dump_json()</code>.</div>
+            <div><b>Done when</b><code>invoice.line_items[0].quantity</code> is the <em>int</em> 12, and swapping currency to <code>"pounds"</code> raises a readable <code>ValidationError</code>.</div>
+          </div>
+<pre><code><span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel, Field, ValidationError
+<span class="kw">from</span> decimal <span class="kw">import</span> Decimal
+
+<span class="kw">class</span> LineItem(BaseModel):
+    description: str = Field(max_length=<span class="str">120</span>)
+    quantity: int = Field(gt=<span class="str">0</span>, default=<span class="str">1</span>)
+    unit_price: Decimal = Field(gt=<span class="str">0</span>, max_digits=<span class="str">10</span>, decimal_places=<span class="str">2</span>)
+
+<span class="kw">class</span> Invoice(BaseModel):
+    invoice_number: str
+    vendor: str
+    currency: str = Field(pattern=<span class="str">r"^[A-Z]{3}$"</span>, default=<span class="str">"GBP"</span>)
+    line_items: list[LineItem]
+
+<span class="cm"># untrusted data straight from a table-extraction step (FinDocIQ-style)</span>
+raw = {
+    <span class="str">"invoice_number"</span>: <span class="str">"INV-2026-0447"</span>,
+    <span class="str">"vendor"</span>: <span class="str">"Northgate Logistics Ltd"</span>,
+    <span class="str">"line_items"</span>: [
+        {<span class="str">"description"</span>: <span class="str">"Pallet racking - Q3"</span>, <span class="str">"quantity"</span>: <span class="str">"12"</span>, <span class="str">"unit_price"</span>: <span class="str">"84.50"</span>},
+        {<span class="str">"description"</span>: <span class="str">"Freight surcharge"</span>, <span class="str">"unit_price"</span>: <span class="str">129.0</span>},
+    ],
+}
+
+invoice = Invoice.model_validate(raw)
+<span class="kw">print</span>(invoice.line_items[<span class="str">0</span>].quantity)          <span class="cm"># 12  (str coerced to int)</span>
+<span class="kw">print</span>(invoice.model_dump_json(indent=<span class="str">2</span>))
+
+<span class="cm"># now break it on purpose</span>
+bad = {**raw, <span class="str">"currency"</span>: <span class="str">"pounds"</span>}
+<span class="kw">try</span>:
+    Invoice.model_validate(bad)
+<span class="kw">except</span> ValidationError <span class="kw">as</span> e:
+    <span class="kw">print</span>(e)</code></pre>
+          <label class="done-toggle"><input type="checkbox" data-ex> Exercise 1 done</label>
+        </div>
+      </li>
+
+      <li class="sheet" id="sheet-03">
+        <div class="sheet-head">
+          <span class="sheet-tag">03</span>
+          <h3>Exercise 2 — field_validator &amp; model_validator</h3>
+          <span class="sheet-time">0:30 – 0:50</span>
+        </div>
+        <div class="sheet-body">
+          <div class="anatomy">
+            <div><b>Instruction</b>Write a <code>Transaction</code> model: a field_validator that normalises currency case, and a model_validator that rejects unbalanced entries.</div>
+            <div><b>You're learning</b>Field vs. model validators, <code>mode="after"</code>, raising <code>ValueError</code> inside a validator.</div>
+            <div><b>Done when</b>a balanced transaction passes silently and an unbalanced one raises a <code>ValidationError</code> naming the <code>tx_id</code>.</div>
+          </div>
+<pre><code><span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel, field_validator, model_validator
+<span class="kw">from</span> decimal <span class="kw">import</span> Decimal
+<span class="kw">from</span> typing_extensions <span class="kw">import</span> Self
+
+<span class="kw">class</span> Transaction(BaseModel):
+    tx_id: str
+    debit_amount: Decimal
+    credit_amount: Decimal
+    currency: str
+
+    @field_validator(<span class="str">"currency"</span>, mode=<span class="str">"after"</span>)
+    @classmethod
+    <span class="kw">def</span> upper_currency(cls, v: str) <span class="str">-&gt;</span> str:
+        <span class="kw">return</span> v.upper()
+
+    @model_validator(mode=<span class="str">"after"</span>)
+    <span class="kw">def</span> debit_matches_credit(self) <span class="str">-&gt;</span> Self:
+        <span class="kw">if</span> self.debit_amount != self.credit_amount:
+            <span class="kw">raise</span> ValueError(
+                <span class="str">f"Unbalanced entry {self.tx_id}: "</span>
+                <span class="str">f"debit {self.debit_amount} != credit {self.credit_amount}"</span>
+            )
+        <span class="kw">return</span> self
+
+<span class="cm"># a reconciliation agent feeding rows from two bank statements (ReconAgent-style)</span>
+Transaction(tx_id=<span class="str">"TX-9001"</span>, debit_amount=Decimal(<span class="str">"500.00"</span>),
+            credit_amount=Decimal(<span class="str">"500.00"</span>), currency=<span class="str">"gbp"</span>)   <span class="cm"># passes, currency -&gt; 'GBP'</span>
+
+Transaction(tx_id=<span class="str">"TX-9002"</span>, debit_amount=Decimal(<span class="str">"500.00"</span>),
+            credit_amount=Decimal(<span class="str">"480.00"</span>), currency=<span class="str">"gbp"</span>)   <span class="cm"># raises: unbalanced entry</span></code></pre>
+          <label class="done-toggle"><input type="checkbox" data-ex> Exercise 2 done</label>
+        </div>
+      </li>
+
+      <li class="sheet" id="sheet-04">
+        <div class="sheet-head">
+          <span class="sheet-tag">04</span>
+          <h3>Exercise 3 — nested models &amp; discriminated unions</h3>
+          <span class="sheet-time">0:50 – 1:05</span>
+        </div>
+        <div class="sheet-body">
+          <div class="anatomy">
+            <div><b>Instruction</b>Model two "tool" shapes, then combine them in one <code>ToolCall</code> model using <code>discriminator="tool"</code>.</div>
+            <div><b>You're learning</b>Nested models, <code>Literal</code> tags, discriminated unions.</div>
+            <div><b>Done when</b><code>type(call.action).__name__</code> resolves correctly from the <code>tool</code> key alone.</div>
+          </div>
+<pre><code><span class="kw">from</span> typing <span class="kw">import</span> Literal, Union
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel, Field
+
+<span class="kw">class</span> SearchDocs(BaseModel):
+    tool: Literal[<span class="str">"search_documents"</span>]
+    query: str
+    top_k: int = Field(default=<span class="str">5</span>, le=<span class="str">20</span>)
+
+<span class="kw">class</span> FlagTransaction(BaseModel):
+    tool: Literal[<span class="str">"flag_transaction"</span>]
+    tx_id: str
+    reason: str
+
+<span class="kw">class</span> ToolCall(BaseModel):
+    call_id: str
+    action: Union[SearchDocs, FlagTransaction] = Field(discriminator=<span class="str">"tool"</span>)
+
+<span class="cm"># this is exactly the shape an LLM function-calling response takes</span>
+llm_output = {
+    <span class="str">"call_id"</span>: <span class="str">"call_01"</span>,
+    <span class="str">"action"</span>: {<span class="str">"tool"</span>: <span class="str">"flag_transaction"</span>, <span class="str">"tx_id"</span>: <span class="str">"TX-9002"</span>, <span class="str">"reason"</span>: <span class="str">"Unbalanced entry"</span>},
+}
+
+call = ToolCall.model_validate(llm_output)
+<span class="kw">print</span>(type(call.action).__name__)   <span class="cm"># FlagTransaction</span></code></pre>
+          <label class="done-toggle"><input type="checkbox" data-ex> Exercise 3 done</label>
+        </div>
+      </li>
+
+      <li class="sheet" id="sheet-05">
+        <div class="sheet-head">
+          <span class="sheet-tag">05</span>
+          <h3>Exercise 4 — TypeAdapter &amp; LLM structured output</h3>
+          <span class="sheet-time">1:05 – 1:20</span>
+        </div>
+        <div class="sheet-body">
+          <div class="anatomy">
+            <div><b>Instruction</b>Wrap <code>list[ToolCall]</code> in a <code>TypeAdapter</code> and validate a raw JSON batch straight from an LLM response.</div>
+            <div><b>You're learning</b>When to reach for <code>TypeAdapter</code> instead of a <code>BaseModel</code>, and <code>validate_json()</code>.</div>
+            <div><b>Done when</b>both calls in the batch validate and resolve to the correct concrete tool type.</div>
+          </div>
+<pre><code><span class="kw">from</span> pydantic <span class="kw">import</span> TypeAdapter
+
+<span class="cm"># an LLM often returns a bare JSON array — not wrapped in any model you control</span>
+batch_adapter = TypeAdapter(list[ToolCall])
+
+llm_batch_json = <span class="str">b"""
+[
+  {"call_id": "call_01", "action": {"tool": "search_documents", "query": "Q3 covenant clause", "top_k": 3}},
+  {"call_id": "call_02", "action": {"tool": "flag_transaction", "tx_id": "TX-9002", "reason": "Unbalanced entry"}}
+]
+"""</span>
+
+calls = batch_adapter.validate_json(llm_batch_json)
+<span class="kw">for</span> c <span class="kw">in</span> calls:
+    <span class="kw">print</span>(c.call_id, <span class="str">"-&gt;"</span>, type(c.action).__name__)</code></pre>
+          <p style="margin-top:14px;">Notice this is the same <code>ToolCall</code> model from Exercise 3 — one schema serves both a single-call and a batch-call path, and Pydantic AI's <code>output_type</code> parameter on an <code>Agent</code> leans on exactly this pattern to constrain what an LLM is allowed to return.</p>
+          <label class="done-toggle"><input type="checkbox" data-ex> Exercise 4 done</label>
+        </div>
+      </li>
+
+      <li class="sheet" id="sheet-06">
+        <div class="sheet-head">
+          <span class="sheet-tag">06</span>
+          <h3>Interview drill &amp; wrap-up</h3>
+          <span class="sheet-time">1:20 – 1:30</span>
+        </div>
+        <div class="sheet-body">
+          <p>Work through §4 below without peeking at the answers first. Say your answer out loud before revealing each one — that's the whole point of retrieval over re-reading.</p>
+        </div>
+      </li>
+
+    </ol>
+  </section>
+
+  <section id="interview">
+    <h2><span class="num">§4</span>Interview-focused questions</h2>
+    <p class="section-lede">Twelve questions, grouped from fundamentals to AI-engineering-specific. Answer first, then click to check.</p>
+
+    <div class="qgroup">
+      <h3>Fundamentals</h3>
+
+      <details>
+        <summary>What does "validation" mean in Pydantic's own terminology, and how does that differ from the dictionary definition?</summary>
+        <div class="answer">Pydantic uses "validation" to mean <em>instantiating an object that provably matches the declared types</em> — not "confirming the input was already correct." It guarantees the output's shape, not the input's, which is why coercion (e.g. <code>"123"</code> → <code>123</code>) is normal, expected behaviour rather than a leniency bug.</div>
+      </details>
+
+      <details>
+        <summary>Why does Pydantic coerce <code>"3.000"</code> into the int <code>3</code> instead of rejecting it, and how would you get stricter behaviour if you needed it?</summary>
+        <div class="answer">Lax coercion is the default because it's usually what you want from messy real-world input (form data, env vars, LLM text). When you need exact-type-only input, opt into <code>strict mode</code> — either model-wide via config, or per-field with <code>Field(strict=True)</code>.</div>
+      </details>
+
+      <details>
+        <summary>What's the practical difference between <code>model_dump()</code> and <code>model_dump_json()</code>?</summary>
+        <div class="answer"><code>model_dump()</code> returns a plain Python dict (nested models become nested dicts). <code>model_dump_json()</code> returns a JSON string directly — faster than dumping to a dict and calling <code>json.dumps()</code> yourself, and it handles types like <code>Decimal</code> or <code>datetime</code> that plain <code>json</code> can't serialize natively.</div>
+      </details>
+    </div>
+
+    <div class="qgroup">
+      <h3>Fields &amp; models</h3>
+
+      <details>
+        <summary>Is a mutable default like <code>items: list[dict] = [{}]</code> as dangerous in Pydantic as it is with a plain Python function argument?</summary>
+        <div class="answer">No — Pydantic deep-copies non-hashable default values per model instance, so each instance gets its own list rather than sharing one. It's still worth knowing the underlying Python gotcha, but Pydantic specifically protects you from it here.</div>
+      </details>
+
+      <details>
+        <summary>By default, what happens to extra keys not defined on a model, and how do you change that?</summary>
+        <div class="answer">By default, extra keys are silently ignored. <code>model_config = ConfigDict(extra=...)</code> can switch this to <code>'forbid'</code> (raise on unknown keys) or <code>'allow'</code> (keep them, accessible via <code>model_extra</code>).</div>
+      </details>
+
+      <details>
+        <summary>When would you reach for <code>validation_alias</code> instead of a plain <code>alias</code>?</summary>
+        <div class="answer">When you want an alias to apply <em>only</em> on the way in — e.g. accepting a camelCase key like <code>userName</code> from an external API — while serialization still uses your field's real Python name. A plain <code>alias</code> applies to both directions unless overridden.</div>
+      </details>
+    </div>
+
+    <div class="qgroup">
+      <h3>Validators</h3>
+
+      <details>
+        <summary>What's the difference between a <code>before</code> and an <code>after</code> field validator, and when would you need <code>before</code>?</summary>
+        <div class="answer"><code>after</code> validators run once Pydantic's own type coercion has already happened, so you're working with a value that's already the right type — safer and simpler. <code>before</code> validators see the raw input first, useful when you need to reshape something before Pydantic can even coerce it — e.g. turning a single value into a one-item list before the <code>list[int]</code> check runs.</div>
+      </details>
+
+      <details>
+        <summary>Why must an <code>after</code> model validator return <code>self</code>?</summary>
+        <div class="answer">Because it's a post-initialization hook that can legitimately mutate the instance — Pydantic needs the (possibly modified) instance back to continue using it. Forgetting the <code>return self</code> is a common bug that silently breaks the model.</div>
+      </details>
+
+      <details>
+        <summary>Name two exception types you can raise inside a validator to trigger a <code>ValidationError</code>.</summary>
+        <div class="answer"><code>ValueError</code> is the standard choice. <code>AssertionError</code> also works (via a plain <code>assert</code>) but gets skipped if Python runs with the <code>-O</code> optimisation flag — worth knowing, rarely worth relying on. <code>PydanticCustomError</code> is the third, more verbose option when you need a custom error type and templated message.</div>
+      </details>
+    </div>
+
+    <div class="qgroup">
+      <h3>AI-engineering specific</h3>
+
+      <details>
+        <summary>When would you use <code>TypeAdapter</code> instead of wrapping something in a <code>BaseModel</code>?</summary>
+        <div class="answer">When the type you need to validate isn't naturally a model — a bare <code>list[SomeModel]</code>, a <code>TypedDict</code>, a raw dataclass, or a primitive — and creating a wrapper class just to get validation would be artificial. It's exactly the shape most LLM API responses (arrays, unions of tool calls) arrive in.</div>
+      </details>
+
+      <details>
+        <summary>In a FastAPI + LLM pipeline, why validate structured LLM output through Pydantic at all if the model already claims to return matching JSON?</summary>
+        <div class="answer">Because "claims to" is doing a lot of work — LLMs occasionally emit malformed JSON, hallucinated fields, or values outside expected ranges even under constrained/structured-output modes. Pydantic gives you a single, fast fail point with a precise error instead of a downstream <code>KeyError</code> or a silently wrong value three steps later.</div>
+      </details>
+
+      <details>
+        <summary>How does a discriminated union help when parsing an LLM's tool-call response with several possible tool schemas?</summary>
+        <div class="answer">Without a discriminator, Pydantic has to try each union member in turn (or use error-prone smart-mode guessing), which is slower and can misroute ambiguous payloads. Tagging each schema with a <code>Literal</code> field and pointing <code>discriminator=</code> at it makes routing a single, cheap lookup — and the error messages, when something doesn't match, point at the exact tool schema that failed.</div>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="progress-row">
+      <span id="progress-label">0 / 4 exercises</span>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <p>When 90 minutes isn't enough for one sitting: run sheets 02–05 back to back over two sessions rather than skimming all six in one — the exercises are where the retention actually happens, not the reading.</p>
+  </footer>
+
+</div>
+
+<script>
+  const boxes = document.querySelectorAll('[data-ex]');
+  const label = document.getElementById('progress-label');
+  const fill = document.getElementById('progress-fill');
+  function update(){
+    const done = document.querySelectorAll('[data-ex]:checked').length;
+    label.textContent = done + ' / ' + boxes.length + ' exercises';
+    fill.style.width = (done / boxes.length * 100) + '%';
+  }
+  boxes.forEach(b => b.addEventListener('change', update));
+</script>
+
+<nav id="fab-nav" aria-label="Page navigation">
+  <a href="index.html" class="fab-btn">&#x2302; Home</a>
+  <button class="fab-btn" id="fab-top">&#x2191; Top</button>
+</nav>
+<script>
+  (function () {
+    var n = document.getElementById("fab-nav");
+    var t = document.getElementById("fab-top");
+    window.addEventListener("scroll", function () {
+      n.classList.toggle("fab-show", window.scrollY > 220);
+    }, { passive: true });
+    if (t) t.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  })();
+</script>
+
+</body>
+</html>
